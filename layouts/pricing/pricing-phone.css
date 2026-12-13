@@ -1,0 +1,54 @@
+/* Phone: the plans one under the other. The cells of each column follow each other, whatever row they are in. */
+.tsl-here .tsl-tab__box { overflow: visible; }
+.tsl-here .tsl-tab__table { display: grid; grid-template-columns: minmax(0, 1fr); }
+.tsl-here .tsl-tab__table :is(thead, tbody, tfoot, tr) { display: contents; }
+.tsl-here .tsl-tab__table caption { display: block; order: -1; }
+.tsl-here .tsl-tab__table tr > * { --r: var(--tab-radius); display: block; width: auto !important; border: 0 solid var(--tab-line); border-inline-width: 1px; border-block-end-width: 1px; white-space: normal; }
+.tsl-here .tsl-tab__table thead tr > th { position: static; margin-block-start: 18px; padding-block: 16px 10px; border-block-start-width: 1px; border-block-end-width: 0; border-radius: var(--r) var(--r) 0 0; font-size: 1.15em; font-weight: 700; text-align: center; }
+.tsl-here[data-head="line"] .tsl-tab__table thead tr > th { border-block-start: 3px solid var(--tab-accent); }
+.tsl-here .tsl-tab__table thead tr > .is-covered { display: none; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > td { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; text-align: start; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > td > span { min-width: 0; text-align: end; overflow-wrap: anywhere; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > td[data-row]::before { content: attr(data-row); flex: 0 1 auto; max-width: 55%; color: color-mix(in srgb, currentColor 72%, transparent); }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > td:not([data-row]) { justify-content: center; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > .is-empty > span::after { content: "–"; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > td.is-long { display: block; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > td.is-long > span { display: block; text-align: start; }
+.tsl-here .tsl-tab__table tr[hidden] > *, .tsl-here .tsl-tab__table tbody tr.is-band > * { display: none !important; }
+.tsl-here[data-rowhead] .tsl-tab__table thead tr > :first-child, .tsl-here[data-rowhead] .tsl-tab__table tr > th[scope="row"] { display: none !important; }
+.tsl-here .tsl-tab__table:not(:has(thead)) tbody tr:first-child > * { margin-block-start: 18px; border-block-start-width: 1px; border-radius: var(--r) var(--r) 0 0; }
+.tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:last-child > * { padding-block-end: 16px; border-radius: 0 0 var(--r) var(--r); }
+.tsl-here .tsl-tab__table tr > .is-star { border-inline: 2px solid var(--tab-accent); }
+.tsl-here .tsl-tab__table thead tr > .is-star { border-block-start: 2px solid var(--tab-accent); }
+.tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:last-child > .is-star { border-block-end: 2px solid var(--tab-accent); }
+/* The price and the button have no words beside them */
+.tsl-here .tsl-tab__table tbody tr:first-child:has(.is-price) > td:is(.is-price, .is-short) { justify-content: center; font-size: 1.8em; font-weight: 700; line-height: 1.2; }
+.tsl-here .tsl-tab__table tbody tr:first-child:has(.is-price) > td:is(.is-price, .is-short)::before, .tsl-here .tsl-tab__table :is(tbody, tfoot) tr > td:has(.tsl-tab__btn)::before { display: none; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > td:has(.tsl-tab__btn) > span { flex: 1; text-align: center; }
+.tsl-here .tsl-tab__table .tsl-tab__btn { display: block; padding-block: 0.75em; }
+.tsl-here .tsl-tab__order { display: flex; }
+.tsl-here .tsl-tab__table tr > :nth-child(1) { order: 1; }
+.tsl-here .tsl-tab__table tr > :nth-child(2) { order: 2; }
+.tsl-here .tsl-tab__table tr > :nth-child(3) { order: 3; }
+.tsl-here .tsl-tab__table tr > :nth-child(4) { order: 4; }
+.tsl-here .tsl-tab__table tr > :nth-child(5) { order: 5; }
+.tsl-here .tsl-tab__table tr > :nth-child(6) { order: 6; }
+.tsl-here .tsl-tab__table tr > :nth-child(7) { order: 7; }
+.tsl-here .tsl-tab__table tr > :nth-child(8) { order: 8; }
+.tsl-here .tsl-tab__table tr > :nth-child(9) { order: 9; }
+.tsl-here .tsl-tab__table tr > :nth-child(10) { order: 10; }
+.tsl-here .tsl-tab__table tr > :nth-child(11) { order: 11; }
+.tsl-here .tsl-tab__table tr > :nth-child(12) { order: 12; }
+.tsl-here .tsl-tab__table tr > :nth-child(13) { order: 13; }
+.tsl-here .tsl-tab__table tr > :nth-child(14) { order: 14; }
+.tsl-here .tsl-tab__table tr > :nth-child(15) { order: 15; }
+.tsl-here .tsl-tab__table tr > :nth-child(16) { order: 16; }
+.tsl-here .tsl-tab__table tr > :nth-child(17) { order: 17; }
+.tsl-here .tsl-tab__table tr > :nth-child(18) { order: 18; }
+.tsl-here .tsl-tab__table tr > :nth-child(19) { order: 19; }
+.tsl-here .tsl-tab__table tr > :nth-child(20) { order: 20; }
+.tsl-here[data-first] .tsl-tab__table tr > .is-star:is(th, td) { order: 0; }
+/* The plans fill their place by themselves, one under the other. */
+.tsl-here.tsl-tab--fit { width: auto; }
+/* Custom height: the plans scroll in their box. */
+.tsl-here.tsl-tab--high .tsl-tab__box { overflow: auto; }

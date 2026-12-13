@@ -1,0 +1,18 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "taselo/tables",
+	"title": "Taselo Tables",
+	"category": "taselo",
+	"description": "A table that reads well on a phone: one layout for each screen.",
+	"keywords": [ "taselo", "table", "price list", "comparison" ],
+	"textdomain": "taselo-tables",
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": { "margin": true, "padding": true }
+	},
+	"editorScript": "taselo-tables-block-editor",
+	"viewScript": "taselo-tables-view",
+	"style": [ "taselo-tables-base", "taselo-tables-style" ]
+}

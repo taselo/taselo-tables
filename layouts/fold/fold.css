@@ -1,0 +1,39 @@
+/* Every row is a grid with the columns of the table: the cells that stay side by side, the others under them. */
+.tsl-here .tsl-tab__box { overflow: visible; }
+.tsl-here .tsl-tab__table { display: grid; grid-template-columns: var(--tab-fold, minmax(0, 1fr)); }
+.tsl-here .tsl-tab__table caption { display: block; grid-column: 1 / -1; }
+.tsl-here .tsl-tab__table :is(thead, tbody, tfoot, tr) { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-content: start; }
+.tsl-here .tsl-tab__table tr { position: relative; background-color: var(--row, var(--tab-bg)); }
+.tsl-here .tsl-tab__table tr[style] { background-image: none !important; }
+.tsl-here .tsl-tab__table tr[style] .tsl-tab__more { color: var(--row-ink); }
+.tsl-here .tsl-tab__table tr[hidden] { display: none; }
+.tsl-here .tsl-tab__table tr > * { display: block; width: auto !important; min-width: 0; border: 0; white-space: normal; }
+.tsl-here .tsl-tab__table tr > .is-fold, .tsl-here .tsl-tab__table thead tr > .is-covered { display: none; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > *:not(.is-painted) { background: none !important; }
+.tsl-here:not([data-lines="none"]) .tsl-tab__table tbody tr { border-block-end: 1px solid var(--tab-line); }
+.tsl-here[data-stripes] .tsl-tab__table tbody tr.is-odd, .tsl-here .tsl-tab__table tbody tr.is-open { background-image: linear-gradient(var(--tab-soft), var(--tab-soft)); }
+.tsl-here .tsl-tab__table tfoot tr { border-block-start: 2px solid var(--tab-line); }
+.tsl-here .tsl-tab__table tbody tr.is-band { background-image: linear-gradient(var(--tab-soft), var(--tab-soft)); }
+.tsl-here .tsl-tab__table tbody tr.is-band > * { grid-column: 1 / -1; }
+/* Headings */
+.tsl-here[data-head] .tsl-tab__table thead tr > th { position: static; border: 0; align-self: end; }
+.tsl-here[data-head="line"] .tsl-tab__table thead tr { border-block-end: 2px solid var(--tab-accent); }
+.tsl-here[data-head="filled"] .tsl-tab__table thead tr { background: var(--tab-fill); color: var(--tab-on); }
+.tsl-here[data-sticky] .tsl-tab__table thead { position: sticky; z-index: 2; inset-block-start: var(--wp-admin--admin-bar--height, 0px); background: var(--tab-solid); }
+/* What opens */
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr.is-open > .is-fold:not(.is-empty) { grid-column: 1 / -1; order: 2; display: flex; justify-content: space-between; gap: 18px; padding-block: 5px; text-align: start; }
+.tsl-here .tsl-tab__table tr.is-open { padding-block-end: 10px; }
+.tsl-here .tsl-tab__table tr > .is-fold[data-label]::before { content: attr(data-label); flex: 0 1 auto; max-width: 45%; color: var(--tab-muted); font-weight: 400; }
+.tsl-here .tsl-tab__table tr > .is-fold[data-label] > span { min-width: 0; text-align: end; overflow-wrap: anywhere; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr.is-open > .is-fold.is-long { display: block; }
+.tsl-here .tsl-tab__table tr > .is-fold.is-long::before { display: block; max-width: none; }
+.tsl-here .tsl-tab__table tr > .is-fold.is-long > span { display: block; text-align: start; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > .is-star:not(.is-painted) { box-shadow: inset 4px 0 var(--tab-accent); }
+/* The button, at the end of the row */
+.tsl-here .tsl-tab__table tr.is-folding { cursor: pointer; }
+.tsl-here .tsl-tab__table .tsl-tab__more { display: grid; }
+@media (scripting: none) {
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > .is-fold:not(.is-empty) { grid-column: 1 / -1; order: 2; display: flex; justify-content: space-between; gap: 18px; }
+}
+/* Custom height: the headings stay at the top of the box. */
+.tsl-here.tsl-tab--high .tsl-tab__table thead { position: sticky; z-index: 2; inset-block-start: 0; background: var(--tab-solid); }

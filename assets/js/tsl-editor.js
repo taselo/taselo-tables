@@ -1,0 +1,2881 @@
+/**
+ * The panel of taselo.tables: a spreadsheet to write in, a real preview, few and clear choices.
+ *
+ * - Every change is saved by itself as a draft, and can be undone (Ctrl/Cmd + Z).
+ * - The preview is the table rendered by the site, at the real width of a computer, tablet or phone.
+ * - The options come from the product (Plugin.php: all_options), declared once for block and panel.
+ *
+ * It wears the clothes of the panel of Taselo Gallery (tsl-panel.css). No build step.
+ */
+( function () {
+	'use strict';
+
+	const D = window.taseloEditor;
+	const root = document.querySelector( '[data-tsl-editor]' );
+	if ( ! D || ! root ) {
+		return;
+	}
+	const api = window.wp.apiFetch;
+	const t = ( text, ...values ) => {
+		let n = 0;
+		return ( D.text[ text ] || text ).replace( /%(?:(\d)\$)?[sd]/g, ( m, i ) => values[ i ? i - 1 : n++ ] );
+	};
+	/** "1 row, 3 columns": one and more than one, as each language says them. */
+	const counted = ( rows, cols ) => t( rows === 1 ? '1 row' : '%d rows', rows ) + ', ' + t( cols === 1 ? '1 column' : '%d columns', cols );
+	const speak = ( text, how ) => window.wp.a11y && window.wp.a11y.speak( text, how );
+	const clone = ( value ) => JSON.parse( JSON.stringify( value ) );
+	const plain = ( s ) => s.normalize( 'NFD' ).replace( /\p{M}/gu, '' ).toLowerCase();
+
+	/* Small helpers --------------------------------------------------------------- */
+	let uid = 0;
+	function h( tag, props, ...children ) {
+		const node = document.createElement( tag );
+		Object.entries( props || {} ).forEach( ( [ key, value ] ) => {
+			if ( key.startsWith( 'on' ) ) {
+				node.addEventListener( key.slice( 2 ), value );
+			} else if ( key === 'class' ) {
+				node.className = value;
+			} else if ( key === 'text' ) {
+				node.textContent = value;
+			} else if ( key === 'style' ) {
+				node.style.cssText = value;
+			} else if ( value === true ) {
+				node.setAttribute( key, '' );
+			} else if ( value !== false && value !== null && value !== undefined ) {
+				node.setAttribute( key, value );
+			}
+		} );
+		node.append( ...children.flat().filter( ( c ) => c !== null && c !== undefined && c !== false ) );
+		return node;
+	}
+	const SVG = {
+		expand: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7',
+		reduce: 'M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7',
+		undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
+		redo: 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
+		computer: 'M3 5h18v11H3zM9 20h6M12 16v4',
+		tablet: 'M6 3h12v18H6zM11 18h2',
+		phone: 'M8 3h8v18H8zM11 18h2',
+		bold: 'M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z',
+		link: 'M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1',
+		button: 'M3 8h18v8H3zM8 12h8',
+		eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+		style: 'M4 20c3 0 4-1.5 4-4 0-1.7 1.3-3 3-3s3 1.3 3 3c0 3-3 4-10 4zM13 13l7-9',
+		data: 'M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14',
+		tools: 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4',
+		use: 'M5 12h14M13 6l6 6-6 6',
+		up: 'M6 15l6-6 6 6',
+		down: 'M6 9l6 6 6-6',
+		left: 'M15 5l-7 7 7 7',
+		right: 'M9 5l7 7-7 7',
+		open: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+		picture: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.01',
+		plus: 'M12 5v14M5 12h14',
+		close: 'M6 6l12 12M18 6L6 18',
+		search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5',
+		more: 'M5 12h.01M12 12h.01M19 12h.01',
+		check: 'M5 13l4 4L19 7',
+		pencil: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+		copy: 'M9 9h11v11H9zM15 9V4H4v11h5',
+		panel: 'M4 5h16v14H4zM15 5v14',
+		folder: 'M3 6h6l2 2h10v11H3z',
+		refresh: 'M20 11a8 8 0 1 0-2 6M20 5v6h-6',
+		export: 'M12 15V3M7 8l5-5 5 5M4 14v6h16v-6',
+		import: 'M12 3v12M7 10l5 5 5-5M4 14v6h16v-6',
+		merge: 'M3 5h18v14H3zM8 12h8M10.5 9.5L8 12l2.5 2.5M13.5 9.5L16 12l-2.5 2.5',
+		cross: 'M6 6l12 12M18 6L6 18',
+		star: 'M12 4l2.4 5.2 5.6.7-4.1 3.9 1 5.6-4.9-2.8-4.9 2.8 1-5.6L4 9.9l5.6-.7z',
+		label: 'M3 8a3 3 0 0 1 3-3h7l7 7-7 7H6a3 3 0 0 1-3-3zM8 12h.01',
+		list: 'M4 7l1.5 1.5L8 6M4 16l1.5 1.5L8 15M12 7h8M12 16h8',
+		trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
+		heart: 'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z',
+		code: 'M8 7l-5 5 5 5M16 7l5 5-5 5',
+		cart: 'M3 4h2l2.4 11h10.2L20 8H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM17 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',
+		gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+	};
+	function icon( name ) {
+		const wrap = document.createElement( 'span' );
+		wrap.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + SVG[ name ] + '"/></svg>';
+		return wrap.firstChild;
+	}
+	const btn = ( text, props, ico ) => h( 'button', Object.assign( { type: 'button', class: 'tsl-s-btn' }, props ), ico && icon( ico ), text );
+	const iconBtn = ( label, ico, props ) => h( 'button', Object.assign( { type: 'button', class: 'tsl-s-icon', 'aria-label': label, title: label }, props ), icon( ico ) );
+	const store = {
+		get: ( key ) => {
+			try {
+				return localStorage.getItem( key );
+			} catch ( e ) {
+				return null;
+			}
+		},
+		set: ( key, value ) => {
+			try {
+				value === null ? localStorage.removeItem( key ) : localStorage.setItem( key, value );
+			} catch ( e ) {}
+		},
+	};
+
+	/* Asking and telling ------------------------------------------------------------- */
+	const messages = h( 'div', { class: 'tsl-s-messages' } );
+	const toasts = h( 'div', { class: 'tsl-s-toasts' }, messages );
+	let toastTimer = 0;
+	const failText = ( e ) => ( e && e.code && e.message && ! [ 'fetch_error', 'invalid_json' ].includes( e.code ) ? e.message : t( 'It did not work. Try again.' ) );
+	const fail = ( e ) => toast( failText( e ) );
+	function toast( text, back ) {
+		clearTimeout( toastTimer );
+		const end = () => messages.replaceChildren();
+		const stop = () => clearTimeout( toastTimer );
+		const start = () => {
+			stop();
+			toastTimer = setTimeout( end, back || text.length > 70 ? 10000 : 5000 );
+		};
+		messages.replaceChildren( h( 'div', { class: 'tsl-s-toast', onmouseenter: stop, onmouseleave: start, onfocusin: stop, onfocusout: start },
+			h( 'span', { text } ),
+			back && h( 'button', { type: 'button', class: 'tsl-s-toast__back', text: t( 'Undo' ), onclick: () => {
+				end();
+				back();
+			} } ),
+			h( 'button', { type: 'button', class: 'tsl-s-toast__close', 'aria-label': t( 'Close' ), title: t( 'Close' ), onclick: end }, icon( 'close' ) )
+		) );
+		speak( text );
+		start();
+	}
+	/** A window for one thing: title, what is inside, and what Save does (or nothing to save). */
+	function ask( title, content, save, label ) {
+		const id = 'tsl-s-ask-' + ++uid;
+		const back = document.activeElement;
+		const box = h( 'dialog', { class: 'tsl-s-ask', 'aria-labelledby': id }, h( 'form', { method: 'dialog', onsubmit: ( e ) => {
+			e.preventDefault();
+			box.close();
+			if ( save ) {
+				save();
+			}
+		} }, h( 'div', { class: 'tsl-s-ask__head' }, h( 'h2', { id, text: title } ), iconBtn( t( 'Close' ), 'close', { onclick: () => box.close() } ) ),
+			h( 'div', { class: 'tsl-s-ask__in' }, content ),
+			h( 'div', { class: 'tsl-s-ask__foot' }, save ? btn( t( 'Cancel' ), { onclick: () => box.close() } ) : null, h( 'button', { type: 'submit', class: 'tsl-s-btn tsl-s-btn--main', text: label || ( save ? t( 'Save' ) : t( 'Close' ) ) } ) )
+		) );
+		box.addEventListener( 'close', () => {
+			box.remove();
+			if ( back && back.isConnected && document.activeElement === document.body ) {
+				back.focus( { preventScroll: true } );
+			}
+		} );
+		box.addEventListener( 'keydown', ( e ) => e.stopPropagation() );
+		box.addEventListener( 'click', ( e ) => e.target === box && box.close() );
+		root.append( box );
+		box.showModal();
+		return box;
+	}
+	function askText( title, value, max, done ) {
+		const input = h( 'input', { type: 'text', class: 'tsl-s-input', maxlength: max, value, 'aria-label': title } );
+		ask( title, input, () => input.value.trim() && input.value.trim() !== value && done( input.value.trim() ) );
+		input.focus();
+		input.select();
+	}
+	let acting = null; // the open menu: { box, button }
+	function closeActions( focus ) {
+		if ( acting ) {
+			const { box, button } = acting;
+			acting = null;
+			box.remove();
+			button.setAttribute( 'aria-expanded', 'false' );
+			if ( focus ) {
+				button.focus( { preventScroll: true } );
+			}
+		}
+	}
+	/** A small menu under its button: items = [ text, icon, what it does, class ]. */
+	function menuOf( button, name, items ) {
+		const again = acting && acting.button === button;
+		closeActions( again );
+		if ( again ) {
+			return;
+		}
+		const box = h( 'div', { class: 'tsl-s-menu__actions tsl-t-menu', role: 'menu', 'aria-label': t( 'Actions for %s', name ), onkeydown: ( e ) => {
+			const all = [ ...box.children ];
+			const at = all.indexOf( document.activeElement );
+			const next = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 }[ e.key ];
+			if ( next !== undefined ) {
+				e.preventDefault();
+				all[ ( next + all.length ) % all.length ].focus();
+			} else if ( e.key === 'Tab' || e.key === 'Escape' ) {
+				e.preventDefault();
+				e.stopPropagation();
+				closeActions( true );
+			}
+		} }, items.filter( Boolean ).map( ( [ text, ico, fn, cls ] ) => h( 'button', { type: 'button', role: 'menuitem', tabindex: '-1', class: cls || '', onclick: () => {
+			closeActions( true );
+			fn();
+		} }, icon( ico ), text ) ) );
+		acting = { box, button };
+		button.setAttribute( 'aria-expanded', 'true' );
+		root.append( box );
+		const b = button.getBoundingClientRect();
+		const p = root.getBoundingClientRect();
+		const below = b.bottom + 4 + box.offsetHeight < window.innerHeight - 8;
+		box.style.insetInline = 'auto';
+		box.style.top = ( below ? b.bottom + 4 : Math.max( p.top + 8, Math.min( b.top - box.offsetHeight - 4, window.innerHeight - box.offsetHeight - 8 ) ) ) - p.top + 'px';
+		box.style.left = Math.max( 8, Math.min( b.left - p.left, p.width - box.offsetWidth - 8 ) ) + 'px';
+		box.firstChild.focus( { preventScroll: true } );
+	}
+	document.addEventListener( 'pointerdown', ( e ) => acting && ! acting.box.contains( e.target ) && ! acting.button.contains( e.target ) && closeActions() );
+
+	/** A search field: typed( text ) while someone writes. Escape empties it. */
+	function finder( label, typed, props ) {
+		return h( 'label', { class: 'tsl-s-menu__search' }, icon( 'search' ), h( 'input', Object.assign( { type: 'search', class: 'tsl-s-input', placeholder: label, 'aria-label': label, autocomplete: 'off', spellcheck: 'false',
+			oninput: ( e ) => typed( e.target.value ),
+			onkeydown: ( e ) => {
+				if ( e.key === 'Escape' && e.target.value ) {
+					e.preventDefault();
+					e.stopPropagation();
+					e.target.value = '';
+					typed( '' );
+				}
+			},
+		}, props ) ) );
+	}
+
+	/* The frame of the panel ---------------------------------------------------------- */
+	const page = document.documentElement;
+	const params = new URLSearchParams( location.search );
+	const addressOf = ( id ) => location.pathname + '?page=taselo-tables' + ( id ? '&collection=' + encodeURIComponent( id ) : '' );
+	const EXPANDED = 'taseloTablesExpanded-' + D.user;
+	const themeBtn = document.querySelector( '[data-tsl-theme]' );
+	const themeHome = themeBtn && themeBtn.parentNode;
+	const wideBtn = iconBtn( t( 'Expand the panel' ), 'expand', { onclick: () => expand( ! page.classList.contains( 'tsl-expanded' ) ) } );
+	const backBtn = h( 'button', { type: 'button', class: 'tsl-s-btn tsl-s-back', title: t( 'Back to WordPress' ), onclick: () => {
+		expand( false );
+		wideBtn.focus();
+	} }, icon( 'left' ), h( 'span', { text: t( 'Back to WordPress' ) } ) );
+	function expand( on ) {
+		page.classList.toggle( 'tsl-expanded', on );
+		store.set( EXPANDED, on ? '1' : null );
+		drawExpanded();
+		window.scrollTo( 0, 0 );
+		height();
+	}
+	function drawExpanded() {
+		const on = page.classList.contains( 'tsl-expanded' );
+		backBtn.hidden = ! on;
+		wideBtn.setAttribute( 'aria-pressed', String( on ) );
+		wideBtn.title = on ? t( 'Reduce the panel' ) : t( 'Expand the panel' );
+		wideBtn.replaceChildren( icon( on ? 'reduce' : 'expand' ) );
+		if ( themeBtn ) {
+			on ? wideBtn.before( themeBtn ) : themeHome.append( themeBtn );
+		}
+	}
+	function height() {
+		root.style.setProperty( '--top', Math.round( root.getBoundingClientRect().top + window.scrollY ) + 'px' );
+	}
+	window.addEventListener( 'resize', height );
+	document.body.classList.add( 'tsl-has-editor' );
+
+	/* What a new table can start from ------------------------------------------------- */
+	const SAMPLES = [
+		{ name: t( 'Price list' ), cols: [ '', '', 'end', 'end', '' ], rows: [ [ t( 'Service' ), t( 'Time' ), t( 'Price' ), t( 'With colour' ), t( 'Notes' ) ], [ t( 'Cut and blow-dry' ), '45 min', '£38', '£72', t( 'Long hair from £44' ) ], [ t( 'Children’s cut' ), '30 min', '£18', '', t( 'Under 12' ) ], [ t( 'Colour, roots' ), '75 min', '£52', '', t( 'Patch test 48 hours before' ) ], [ t( 'Highlights, full head' ), '120 min', '£96', '', t( 'Toner included' ) ], [ t( 'Beard trim' ), '15 min', '£12', '', '' ] ] },
+		{ name: t( 'Size chart' ), cols: [ '', '', '', 'end', 'end' ], rows: [ [ t( 'UK size' ), t( 'US size' ), t( 'EU size' ), t( 'Inside diameter' ), t( 'Inside circumference' ) ], [ 'J', '5', '49', '15.7 mm', '49.3 mm' ], [ 'L', '6', '51.5', '16.5 mm', '51.9 mm' ], [ 'N', '7', '54', '17.3 mm', '54.4 mm' ], [ 'P', '8', '56.5', '18.2 mm', '57.0 mm' ], [ 'R', '9', '59', '19.0 mm', '59.5 mm' ] ] },
+		{ name: t( 'Opening hours' ), cols: [], rows: [ [ t( 'Day' ), t( 'Morning' ), t( 'Afternoon' ) ], [ t( 'Monday' ), t( 'Closed' ), t( 'Closed' ) ], [ t( 'Tuesday' ), '9:00–12:30', '14:00–18:00' ], [ t( 'Wednesday' ), '9:00–12:30', '14:00–18:00' ], [ t( 'Thursday' ), '9:00–12:30', '14:00–20:00' ], [ t( 'Friday' ), '9:00–12:30', '14:00–20:00' ], [ t( 'Saturday' ), '10:00–16:00', '' ] ] },
+		{ name: t( 'Product details' ), cols: [ '', '', '', '', 'end' ], rows: [ [ t( 'Model' ), t( 'Material' ), t( 'Lens width' ), t( 'Weight' ), t( 'Price' ) ], [ 'Aria', t( 'Acetate' ), '50 mm', '24 g', '£145' ], [ 'Brera', t( 'Titanium' ), '52 mm', '14 g', '£210' ], [ 'Como', t( 'Steel' ), '49 mm', '19 g', '£165' ], [ 'Duomo', t( 'Acetate' ), '54 mm', '27 g', '£155' ] ] },
+	];
+	const colsOf = ( sample ) => sample.rows[ 0 ].map( ( x, i ) => ( { align: sample.cols[ i ] || '', width: 0 } ) );
+	const EMPTY = () => ( { rows: Array.from( { length: 4 }, () => [ '', '', '' ] ), cols: [ 0, 1, 2 ].map( () => ( { align: '', width: 0 } ) ) } );
+
+	const PICTURES = /!\[([^[\]]*)\]\(([^)\s]+)\)/g;
+	/** A picture of a cell, small; its words if it cannot be seen. */
+	const pictureOf = ( m ) => h( 'img', { src: thumbOf( m[ 2 ] ), alt: '', loading: 'lazy', draggable: 'false', onerror: ( e ) => e.target.replaceWith( m[ 1 ] || m[ 2 ].split( '/' ).pop() ) } );
+	/** What a picture shows small: its address, or for a gallery of another plugin (gallery:id) the cover its Insert gives. */
+	function thumbOf( src ) {
+		if ( ! /^[a-z]+:(?!\/\/)/.test( src ) ) {
+			return src;
+		}
+		for ( const x of D.inserts || [] ) {
+			for ( const o of x.choices || [] ) {
+				if ( o.thumb && String( o.text ).endsWith( '(' + src + ')' ) ) {
+					return o.thumb;
+				}
+			}
+		}
+		return src;
+	}
+	/** A table drawn small, from its first cells. */
+	const peekOf = ( rows ) => h( 'span', { class: 'tsl-t-peek', 'aria-hidden': 'true', style: '--n:' + Math.max( 1, ( rows[ 0 ] || [] ).length ) }, rows.flatMap( ( row, r ) => row.map( ( cell ) => h( 'span', { class: r ? '' : 'is-head', text: cell } ) ) ) );
+
+	/* Spreadsheet files ---------------------------------------------------------------- */
+	/** Rows of cells from text with a mark between cells; a cell in quotes may have anything in it. */
+	function readCells( text, mark ) {
+		const rows = [ [] ];
+		let cell = '';
+		let quoted = false;
+		const s = text.replace( /^﻿/, '' ).replace( /\r\n?/g, '\n' );
+		for ( let i = 0; i < s.length; i++ ) {
+			const ch = s[ i ];
+			if ( quoted ) {
+				if ( ch !== '"' ) {
+					cell += ch;
+				} else if ( s[ i + 1 ] === '"' ) {
+					cell += '"';
+					i++;
+				} else {
+					quoted = false;
+				}
+			} else if ( ch === '"' && cell === '' ) {
+				// Copied cells: a quote that opens one must close it, before a mark or the end of the row.
+				quoted = new RegExp( '^"(?:[^"]|"")*"(?:' + ( mark === '\t' ? '\\t' : mark ) + '|\\n|$)' ).test( s.slice( i ) );
+				cell = quoted ? '' : ch;
+			} else if ( ch === mark ) {
+				rows[ rows.length - 1 ].push( cell );
+				cell = '';
+			} else if ( ch === '\n' ) {
+				rows[ rows.length - 1 ].push( cell );
+				cell = '';
+				rows.push( [] );
+			} else {
+				cell += ch;
+			}
+		}
+		rows[ rows.length - 1 ].push( cell );
+		while ( rows.length > 1 && rows[ rows.length - 1 ].every( ( x ) => x === '' ) ) {
+			rows.pop();
+		}
+		const wide = Math.max( ...rows.map( ( r ) => r.length ) );
+		return rows.map( ( r ) => r.concat( Array( wide - r.length ).fill( '' ) ) );
+	}
+	async function readFile( file ) {
+		const bytes = await file.arrayBuffer();
+		let text;
+		try {
+			text = new TextDecoder( 'utf-8', { fatal: true } ).decode( bytes );
+		} catch ( e ) {
+			text = new TextDecoder( 'windows-1252' ).decode( bytes ); // what Excel writes on Windows
+		}
+		const first = text.slice( 0, 20000 ).split( '\n' ).slice( 0, 8 ).join( '\n' ).replace( /"[^"]*"/g, '' );
+		const mark = [ ';', '\t', ',' ].map( ( m ) => [ first.split( m ).length, m ] ).sort( ( a, b ) => b[ 0 ] - a[ 0 ] )[ 0 ][ 1 ];
+		return readCells( text, mark );
+	}
+	/** The reader of Excel files: loaded the first time it is needed. */
+	let reader = null;
+	const loadReader = () => ( reader = reader || new Promise( ( yes, no ) => {
+		document.head.append( h( 'script', { src: D.xlsx, onload: yes, onerror: () => {
+			reader = null;
+			no( new Error( 'not loaded' ) );
+		} } ) );
+	} ) );
+	/** An Excel file: its sheet, or the one that is chosen. */
+	async function readExcel( file, done ) {
+		await loadReader();
+		const book = await window.taseloXlsx( file );
+		const name = file.name.replace( /\.\w+$/, '' );
+		const take = async ( i, alone ) => {
+			const got = await book.read( i );
+			if ( ! got.rows.length ) {
+				toast( t( 'There is nothing in this sheet.' ) );
+				return;
+			}
+			done( { rows: got.rows, spans: got.spans, cut: got.cut }, alone ? name : book.sheets[ i ] );
+		};
+		if ( book.sheets.length < 2 ) {
+			await take( 0, true );
+			return;
+		}
+		const which = h( 'select', { class: 'tsl-s-input', 'aria-label': t( 'Sheet' ) }, book.sheets.map( ( x, i ) => h( 'option', { value: i, text: x } ) ) );
+		ask( t( 'Which sheet?' ), which, () => take( Number( which.value ) ).catch( () => toast( t( 'This file could not be read.' ) ) ), t( 'Open' ) );
+		which.focus();
+	}
+	/** A file of cells, Excel or CSV: done( { rows, spans }, its name ). */
+	function pickFile( done ) {
+		const input = h( 'input', { type: 'file', accept: '.xlsx,.xlsm,.csv,.tsv,.txt,text/csv', hidden: true, onchange: async () => {
+			const file = input.files[ 0 ];
+			input.remove();
+			if ( ! file ) {
+				return;
+			}
+			try {
+				if ( /\.(xls|xlsb|ods|numbers)$/i.test( file.name ) ) {
+					toast( t( 'This kind of file cannot be read. Save it as .xlsx or .csv, then open that.' ) );
+				} else if ( /\.xls[xm]$/i.test( file.name ) ) {
+					await readExcel( file, done );
+				} else {
+					done( { rows: await readFile( file ) }, file.name.replace( /\.\w+$/, '' ) );
+				}
+			} catch ( e ) {
+				toast( t( 'This file could not be read.' ) );
+			}
+		} } );
+		root.append( input );
+		input.click();
+	}
+
+	/* The page of the tables ----------------------------------------------------------- */
+	function startHome() {
+		let tables = D.tables;
+		let trashed = D.trash;
+		let folders = D.folders;
+		let looking = '';
+		const PLACE = 'taseloTablesFolder-' + D.user;
+		let folder = store.get( PLACE ) || ''; // the one that is open
+		const goTo = ( id ) => {
+			folder = id;
+			store.set( PLACE, id || null );
+		};
+		const bar = h( 'div', { class: 'tsl-s-bar tsl-s-bar--home' }, backBtn, h( 'div', { class: 'tsl-s-title' }, h( 'nav', { class: 'tsl-s-crumbs', 'aria-label': t( 'You are here' ) }, h( 'span', { class: 'tsl-s-crumb', 'aria-current': 'page' }, h( 'h1', { text: t( 'Tables' ) } ) ) ) ), h( 'div', { class: 'tsl-s-actions' }, wideBtn ) );
+		const actions = bar.lastChild;
+		const inner = h( 'div', { class: 'tsl-s-home__in' } );
+		const find = h( 'div', { class: 'tsl-s-home__find' }, finder( t( 'Search tables' ), ( text ) => {
+			looking = text;
+			draw();
+		} ) );
+		const home = h( 'main', { class: 'tsl-s-home' }, find, inner );
+
+		let busy = false;
+		async function make( path, data ) {
+			if ( busy ) {
+				return;
+			}
+			busy = true;
+			try {
+				const r = await api( { path: D.path + path, method: 'POST', data: Object.assign( { folder }, data ) } );
+				location.href = addressOf( r.id ) + '&made=1';
+			} catch ( e ) {
+				busy = false;
+				fail( e );
+			}
+		}
+		function add() {
+			const start = ( cover, name, fn ) => h( 'button', { type: 'button', class: 'tsl-t-start', onclick: fn }, cover, h( 'b', { text: name } ) );
+			const box = ask( t( 'New table' ), [
+				h( 'p', { class: 'tsl-s-help', text: t( 'Start empty, or from an example to change.' ) } ),
+				h( 'div', { class: 'tsl-t-starts' },
+					start( h( 'span', { class: 'tsl-t-start__icon' }, icon( 'plus' ) ), t( 'Empty table' ), () => make( '/create', { name: t( 'New table' ), data: EMPTY() } ) ),
+					start( h( 'span', { class: 'tsl-t-start__icon' }, icon( 'import' ) ), t( 'From an Excel or CSV file' ), () => pickFile( ( file, name ) => make( '/create', { name, data: { rows: file.rows, spans: file.spans || [] } } ) ) ),
+					D.import.some( ( x ) => x.tables.some( ( y ) => ! y.done ) ) ? start( h( 'span', { class: 'tsl-t-start__icon' }, icon( 'copy' ) ), t( 'From tables on this site' ), () => {
+						box.close();
+						askImport( D.import );
+					} ) : null,
+					// Starts of an add-on: rows that come from the site, for example.
+					( D.starts || [] ).map( ( s ) => start( h( 'span', { class: 'tsl-t-start__icon' }, icon( s.icon || 'plus' ) ), s.name, () => make( '/create', { name: s.name, data: s.data } ) ) ),
+					SAMPLES.map( ( s ) => start( peekOf( s.rows.slice( 0, 5 ).map( ( r ) => r.slice( 0, 3 ) ) ), s.name, () => make( '/create', { name: s.name, data: { rows: s.rows, cols: colsOf( s ) } } ) ) )
+				),
+			] );
+			box.querySelector( '.tsl-t-start' ).focus();
+		}
+		const took = ( r ) => {
+			tables = r.tables;
+			trashed = r.trash;
+			folders = r.folders;
+			D.import = r.import || D.import;
+			draw();
+		};
+		const send = async ( path, data ) => {
+			try {
+				const r = await api( { path: D.path + path, method: 'POST', data } );
+				took( r );
+				return r;
+			} catch ( e ) {
+				fail( e );
+			}
+		};
+		/* Folders */
+		function newFolder() {
+			askText( t( 'New folder' ), '', 40, async ( name ) => {
+				const r = await send( '/folder', { action: 'new', name } );
+				if ( r && r.folder ) {
+					goTo( r.folder );
+					draw();
+				}
+			} );
+		}
+		function folderBar( searching ) {
+			const here = folders.find( ( x ) => x.id === folder );
+			const chip = ( id, name, count ) => h( 'button', { type: 'button', class: 'tsl-t-chip', 'data-id': id, 'aria-pressed': String( ! searching && folder === id ), onclick: () => {
+				goTo( id );
+				looking = '';
+				find.querySelector( 'input' ).value = '';
+				draw();
+				inner.querySelector( '.tsl-t-chip[data-id="' + id + '"]' ).focus( { preventScroll: true } );
+				const body = inner.querySelector( '.tsl-s-tiles, .tsl-s-empty' );
+				if ( ! window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
+					body.animate( { opacity: [ 0, 1 ], transform: [ 'translateY(6px)', 'none' ] }, { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' } );
+				}
+			} }, id ? icon( 'folder' ) : null, h( 'span', { text: name } ), h( 'small', { text: String( count ) } ) );
+			const more = here && ! searching && iconBtn( t( 'Actions for %s', here.name ), 'more', { class: 'tsl-s-icon tsl-s-icon--sm', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: () => menuOf( more, here.name, [
+				[ t( 'Rename' ), 'pencil', () => askText( t( 'Rename' ), here.name, 40, ( name ) => send( '/folder', { action: 'rename', folder: here.id, name } ) ) ],
+				[ t( 'Delete the folder' ), 'trash', async () => {
+					const full = tables.some( ( g ) => g.folder === here.id );
+					if ( ! full || await window.TaseloAsk( { title: t( 'Delete the folder %s?', here.name ), text: t( 'The tables in it stay, in All.' ), yes: t( 'Delete' ), no: t( 'Cancel' ), danger: true } ) ) {
+						goTo( '' );
+						send( '/folder', { action: 'delete', folder: here.id } );
+					}
+				}, 'is-danger' ],
+			] ) } );
+			return h( 'div', { class: 'tsl-t-folders', role: 'group', 'aria-label': t( 'Folders' ) }, chip( '', t( 'All' ), tables.length ), folders.map( ( x ) => [ chip( x.id, x.name, tables.filter( ( g ) => g.folder === x.id ).length ), x === here && more ] ).flat() );
+		}
+		/** Where a table goes: a folder there is, a new one, or none. */
+		function askFolder( g ) {
+			const name = 'tsl-t-in-' + ++uid;
+			const fresh = h( 'input', { type: 'text', class: 'tsl-s-input', maxlength: 40, 'aria-label': t( 'Name of the new folder' ), placeholder: t( 'Name of the new folder' ), oninput: () => ( list.querySelector( '[value="*"]' ).checked = true ) } );
+			const row = ( value, text, extra ) => h( 'li', {}, h( 'label', {}, h( 'input', { type: 'radio', name, value, checked: folders.length ? ( g.folder || '' ) === value : value === '*' } ), extra || h( 'span', {}, h( 'b', { text } ) ) ) );
+			const list = h( 'ul', { class: 'tsl-s-ticks' }, folders.length ? [ row( '', t( 'No folder' ) ), ...folders.map( ( x ) => row( x.id, x.name ) ) ] : null, row( '*', '', fresh ) );
+			ask( t( 'Put %s in a folder', g.name ), list, () => {
+				const pick = ( list.querySelector( 'input:checked' ) || {} ).value;
+				if ( pick === '*' ? fresh.value.trim() : pick !== undefined && pick !== ( g.folder || '' ) ) {
+					send( '/folder', Object.assign( { action: 'move', id: g.id }, pick === '*' ? { name: fresh.value.trim() } : { folder: pick } ) );
+				}
+			}, t( 'Put it there' ) );
+			( folders.length ? list.querySelector( 'input:checked' ) || fresh : fresh ).focus();
+		}
+		async function toTrash( g ) {
+			if ( g.pages.length && ! await window.TaseloAsk( { title: t( 'Move %s to the trash?', g.name ), text: t( 'These pages will show nothing in its place: %s.', g.pages.map( ( x ) => x.title ).join( ', ' ) ), yes: t( 'Move to the trash' ), no: t( 'Cancel' ), danger: true } ) ) {
+				return;
+			}
+			if ( await send( '/trash', { id: g.id, action: 'move' } ) ) {
+				toast( t( '%s is in the trash.', g.name ), () => send( '/trash', { id: g.id, action: 'restore' } ) );
+			}
+		}
+		/** The settings of the whole site: who makes the tables, and what deleting the plugin does. */
+		function askSettings() {
+			const now = D.settings;
+			const radios = ( name, list, on ) => list.map( ( [ value, label, more ] ) => h( 'label', { class: 'tsl-s-choice' }, h( 'input', { type: 'radio', name, value, checked: on === value } ), h( 'span', {}, h( 'b', { text: label } ), h( 'small', { text: more } ) ) ) );
+			const id = 'tsl-s-set-' + ++uid;
+			const who = h( 'fieldset', { class: 'tsl-s-field tsl-s-set' },
+				h( 'legend', { class: 'tsl-s-label', text: t( 'Who can make tables' ) } ),
+				...radios( id + 'w', [
+					[ 'manage_options', t( 'Administrators' ), t( 'Only who looks after the site.' ) ],
+					[ 'edit_pages', t( 'Editors and administrators' ), t( 'Who can change every page of the site.' ) ],
+					[ 'publish_posts', t( 'Authors too' ), t( 'Who writes and publishes posts. They see and change every table.' ) ],
+				], now.who )
+			);
+			const warn = h( 'p', { class: 'tsl-s-help tsl-s-warn', hidden: ! now.leave, text: t( 'Deleting the plugin will also delete all the tables (now %d), with their drafts, folders, styles and trash, for good. The pictures of your media library stay.', now.tables ) } );
+			const leave = h( 'fieldset', { class: 'tsl-s-field tsl-s-set', onchange: ( e ) => ( warn.hidden = e.target.value !== '1' ) },
+				h( 'legend', { class: 'tsl-s-label', text: t( 'If Taselo Tables is deleted' ) } ),
+				...radios( id + 'l', [
+					[ '0', t( 'Keep the tables' ), t( 'They come back if you install it again.' ) ],
+					[ '1', t( 'Delete them too' ), t( 'For good, with their drafts, folders, styles and trash.' ) ],
+				], now.leave ? '1' : '0' ),
+				warn
+			);
+			const colours = window.TaseloColours ? window.TaseloColours( now.colours || {}, t ) : null; // the colours of the site, for every Taselo plugin
+			ask( t( 'Settings' ), [ who, colours ? colours.node : null, leave ].filter( Boolean ), async () => {
+				try {
+					const next = { who: who.querySelector( 'input:checked' ).value, leave: leave.querySelector( 'input:checked' ).value === '1' };
+					const c = colours && colours.read();
+					if ( c ) {
+						next.colours = c;
+					}
+					D.settings = await api( { path: D.path + '/settings', method: 'POST', data: next } );
+					D.yours = D.settings.yours || null;
+					toast( t( 'Saved' ) );
+				} catch ( e ) {
+					toast( t( 'It did not work. Try again.' ) );
+				}
+			} );
+			who.querySelector( 'input:checked' ).focus();
+		}
+		function askTrash() {
+			const list = h( 'ul', { class: 'tsl-t-list' } );
+			const fill = () => list.replaceChildren( ...( trashed.length ? trashed.map( ( g ) => h( 'li', {}, h( 'b', { text: g.name } ),
+				btn( t( 'Restore' ), { onclick: async () => {
+					await send( '/trash', { id: g.id, action: 'restore' } );
+					fill();
+				} } ),
+				btn( t( 'Delete for good' ), { class: 'tsl-s-btn tsl-s-danger', onclick: async () => {
+					if ( await window.TaseloAsk( { title: t( 'Delete %s for good?', g.name ), text: t( 'It cannot be brought back.' ), yes: t( 'Delete for good' ), no: t( 'Cancel' ), danger: true } ) ) {
+						await send( '/trash', { id: g.id, action: 'delete' } );
+						fill();
+					}
+				} } ) ) ) : [ h( 'li', { text: t( 'The trash is empty.' ) } ) ] ) );
+			fill();
+			ask( t( 'Trash' ), list );
+		}
+		/** Tables that are already on this site, from one place or from all of them. */
+		function askImport( places ) {
+			const boxes = [];
+			const lists = places.map( ( place ) => {
+				const any = place.key !== 'pages';
+				return [
+					places.length > 1 ? h( 'h3', { class: 'tsl-t-from', text: place.label } ) : null,
+					h( 'ul', { class: 'tsl-s-ticks' }, place.tables.map( ( x ) => {
+						const box = h( 'input', { type: 'checkbox', checked: any && ! x.done && ! x.note, disabled: !! x.note } );
+						boxes.push( [ place.key, x, box ] );
+						return h( 'li', {}, h( 'label', {}, box, h( 'span', {}, h( 'b', { text: x.name } ), h( 'small', { text: x.note || ( x.done ? t( 'Already copied' ) : '' ) } ) ) ) );
+					} ) ),
+					h( 'p', { class: 'tsl-s-help', text: any ? t( 'When that plugin is off, its shortcodes show these copies.' ) : t( 'Your pages keep the table they have: put the Taselo Tables block in its place when you like.' ) } ),
+				];
+			} );
+			ask( places.length > 1 ? t( 'Tables on this site' ) : t( 'Copy the tables of %s', places[ 0 ].label ), [
+				h( 'p', { class: 'tsl-s-help', text: t( 'A copy is made here; the others are not touched.' ) } ),
+				lists.flat(),
+			].flat().filter( Boolean ), async () => {
+				const ids = {};
+				boxes.filter( ( x ) => x[ 2 ].checked ).forEach( ( [ key, x ] ) => ( ids[ key ] = ids[ key ] || [] ).push( x.id ) );
+				const r = Object.keys( ids ).length && await send( '/import', { ids, folder } );
+				if ( r ) {
+					toast( t( 'Tables copied: %d.', r.made ) + ( r.formulas ? ' ' + t( 'Cells with a formula, to write again as numbers: %d.', r.formulas ) : '' ) );
+				}
+			}, t( 'Copy' ) );
+		}
+		function tile( g ) {
+			// A table whose rows come from elsewhere (the products of a shop) says where, not the rows it last had.
+			const from = g.source && ( D.sources || {} )[ g.source ] ? D.sources[ g.source ].title : '';
+			const facts = [ from || ( g.rows ? counted( g.rows, g.cols ) : t( 'Empty' ) ), ! g.live ? t( 'Not published yet' ) : g.draft ? t( 'Changes not published' ) : '' ].filter( Boolean ).join( ' · ' );
+			const more = iconBtn( t( 'Actions for %s', g.name ), 'more', { class: 'tsl-s-icon tsl-s-icon--sm tsl-s-menu__more', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: () => menuOf( more, g.name, [
+				[ t( 'Open' ), 'open', () => ( location.href = addressOf( g.id ) ) ],
+				[ t( 'Rename' ), 'pencil', () => askText( t( 'Rename' ), g.name, 60, ( name ) => send( '/rename', { id: g.id, name } ) ) ],
+				[ t( 'Duplicate' ), 'copy', () => make( '/copy', { id: g.id } ) ],
+				[ t( 'Put in a folder' ), 'folder', () => askFolder( g ) ],
+				[ t( 'Move to the trash' ), 'trash', () => toTrash( g ), 'is-danger' ],
+			] ) } );
+			return h( 'li', { class: 'tsl-s-tile' }, h( 'a', { href: addressOf( g.id ), draggable: 'false' },
+				h( 'span', { class: 'tsl-s-tile__cover' }, ( g.peek || [] ).flat().some( Boolean ) ? peekOf( g.peek ) : icon( 'data' ) ),
+				h( 'b', { text: g.name } ), h( 'small', { text: facts } ),
+				g.pages.length ? h( 'small', { class: 'tsl-s-tile__pages', title: g.pages.map( ( x ) => x.title ).join( ', ' ) }, icon( 'use' ), h( 'span', { text: t( 'On: %s', g.pages[ 0 ].title ) } ), g.pages.length > 1 ? h( 'span', { class: 'tsl-s-tile__more', text: t( '+%d more', g.pages.length - 1 ) } ) : null ) : null
+			), more );
+		}
+		function draw() {
+			closeActions();
+			find.hidden = tables.length < 8;
+			actions.querySelectorAll( '[data-home]' ).forEach( ( n ) => n.remove() );
+			actions.prepend( ...[
+				tables.length > 1 || folders.length ? btn( t( 'New folder' ), { 'data-home': '1', class: 'tsl-s-btn tsl-s-btn--quiet', onclick: newFolder }, 'folder' ) : '',
+				trashed.length ? btn( String( trashed.length ), { 'data-home': '1', class: 'tsl-s-btn tsl-s-btn--quiet', 'aria-label': t( 'Trash' ) + ' (' + trashed.length + ')', title: t( 'Trash' ), onclick: askTrash }, 'trash' ) : '',
+				D.settings ? iconBtn( t( 'Settings' ), 'gear', { 'data-home': '1', class: 'tsl-s-icon tsl-s-icon--bar', onclick: askSettings } ) : '',
+				btn( t( 'New table' ), { 'data-home': '1', class: 'tsl-s-btn tsl-s-btn--main', onclick: add }, 'plus' ),
+			].filter( Boolean ) );
+			const words = plain( looking ).split( /\s+/ ).filter( Boolean );
+			const named = ( id ) => ( folders.find( ( x ) => x.id === id ) || { name: '' } ).name;
+			if ( ! folders.some( ( x ) => x.id === folder ) ) {
+				folder = '';
+			}
+			// A search looks everywhere: in the names, in the first cells, in the folders.
+			const list = tables.filter( ( g ) => {
+				const text = words.length && plain( [ g.name, named( g.folder ), ...( g.peek || [] ).flat() ].join( ' ' ) );
+				return words.length ? words.every( ( w ) => text.includes( w ) ) : ! folder || g.folder === folder;
+			} );
+			const waiting = D.import.filter( ( x ) => x.key !== 'pages' && x.tables.some( ( y ) => ! y.done && ! y.note ) && ! store.get( 'taseloTablesNoImport-' + x.key + D.user ) );
+			const none = words.length ? t( 'No table has these words.' ) : folder ? t( 'This folder is empty.' ) : t( 'No tables yet' );
+			inner.replaceChildren( ...[
+				waiting.length ? h( 'div', { class: 'tsl-s-import-note tsl-t-note' }, h( 'p', { text: t( 'Tables of other plugins on this site: %s.', waiting.map( ( x ) => x.label ).join( ', ' ) ) } ), btn( t( 'Copy them here' ), { onclick: () => askImport( waiting ) } ), iconBtn( t( 'Not now' ), 'close', { onclick: () => {
+					waiting.forEach( ( x ) => store.set( 'taseloTablesNoImport-' + x.key + D.user, '1' ) );
+					draw();
+				} } ) ) : null,
+				folders.length ? folderBar( words.length > 0 ) : null,
+				list.length ? h( 'ul', { class: 'tsl-s-tiles is-l' }, list.map( tile ) ) : h( 'div', { class: 'tsl-s-empty' }, h( 'h2', { text: none } ), words.length || folder ? null : h( 'p', { text: t( 'Prices, sizes, hours: write them like a spreadsheet, and they read well on a phone.' ) } ), words.length ? null : btn( t( 'New table' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: add }, 'plus' ) ),
+			].filter( Boolean ) );
+		}
+		root.classList.add( 'is-home' );
+		root.replaceChildren( bar, home, toasts );
+		drawExpanded();
+		draw();
+		height();
+		if ( params.has( 'new' ) ) {
+			params.delete( 'new' );
+			history.replaceState( null, '', location.pathname + '?' + params );
+			add();
+		}
+	}
+	if ( D.home ) {
+		startHome();
+		return;
+	}
+
+	/* State ---------------------------------------------------------------------------- */
+	const S = { name: D.name, data: D.data, styles: D.styles, tab: 'data', peek: false, device: 'computer', cell: [ 0, 0 ], tall: 0, size: null };
+	const options = Object.fromEntries( D.options.map( ( c ) => [ c.key, c ] ) );
+	const rows = () => S.data.rows;
+	const wide = () => ( S.data.rows[ 0 ] || [] ).length;
+	if ( ! rows().length ) {
+		Object.assign( S.data, EMPTY(), { spans: [], paint: [] } );
+	}
+	let watchers = [];
+	const past = [];
+	const future = [];
+	let lastKey = '';
+	let lastTime = 0;
+	const snapshot = () => JSON.stringify( { name: S.name, data: S.data } );
+	let now = snapshot();
+
+	/** Changes the state: undo, preview and saving follow from here. Changes with the same key, close in time, are one step back. */
+	function change( fn, key ) {
+		fn();
+		const next = snapshot();
+		if ( next === now ) {
+			return;
+		}
+		if ( ! key || key !== lastKey || Date.now() - lastTime > 1200 ) {
+			past.push( now );
+			if ( past.length > 100 ) {
+				past.shift();
+			}
+		}
+		future.length = 0;
+		lastKey = key || '';
+		lastTime = Date.now();
+		now = next;
+		after();
+	}
+	function travel( from, to ) {
+		if ( from.length ) {
+			to.push( now );
+			now = from.pop();
+			lastKey = '';
+			Object.assign( S, JSON.parse( now ) );
+			after( true );
+		}
+	}
+	const undo = () => travel( past, future );
+	const redo = () => travel( future, past );
+	function after( all ) {
+		refresh( all );
+		preview();
+		save();
+	}
+
+	/* Saving --------------------------------------------------------------------------- */
+	let rev = D.rev;
+	let hasDraft = D.draft;
+	let live = D.live;
+	let pending = false;
+	let saving = null;
+	let saveTimer = 0;
+	let stuck = ''; // conflict or gone: nothing more is saved until someone decides
+	function save() {
+		pending = true;
+		if ( stuck ) {
+			return;
+		}
+		status( 'saving' );
+		clearTimeout( saveTimer );
+		saveTimer = setTimeout( flush, 700 );
+	}
+	async function flush( how = {} ) {
+		clearTimeout( saveTimer );
+		while ( saving ) {
+			await saving;
+		}
+		if ( stuck && ! how.force ) {
+			return false;
+		}
+		if ( ! pending && ! how.publish && ! how.force ) {
+			return true;
+		}
+		pending = false;
+		saving = api( { path: D.path + '/draft', method: 'POST', data: { collection: D.collection, rev, name: S.name.trim() || D.name, data: S.data, publish: !! how.publish, force: !! how.force } } )
+			.then( ( r ) => {
+				rev = r.rev;
+				hasDraft = r.draft;
+				live = r.live;
+				stuck = '';
+				status( pending ? 'saving' : 'saved' );
+				return true;
+			} )
+			.catch( ( e ) => {
+				pending = true;
+				stuck = e && e.code === 'taselo_changed' ? 'conflict' : e && e.code === 'taselo_gone' ? 'gone' : '';
+				status( stuck || 'error' );
+				speak( statusText.textContent, 'assertive' );
+				if ( ! stuck ) {
+					saveTimer = setTimeout( flush, 10000 );
+				}
+				return false;
+			} )
+			.finally( () => ( saving = null ) );
+		return saving;
+	}
+	window.addEventListener( 'online', () => pending && flush() );
+	window.addEventListener( 'beforeunload', ( e ) => {
+		if ( stuck !== 'gone' && ( pending || saving ) ) {
+			flush();
+			e.preventDefault();
+			e.returnValue = '';
+		}
+	} );
+	const statusText = h( 'span', { class: 'tsl-s-status' } );
+	let onStatus = () => {}; // the first steps, once they are there: Publish ticks itself
+	const publishBtn = btn( t( 'Publish' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: async () => {
+		publishBtn.disabled = true;
+		if ( await flush( { publish: true } ) ) {
+			speak( t( 'Published' ) );
+		}
+	} } );
+	function status( state ) {
+		publishBtn.disabled = ! hasDraft && state === 'saved' || state === 'gone';
+		if ( state === 'error' && statusText.dataset.state === 'error' ) {
+			return; // already said, and the button may have the focus
+		}
+		statusText.dataset.state = state === 'saved' && hasDraft ? 'draft' : state === 'gone' ? 'error' : state;
+		const say = {
+			saving: () => [ t( 'Saving…' ) ],
+			saved: () => [ hasDraft ? t( 'Draft saved' ) : t( 'Published' ) ],
+			error: () => [ t( 'Not saved' ) + ' ', btn( t( 'Try again' ), { class: 'tsl-s-link', onclick: () => flush() } ) ],
+			gone: () => [ t( 'This table has been deleted.' ) ],
+			conflict: () => [ t( 'Someone else has changed this table.' ) + ' ',
+				btn( t( 'Load their version' ), { class: 'tsl-s-link', onclick: () => {
+					pending = false;
+					location.reload();
+				} } ),
+				btn( t( 'Keep mine' ), { class: 'tsl-s-link', onclick: () => flush( { force: true } ) } ) ],
+		};
+		statusText.replaceChildren( ...say[ state ]() );
+		watchers.forEach( ( fn ) => fn() );
+		onStatus();
+	}
+
+	/* Preview -------------------------------------------------------------------------- */
+	const WIDTH = { computer: 1280, tablet: 820, phone: 390 };
+	const frame = h( 'iframe', { class: 'tsl-s-frame', title: t( 'Preview' ) } );
+	const url = new URL( D.frame, location.href );
+	url.protocol = location.protocol;
+	url.host = location.host;
+	frame.src = url.href;
+	const stage = h( 'div', { class: 'tsl-s-stage' }, h( 'div', { class: 'tsl-s-screen' }, frame ) );
+	const note = h( 'p', { class: 'tsl-s-note', role: 'alert', hidden: true, text: t( 'The preview could not be loaded.' ) } );
+	const check = h( 'div', { class: 'tsl-t-check', role: 'status', hidden: true } );
+	stage.append( note, check );
+	let ready = false;
+	let html = null;
+	let previewTimer = 0;
+	let request = 0;
+	const post = ( message ) => ready && frame.contentWindow.postMessage( Object.assign( { taselo: 'tables-panel' }, message ), location.origin );
+	/** Rows an add-on brings from the site or from elsewhere, as the preview has them: the cells here follow. */
+	function siteRows( list ) {
+		if ( ! fromSite() || ! Array.isArray( list ) || ! list.length || JSON.stringify( list ) === JSON.stringify( rows() ) ) {
+			return;
+		}
+		const wideNow = Math.max( ...list.map( ( r ) => r.length ) );
+		S.data.rows = list.map( ( r ) => Array.from( { length: wideNow }, ( x, i ) => String( r[ i ] ?? '' ) ) );
+		while ( S.data.cols.length < wideNow ) {
+			S.data.cols.push( blank() );
+		}
+		S.data.cols.length = wideNow;
+		S.cell = [ Math.min( S.cell[ 0 ], S.data.rows.length - 1 ), Math.min( S.cell[ 1 ], wideNow - 1 ) ];
+		refresh( true );
+	}
+	function preview( wait = 140 ) {
+		clearTimeout( previewTimer );
+		previewTimer = setTimeout( async () => {
+			const mine = ++request;
+			try {
+				const r = await api( { path: D.path + '/preview', method: 'POST', data: { data: S.data } } );
+				if ( mine === request ) {
+					html = r.html;
+					note.hidden = true;
+					post( { html } );
+					siteRows( r.rows );
+				}
+			} catch ( e ) {
+				if ( mine === request ) {
+					note.hidden = false;
+					preview( 15000 );
+				}
+			}
+		}, wait );
+	}
+	window.addEventListener( 'message', ( e ) => {
+		const m = e.data || {};
+		if ( e.source !== frame.contentWindow || m.taselo !== 'tables-frame' ) {
+			return;
+		}
+		if ( m.ready ) {
+			ready = true;
+			if ( html !== null ) {
+				post( { html } );
+			}
+		}
+		if ( m.size ) {
+			S.size = m.size;
+			S.tall = m.size.tall;
+			fit();
+			drawCheck();
+		}
+		if ( m.undo || m.redo ) {
+			( m.undo ? undo : redo )();
+		}
+	} );
+	/** The frame keeps the real width of the device and is scaled to fit the space. */
+	function fit() {
+		const style = getComputedStyle( stage );
+		const w = stage.clientWidth - parseFloat( style.paddingLeft ) * 2;
+		const tall = stage.clientHeight - parseFloat( style.paddingTop ) * 2;
+		const width = S.device === 'computer' ? Math.max( WIDTH.computer, Math.floor( w ) ) : WIDTH[ S.device ];
+		const side = Math.min( width, Math.floor( w ) );
+		const scale = side / width;
+		const screen = stage.firstChild;
+		// As wide as the table, too: a table narrower than the page has no empty page beside it, nor above and below it.
+		const wide = S.size && S.size.wide && S.size.wide.length ? S.size.wide : null;
+		const [ left, across, top, high ] = wide && wide[ 1 ] < width ? wide : [ 0, width, 0, 0 ];
+		const narrow = across < width;
+		// A pixel inside the scaled edges of what is shown: the white page never shows as a line beside it.
+		const shown = narrow && high ? Math.min( tall, Math.max( 1, Math.floor( high * scale ) - 1 ) ) : S.tall ? Math.min( tall, Math.floor( S.tall * scale ) - 1 ) : tall;
+		const seen = narrow ? Math.max( 1, Math.floor( across * scale ) - 1 ) : side;
+		screen.style.width = seen + 'px';
+		screen.style.marginInlineStart = Math.max( 0, Math.floor( ( w - seen ) / 2 ) ) + 'px'; // in the middle on a whole pixel: a sharp edge
+		screen.style.height = Math.round( shown ) + 'px';
+		screen.style.marginTop = Math.max( 0, Math.round( ( tall - shown ) / 2 ) ) + 'px';
+		frame.style.width = width + 'px';
+		frame.style.height = Math.ceil( tall / scale ) + ( narrow ? top : 0 ) + 'px';
+		// The frame slides so the table is in the screen; on a page written from right to left it starts at the right edge.
+		const dx = ( getComputedStyle( screen ).direction === 'rtl' ? width - seen : 0 ) - ( narrow ? left * scale + 0.5 : 0 );
+		const dy = narrow && high ? -( top * scale + 0.5 ) : 0;
+		frame.style.transform = scale < 1 || dx || dy ? 'translate(' + dx.toFixed( 2 ) + 'px, ' + dy.toFixed( 2 ) + 'px) scale(' + scale + ')' : 'none';
+	}
+	new ResizeObserver( fit ).observe( stage );
+
+	/* The layout of the screen shown ---------------------------------------------------- */
+	const LAYOUT = { computer: 'layout', tablet: 'layout_tablet', phone: 'layout_phone' };
+	const layoutNow = () => S.data[ LAYOUT[ S.device ] ];
+	const setLayout = ( key ) => change( () => ( S.data[ LAYOUT[ S.device ] ] = key ) );
+	/** What would not read well on this screen, with the way out. */
+	function drawCheck() {
+		const size = S.size;
+		let say = '';
+		if ( size && size.view && size.view === layoutNow() ) {
+			if ( size.view === 'table' && size.over > 2 ) {
+				say = t( 'On this screen the table is cut: it is wider than the page.' );
+			} else if ( size.view === 'table' && S.device !== 'computer' && size.squeezed > 2.4 ) {
+				say = t( 'On this screen the columns are very narrow.' );
+			} else if ( size.view === 'cards' && ! S.data.headings ) {
+				say = t( 'Cards read well with headings: turn on “The first row is the headings”.' );
+			}
+		}
+		check.hidden = ! say || S.grid;
+		if ( check.dataset.say !== say ) {
+			check.dataset.say = say;
+			const use = ( key ) => btn( t( 'Use %s', options.layout.choices.find( ( o ) => o.value === key ).label ), { onclick: () => setLayout( key ) } );
+			check.replaceChildren( h( 'span', { text: say } ), ...( say && size.view === 'table' ? [ use( 'scroll' ), use( 'cards' ) ] : [] ) );
+		}
+	}
+
+	/* Header --------------------------------------------------------------------------- */
+	const nameInput = h( 'input', { class: 'tsl-s-name', type: 'text', maxlength: 60, 'aria-label': t( 'Name of this table' ), value: S.name,
+		oninput: ( e ) => change( () => ( S.name = e.target.value ), 'name' ),
+		onkeydown: ( e ) => e.key === 'Enter' && e.target.blur(),
+		onblur: ( e ) => {
+			if ( ! S.name.trim() ) {
+				change( () => ( S.name = D.name ) );
+			}
+			e.target.value = S.name;
+		},
+	} );
+	const undoBtn = iconBtn( t( 'Undo' ), 'undo', { onclick: undo } );
+	const redoBtn = iconBtn( t( 'Redo' ), 'redo', { onclick: redo } );
+	const devices = h( 'div', { class: 'tsl-s-seg tsl-s-devices', role: 'group', 'aria-label': t( 'Preview size' ) }, [ [ 'computer', t( 'Computer' ) ], [ 'tablet', t( 'Tablet' ) ], [ 'phone', t( 'Phone' ) ] ].map( ( [ key, label ] ) =>
+		h( 'button', { type: 'button', 'data-device': key, onclick: () => {
+			if ( S.tab === 'data' ) {
+				S.peek = true; // a screen is chosen to be seen
+			}
+			device( key );
+		} }, icon( key ), h( 'span', { text: label } ) )
+	) );
+	function device( key ) {
+		S.device = key;
+		devices.querySelectorAll( 'button' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.device === key ) ) );
+		check.hidden = true; // until the frame says how the table is there
+		S.size = null;
+		fit();
+		preview( 0 );
+		refresh();
+	}
+	const RAIL = 'taseloTablesRail-' + D.user;
+	const railBtn = iconBtn( t( 'Hide the options' ), 'panel', { class: 'tsl-s-icon tsl-s-railbtn', 'aria-controls': 'tsl-s-rail', onclick: () => showRail( root.classList.contains( 'is-alone' ) ) } );
+	function showRail( on ) {
+		root.classList.toggle( 'is-alone', ! on );
+		railBtn.setAttribute( 'aria-expanded', String( on ) );
+		railBtn.title = on ? t( 'Hide the options' ) : t( 'Show the options' );
+		railBtn.setAttribute( 'aria-label', railBtn.title );
+		store.set( RAIL, on ? null : '1' );
+	}
+	const crumb = h( 'nav', { class: 'tsl-s-crumbs', 'aria-label': t( 'You are here' ) }, h( 'a', { class: 'tsl-s-crumb', href: addressOf( '' ), onclick: async ( e ) => {
+		if ( ! ( e.metaKey || e.ctrlKey || e.shiftKey ) && ( pending || saving ) && stuck !== 'gone' ) {
+			e.preventDefault();
+			if ( await flush() ) {
+				location.href = addressOf( '' );
+			} else {
+				toast( t( 'Not saved yet. Check the connection and try again.' ) );
+			}
+		}
+	} }, icon( 'data' ), h( 'span', { text: t( 'Tables' ) } ) ), icon( 'right' ) );
+	const header = h( 'div', { class: 'tsl-s-bar' }, backBtn, h( 'div', { class: 'tsl-s-title' }, crumb, nameInput ), h( 'div', { class: 'tsl-s-actions' }, statusText, undoBtn, redoBtn, devices, railBtn, wideBtn, publishBtn ) );
+
+	/* Controls ------------------------------------------------------------------------- */
+	const shows = ( rule ) => ! rule || ( rule[ 0 ] === 'any' ? rule[ 1 ].some( shows ) : rule[ 0 ] === 'all' ? rule[ 1 ].every( shows ) : showsOne( rule ) );
+	/** What the table holds, for options that only mean something with it: _pictures, a column of pictures. */
+	const facts = {
+		_pictures: () => {
+			const body = ( S.data.rows || [] ).slice( S.data.headings ? 1 : 0, 201 );
+			const wide = body.reduce( ( n, r ) => Math.max( n, r.length ), 0 );
+			return [ ...Array( wide ).keys() ].some( ( c ) => {
+				const full = body.map( ( r ) => String( r[ c ] ?? '' ).trim() ).filter( Boolean );
+				return full.length > 0 && full.filter( ( x ) => PICTURE.test( x ) ).length * 2 >= full.length;
+			} ) ? '1' : '0';
+		},
+	};
+	const valueOf = ( key ) => ( facts[ key ] ? facts[ key ]() : S.data[ key ] );
+	const showsOne = ( rule ) => rule[ 1 ].some( ( v ) => ( v[ 0 ] === '!' ? String( valueOf( rule[ 0 ] ) ?? '' ) !== v.slice( 1 ) : String( valueOf( rule[ 0 ] ) ) === v ) );
+	const put = ( c, value ) => change( () => ( S.data[ c.key ] = value ), 'data.' + c.key );
+	function lightOf( hex ) {
+		const c = [ 1, 3, 5 ].map( ( i ) => parseInt( hex.slice( i, i + 2 ), 16 ) / 255 ).map( ( v ) => ( v <= 0.03928 ? v / 12.92 : ( ( v + 0.055 ) / 1.055 ) ** 2.4 ) );
+		return 0.2126 * c[ 0 ] + 0.7152 * c[ 1 ] + 0.0722 * c[ 2 ];
+	}
+	const contrast = ( a, b ) => {
+		const [ x, y ] = [ lightOf( a ), lightOf( b ) ].sort( ( p, q ) => q - p );
+		return ( x + 0.05 ) / ( y + 0.05 );
+	};
+	/** The parts of a control, for an option or for anything else: get and set its value. */
+	function control( c, get = () => S.data[ c.key ], give = ( value ) => put( c, value ) ) {
+		const id = 'tsl-s-' + c.key + '-' + ++uid;
+		const label = ( tag = 'label' ) => h( tag, tag === 'label' ? { class: 'tsl-s-label', for: id, text: c.label } : { class: 'tsl-s-label', id: id + '-l', text: c.label } );
+		const help = c.help ? h( 'p', { class: 'tsl-s-help', text: c.help } ) : null;
+		let node;
+		let update;
+		if ( c.type === 'range' ) {
+			const slider = h( 'input', { type: 'range', id, min: c.min, max: c.max, step: c.step || 1, oninput: ( e ) => give( Number( e.target.value ) ) } );
+			const number = h( 'input', { type: 'number', class: 'tsl-s-number', 'aria-label': c.label, min: c.min, max: c.max, onchange: ( e ) => give( Math.max( c.min, Math.min( c.max, Math.round( Number( e.target.value ) ) || 0 ) ) ) } );
+			const auto = c.nullable ? btn( t( 'Automatic' ), { class: 'tsl-s-link', onclick: () => give( null ) } ) : null;
+			node = h( 'div', { class: 'tsl-s-field' }, h( 'div', { class: 'tsl-s-row' }, label(), h( 'span', { class: 'tsl-s-value' }, auto, number, c.unit ? h( 'span', { 'aria-hidden': 'true', text: c.unit } ) : null ) ), slider, help );
+			update = () => {
+				const v = get();
+				const none = v === null || v === undefined;
+				const shown = none ? c.usual || c.min : v;
+				slider.value = shown;
+				if ( document.activeElement !== number ) {
+					number.value = none ? '' : shown;
+				}
+				slider.style.setProperty( '--at', ( ( shown - c.min ) / ( c.max - c.min ) ) * 100 + '%' );
+				if ( auto ) {
+					auto.setAttribute( 'aria-pressed', String( none ) );
+				}
+			};
+		} else if ( c.type === 'toggle' ) {
+			const box = h( 'input', { type: 'checkbox', role: 'switch', class: 'tsl-switch', id, onchange: ( e ) => give( e.target.checked ) } );
+			node = h( 'div', { class: 'tsl-s-field tsl-s-field--switch' }, label(), box, help );
+			update = () => ( box.checked = !! get() );
+		} else if ( c.type === 'color' ) {
+			const pick = h( 'input', { type: 'color', id, oninput: ( e ) => give( e.target.value ) } );
+			const hex = h( 'input', { type: 'text', class: 'tsl-s-hex', 'aria-label': c.label, maxlength: 7, placeholder: t( 'Automatic' ), onchange: ( e ) => {
+				const v = e.target.value.trim().replace( /^([0-9a-f]{3}|[0-9a-f]{6})$/i, '#$1' );
+				if ( v === '' || /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test( v ) ) {
+					give( v.replace( /^#(.)(.)(.)$/, '#$1$1$2$2$3$3' ).toLowerCase() || c.inherit || '' );
+				}
+				update();
+			} } );
+			const clear = iconBtn( t( 'Automatic' ), 'close', { class: 'tsl-s-icon tsl-s-icon--sm', onclick: () => {
+				give( c.inherit || '' );
+				pick.focus();
+			} } );
+			const warn = c.key === 'ink' ? h( 'p', { class: 'tsl-s-warn', role: 'status' } ) : null;
+			node = h( 'div', { class: 'tsl-s-field' }, h( 'div', { class: 'tsl-s-row' }, label(), h( 'span', { class: 'tsl-s-color' }, h( 'span', { class: 'tsl-s-swatch' }, pick ), hex, clear ) ), warn, help );
+			update = () => {
+				const v = get() || '';
+				pick.value = v || '#ffffff';
+				pick.parentNode.classList.toggle( 'is-auto', ! v );
+				hex.value = v;
+				clear.classList.toggle( 'is-off', v === ( c.inherit || '' ) );
+				if ( warn ) {
+					warn.textContent = v && S.data.bg && contrast( v, S.data.bg ) < 4.5 ? t( 'This text may be hard to read on this background.' ) : '';
+				}
+			};
+		} else if ( c.type === 'select' ) {
+			// A list too long for buttons: the categories of a shop, what a column shows.
+			const select = h( 'select', { class: 'tsl-s-input', id, onchange: ( e ) => give( e.target.value ) }, c.choices.map( ( o ) => h( 'option', { value: o.value, text: o.label } ) ) );
+			node = h( 'div', { class: 'tsl-s-field' }, label(), select, help );
+			update = () => ( select.value = String( get() ?? '' ) );
+		} else if ( c.type === 'date' ) {
+			const input = h( 'input', { type: 'date', class: 'tsl-s-input', id, onchange: ( e ) => give( e.target.value ) } );
+			node = h( 'div', { class: 'tsl-s-field' }, label(), input, help );
+			update = () => document.activeElement !== input && ( input.value = get() || '' );
+		} else if ( c.type === 'text' ) {
+			const input = h( 'input', { type: 'text', class: 'tsl-s-input', id, maxlength: c.maxlength || 200, placeholder: c.placeholder || '', spellcheck: c.placeholder ? 'false' : 'true', oninput: ( e ) => give( e.target.value ) } );
+			node = h( 'div', { class: 'tsl-s-field' }, label(), input, help );
+			update = () => document.activeElement !== input && ( input.value = get() || '' );
+		} else {
+			const group = h( 'div', { class: 'tsl-s-seg tsl-s-seg--fill', role: 'group', 'aria-labelledby': id + '-l' }, c.choices.map( ( o ) => h( 'button', { type: 'button', 'data-v': o.value, text: o.label, onclick: () => give( o.value ) } ) ) );
+			node = h( 'div', { class: 'tsl-s-field' }, label( 'span' ), group, help );
+			update = () => group.querySelectorAll( 'button' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.v === String( get() ) ) ) );
+		}
+		node.dataset.control = c.key;
+		watchers.push( () => {
+			node.hidden = ! shows( c.show_if );
+			update();
+		} );
+		return node;
+	}
+	const FOLDS = 'taseloTablesFolds';
+	let folded = {};
+	try {
+		folded = JSON.parse( store.get( FOLDS ) || '{}' ) || {};
+	} catch ( e ) {}
+	const remember = ( box, key ) => box.addEventListener( 'toggle', () => {
+		folded[ key ] = ! box.open;
+		store.set( FOLDS, JSON.stringify( folded ) );
+	} );
+	function group( key, title, nodes, open = true ) {
+		const box = h( 'details', { class: 'tsl-s-group', 'data-group': key, open: key in folded ? ! folded[ key ] : open }, h( 'summary', {}, h( 'span', { text: title } ), icon( 'down' ) ), h( 'div', { class: 'tsl-s-group__in' }, nodes ) );
+		remember( box, key );
+		return box;
+	}
+	function fold( key, title, shown, ...body ) {
+		const now2 = h( 'span', { class: 'tsl-s-fold__now' } );
+		const box = h( 'details', { class: 'tsl-s-fold', 'data-group': key, open: key in folded ? ! folded[ key ] : shown }, h( 'summary', {}, h( 'span', { class: 'tsl-s-fold__title', text: title } ), now2, icon( 'down' ) ), h( 'div', { class: 'tsl-s-fold__in' }, ...body ) );
+		remember( box, key );
+		return { box, now: now2 };
+	}
+
+	/* Design --------------------------------------------------------------------------- */
+	const ART = {
+		table: '<g><rect x="4" y="6" width="27" height="10" rx="2"/><rect x="34" y="6" width="27" height="10" rx="2"/><rect x="64" y="6" width="27" height="10" rx="2"/><g opacity=".45"><rect x="4" y="20" width="27" height="14" rx="2"/><rect x="34" y="20" width="27" height="14" rx="2"/><rect x="64" y="20" width="27" height="14" rx="2"/><rect x="4" y="38" width="27" height="14" rx="2"/><rect x="34" y="38" width="27" height="14" rx="2"/><rect x="64" y="38" width="27" height="14" rx="2"/></g></g>',
+		scroll: '<g><rect x="4" y="6" width="24" height="48" rx="2"/><rect x="32" y="6" width="30" height="48" rx="2" opacity=".45"/><rect x="66" y="6" width="30" height="48" rx="2" opacity=".2"/><path d="M42 30h32m-7-6 7 6-7 6" fill="none" stroke="currentColor" stroke-width="3"/></g>',
+		cards: '<g><rect x="20" y="4" width="56" height="15" rx="4"/><rect x="20" y="23" width="56" height="15" rx="4" opacity=".45"/><rect x="20" y="42" width="56" height="15" rx="4" opacity=".45"/></g>',
+		fold: '<g><rect x="4" y="4" width="62" height="12" rx="3"/><path d="m78 8 5 5 5-5M78 46l5 5 5-5" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="19" width="88" height="20" rx="3" opacity=".25"/><rect x="4" y="42" width="62" height="12" rx="3" opacity=".5"/></g>',
+		pricing: '<g><rect x="4" y="11" width="26" height="42" rx="4" opacity=".45"/><rect x="34" y="4" width="28" height="52" rx="4"/><rect x="66" y="11" width="26" height="42" rx="4" opacity=".45"/></g>',
+	};
+	/** The settings of one layout: seen with it. */
+	const OWN = { card_photo: 'cards', keep: 'fold', star_first: 'pricing' };
+	function drawing( key ) {
+		const box = h( 'span', { class: 'tsl-s-art' } );
+		const own = ( D.layouts.find( ( l ) => l.key === key ) || {} ).art;
+		box.innerHTML = '<svg viewBox="0 0 96 60" aria-hidden="true" focusable="false" style="fill:currentColor">' + ( ART[ key ] || own || ART.table ) + '</svg>';
+		return box;
+	}
+	/* What a layout takes from the table: the same reading as the site's (Plugin::render, Cells::is_price / is_picture). */
+	const PICTURE = /^!\[[^\[\]]*\]\([^)\s]+\)$/;
+	const SIGN = '(?:\\p{Sc}|(?<![\\p{L}\\p{N}_])(?:EUR|USD|GBP|CHF|AUD|CAD|kr|zł|Kč|Ft|lei)(?![\\p{L}\\p{N}_]))'; // \b as PHP reads it, with letters of every language
+	const PRICE = new RegExp( '^(?:\\p{L}{1,6}\\.?\\s)?(?:\\p{L}{0,2}' + SIGN + '\\s?\\d|\\d[\\d.,\'\\s]*' + SIGN + ')', 'u' );
+	const cellWords = ( x ) => String( x ).replace( /:([a-z]{3,8}):/g, ( m, k ) => ( D.icons && D.icons[ k ] ? '' : m ) )
+		.replace( /!\[([^\[\]]*)\]\([^)\s]*\)|\[\[([^\[\]]*)\]\([^)\s]*\)\]|\[([^\[\]]*)\]\([^)\s]*\)/g, ( m, a, b, c ) => c ?? b ?? a ?? '' )
+		.replace( /\{\{(?:[a-z]{3,6}\|)?([^{}|\n]+)\}\}/g, '$1' ).replace( /\*\*/g, '' ).replace( /\n/g, ' ' ).trim();
+	const isPrice = ( x ) => { const w = cellWords( x ); return w.length <= 24 && PRICE.test( w ); };
+	function usesOf( layout ) {
+		const all = rows();
+		const wideNow = all.length ? all[ 0 ].length : 0;
+		if ( ! wideNow ) {
+			return '';
+		}
+		const top = S.data.headings ? 1 : 0;
+		const bot = S.data.foot && all.length > top + 1 ? all.length - 1 : all.length;
+		const body = all.slice( top, Math.min( bot, top + 200 ) );
+		const most = ( c, is ) => {
+			const full = body.map( ( r ) => r[ c ] ).filter( ( x ) => String( x ?? '' ).trim() );
+			return full.length > 0 && full.filter( is ).length * 2 >= full.length;
+		};
+		const kinds = ( is ) => [ ...Array( wideNow ).keys() ].filter( ( c ) => most( c, is ) );
+		const named = ( c ) => ( top && bare( cellWords( all[ 0 ][ c ] ) ) ) || t( 'Column %s', letter( c ) );
+		const names = ( list ) => list.map( named ).join( ', ' );
+		const none = t( 'none' );
+		const photo = kinds( ( x ) => PICTURE.test( String( x ).trim() ) )[ 0 ] ?? -1;
+		const prices = kinds( isPrice );
+		const name = S.data.rowhead ? ( photo === 0 && wideNow > 1 ? 1 : 0 ) : -1;
+		const price = prices.length === 1 && prices[ 0 ] !== name && name > -1 ? prices[ 0 ] : -1;
+		if ( layout === 'table' ) {
+			return t( 'every column, as you write it.' );
+		}
+		if ( layout === 'scroll' ) {
+			return t( 'Stays: %s', named( 0 ) );
+		}
+		if ( layout === 'flip' ) {
+			return top ? t( 'the headings go down the side, each row is a column.' ) : t( 'each row is a column.' );
+		}
+		if ( layout === 'cards' ) {
+			return [ t( 'Title: %s', name > -1 ? named( name ) : none ), t( 'Picture: %s', photo > -1 ? named( photo ) : none ), t( 'Price: %s', price > -1 ? named( price ) : prices.length > 1 ? t( 'none, two columns of prices' ) : none ) ].join( ' · ' );
+		}
+		if ( layout === 'fold' ) {
+			const opens = [ ...Array( wideNow ).keys() ].filter( ( c ) => ( S.data.cols[ c ] || {} ).fold ? S.data.cols[ c ].fold === 'open' : c >= ( S.data.keep || 2 ) );
+			const stay = [ ...Array( wideNow ).keys() ].filter( ( c ) => ! opens.includes( c ) );
+			return [ t( 'Stay: %s', stay.length ? names( stay ) : none ), t( 'Open: %s', opens.length ? names( opens ) : none ) ].join( ' · ' );
+		}
+		if ( layout === 'pricing' ) {
+			const plans = [ ...Array( wideNow ).keys() ].filter( ( c ) => ! S.data.rowhead || c > 0 );
+			return t( 'Plans: %s', plans.length ? names( plans ) : none );
+		}
+		return '';
+	}
+	function layoutBox() {
+		const art = h( 'span', { class: 'tsl-s-layout-now__art' } );
+		const name = h( 'span', { class: 'tsl-s-layout-now__name' } );
+		const what = h( 'span', { class: 'tsl-s-layout-now__family' } );
+		// The layouts in their groups, each with its name when there is more than one (as in Gallery).
+		const families = [];
+		D.layouts.forEach( ( l ) => {
+			const f = families.find( ( x ) => x[ 0 ] === ( l.family || '' ) ) || families[ families.push( [ l.family || '', [] ] ) - 1 ];
+			f[ 1 ].push( l );
+		} );
+		const list = h( 'div', { class: 'tsl-s-families', role: 'group', 'aria-label': t( 'Layout' ), hidden: true, onkeydown: ( e ) => {
+			if ( e.key === 'Escape' ) {
+				e.stopPropagation();
+				show( false );
+				changeBtn.focus();
+			}
+		} }, families.map( ( [ name, layouts ] ) => h( 'div', { class: 'tsl-s-family' },
+			families.length > 1 && name ? h( 'p', { class: 'tsl-s-family__name', text: name } ) : null,
+			h( 'div', { class: 'tsl-s-layouts' }, layouts.map( ( l ) => h( 'button', { type: 'button', 'data-v': l.key, title: l.text, onclick: () => {
+				setLayout( l.key );
+				show( false );
+				changeBtn.focus( { preventScroll: true } );
+			} }, drawing( l.key ), h( 'span', { text: l.label } ) ) ) )
+		) ) );
+		const changeBtn = btn( t( 'Change' ), { 'aria-label': t( 'Change layout' ), 'aria-expanded': 'false', onclick: () => show( list.hidden ) } );
+		function show( on ) {
+			list.hidden = ! on;
+			changeBtn.textContent = on ? t( 'Close' ) : t( 'Change' );
+			changeBtn.setAttribute( 'aria-label', on ? t( 'Close' ) : t( 'Change layout' ) );
+			changeBtn.setAttribute( 'aria-expanded', String( on ) );
+			if ( on ) {
+				list.querySelector( '[aria-pressed="true"]' ).focus();
+			}
+		}
+		const f = fold( 'layout', t( 'Layout' ), true,
+			h( 'div', { class: 'tsl-s-layout-now' }, art, h( 'span', { class: 'tsl-s-layout-now__words' }, name, what ), changeBtn ), list,
+			h( 'p', { class: 'tsl-s-help', text: t( 'Each screen has its own: choose the screen at the top.' ) } ) );
+		const uses = h( 'p', { class: 'tsl-s-help tsl-t-uses' } ); // what the layout takes from the table, under its name
+		watchers.push( () => {
+			const said = usesOf( layoutNow() );
+			uses.hidden = ! said;
+			if ( uses.dataset.said !== said ) {
+				uses.dataset.said = said;
+				uses.replaceChildren( h( 'b', { text: t( 'From your table:' ) } ), ' ' + said );
+			}
+		} );
+		const own = Object.entries( OWN ).map( ( [ key, layout ] ) => {
+			const node = control( Object.assign( {}, options[ key ], { show_if: null } ) );
+			// Under the layout of this screen; and what else it needs, after the layouts (a column of pictures).
+			const rule = options[ key ].show_if || [];
+			const rest = rule[ 0 ] === 'all' ? rule[ 1 ].slice( 1 ) : [];
+			watchers.push( () => ( node.hidden = layoutNow() !== layout || ! rest.every( shows ) ) );
+			return node;
+		} );
+		list.after( uses, ...own );
+		f.box.dataset.control = 'layout';
+		watchers.push( () => {
+			const l = D.layouts.find( ( x ) => x.key === layoutNow() ) || D.layouts[ 0 ];
+			f.now.textContent = { computer: t( 'Computer' ), tablet: t( 'Tablet' ), phone: t( 'Phone' ) }[ S.device ];
+			name.textContent = l.label;
+			what.textContent = l.text;
+			art.replaceChildren( drawing( l.key ) );
+			list.querySelectorAll( 'button' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.v === l.key ) ) );
+		} );
+		return f.box;
+	}
+	const valuesNow = () => Object.fromEntries( D.styleKeys.map( ( k ) => [ k, clone( S.data[ k ] ?? null ) ] ) );
+	const same = ( s ) => D.styleKeys.every( ( k ) => JSON.stringify( s.values[ k ] ?? null ) === JSON.stringify( S.data[ k ] ?? null ) );
+	async function storeStyles( styles ) {
+		const before = S.styles;
+		S.styles = styles;
+		refresh( true );
+		try {
+			S.styles = await api( { path: D.path + '/styles', method: 'POST', data: { styles } } );
+		} catch ( e ) {
+			S.styles = before;
+			fail( e );
+		}
+		refresh( true );
+	}
+	function stylesBox() {
+		const row = ( s ) => {
+			const tick = icon( 'check' );
+			const use = h( 'button', { type: 'button', class: 'tsl-s-styles__use', title: s.name, onclick: () => {
+				change( () => Object.assign( S.data, clone( s.values ) ) );
+				speak( s.name );
+			} }, h( 'span', { class: 'tsl-t-style', style: '--c:' + ( s.values.accent || '#10b981' ) + ';--b:' + ( s.values.bg || '#fff' ) } ), h( 'span', { class: 'tsl-s-menu__what' }, h( 'b', { text: s.name } ) ), tick );
+			const more = iconBtn( t( 'Actions for %s', s.name ), 'more', { class: 'tsl-s-icon tsl-s-icon--sm tsl-s-menu__more', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: () => menuOf( more, s.name, [
+				[ t( 'Rename' ), 'pencil', () => askText( t( 'Name of the style' ), s.name, 40, ( name ) => storeStyles( S.styles.map( ( x ) => ( x === s ? Object.assign( {}, x, { name } ) : x ) ) ) ) ],
+				! same( s ) && [ t( 'Update with this design' ), 'refresh', () => storeStyles( S.styles.map( ( x ) => ( x === s ? Object.assign( {}, x, { values: valuesNow() } ) : x ) ) ) ],
+				[ t( 'Delete' ), 'trash', async () => {
+					if ( await window.TaseloAsk( { title: t( 'Delete %s?', s.name ), text: t( 'Your tables do not change.' ), yes: t( 'Delete' ), no: t( 'Cancel' ), danger: true } ) ) {
+						storeStyles( S.styles.filter( ( x ) => x !== s ) );
+					}
+				}, 'is-danger' ],
+			] ) } );
+			const li = h( 'li', { class: 'tsl-s-menu__row' }, use, more );
+			watchers.push( () => {
+				const here = same( s );
+				li.classList.toggle( 'is-here', here );
+				use.setAttribute( 'aria-pressed', String( here ) );
+				tick.style.display = here ? '' : 'none';
+			} );
+			return li;
+		};
+		return h( 'div', { class: 'tsl-s-styles' },
+			S.styles.length ? h( 'ul', { class: 'tsl-s-styles__list' }, S.styles.map( row ) ) : h( 'p', { class: 'tsl-s-help', text: t( 'Save the design of this table as a style, to use it in others.' ) } ),
+			h( 'div', { class: 'tsl-s-styles__foot' }, btn( t( 'Save as a style' ), { class: 'tsl-s-btn tsl-s-styles__new', onclick: () => askText( t( 'Name of the style' ), t( 'My style' ) + ' ', 40, ( name ) => storeStyles( S.styles.concat( { id: 's' + Date.now().toString( 36 ), name, values: valuesNow() } ) ) ) }, 'plus' ) )
+		);
+	}
+	/* Quick styles: looks made of options that exist, three for each layout (Plugin::looks) ------------ */
+	const SIMPLE = { key: 'simple', label: t( 'Simple' ), values: {} };
+	const YOURS = () => ( D.yours ? [ D.yours ] : [] ); // the colours of the site, chosen in Settings: in every layout, after Simple
+	const looksHere = () => [ SIMPLE ].concat( YOURS(), ( D.layouts.find( ( l ) => l.key === layoutNow() ) || {} ).looks || [] );
+	/** What a quick style sets back first: everything any style touches, so one never keeps a piece of another. */
+	const LOOK_KEYS = [ ...new Set( D.styleKeys.filter( ( k ) => k !== 'size' ).concat( D.layouts.flatMap( ( l ) => ( l.looks || [] ).flatMap( ( x ) => Object.keys( x.values ) ) ) ) ) ];
+	const startOf = ( k ) => clone( ( D.defaults || {} )[ k ] ?? null );
+	const lookIs = ( l ) => LOOK_KEYS.every( ( k ) => JSON.stringify( k in l.values ? l.values[ k ] : startOf( k ) ) === JSON.stringify( S.data[ k ] ?? null ) );
+	function useLook( l ) {
+		change( () => {
+			LOOK_KEYS.forEach( ( k ) => ( S.data[ k ] = startOf( k ) ) );
+			Object.assign( S.data, clone( l.values ) );
+		} );
+		S.look = l.key;
+		speak( l.label );
+	}
+	S.look = '';
+	/** Every quick style, of every layout: the one in use is named on any screen. */
+	const looksAll = () => [ SIMPLE ].concat( YOURS(), D.layouts.flatMap( ( l ) => l.looks || [] ) );
+	const lookNow = () => looksAll().find( lookIs ) || null;
+	/** What the closed Styles section says: the style in use, or the one chosen here and changed since. */
+	function styleNow() {
+		const mine = S.styles.find( same );
+		if ( mine ) {
+			return mine.name;
+		}
+		const l = lookNow();
+		if ( l ) {
+			return l.key === 'simple' ? '' : l.label;
+		}
+		const was = S.look && looksAll().find( ( x ) => x.key === S.look );
+		return was && was.key !== 'simple' ? t( '%s · changed', was.label ) : '';
+	}
+	/** The words of the drawings: the table's own, or a price list (plans for Pricing) while it is empty. */
+	function lookWords( layout ) {
+		const all = rows().map( ( r ) => r.map( ( x ) => bare( String( x ).replace( /!\[[^\]]*\]\([^)]*\)|\[([^\]]*)\]\([^)]*\)/g, '$1' ).replace( /[*_`#]/g, '' ) ) ) );
+		const filled = all.filter( ( r ) => r.some( ( x ) => x ) );
+		const own = filled.length > 1 && filled[ 0 ].filter( ( x ) => x ).length > 1;
+		const list = own ? filled : layout === 'pricing' ? D.sample.plans : D.sample.rows;
+		return list.slice( 0, 4 ).map( ( r ) => r.slice( 0, 4 ) );
+	}
+	/** A small table drawn with the style's lines, colours and corners, in the shape of the layout. */
+	function lookArt( layout, values ) {
+		const v = Object.assign( {}, D.defaults, values );
+		const dark = v.scheme === 'dark';
+		const site = ! v.scheme || v.scheme === 'site';
+		const bg = dark ? '#17191e' : ( site && v.bg ) || '#ffffff';
+		const ink = dark ? '#e9ebef' : ( site && v.ink ) || '#1c1f24';
+		const box = h( 'span', { class: 'tsl-s-art tsl-t-mini', 'data-layout': layout, 'data-lines': v.lines, 'data-head': v.head, 'data-density': v.density, 'aria-hidden': 'true' } );
+		box.style.cssText = '--m-bg:' + bg + ';--m-ink:' + ink + ';--m-accent:' + ( v.accent || '#10b981' ) + ';--m-r:' + Math.round( ( v.radius || 0 ) / 3 ) + 'px';
+		box.toggleAttribute( 'data-stripes', !! v.stripes );
+		const words = lookWords( layout );
+		const head = words[ 0 ];
+		const body = words.slice( 1 );
+		const cell = ( tag, text, cls ) => h( tag, { class: cls || '', text: text || '' } );
+		if ( layout === 'cards' || layout === 'pricing' ) {
+			const cards = layout === 'cards'
+				? body.slice( 0, 2 ).map( ( r ) => [ r[ 0 ], r.slice( 1, 3 ).map( ( x, i ) => [ head[ i + 1 ], x ] ) ] )
+				: head.slice( 1, 4 ).map( ( name, c ) => [ name, body.slice( 0, 2 ).map( ( r ) => [ '', r[ c + 1 ] ] ) ] );
+			box.append( h( 'span', { class: 'tsl-t-mini__cards' }, cards.map( ( [ name, pairs ], i ) => h( 'span', { class: 'tsl-t-mini__card' + ( layout === 'pricing' && i === 1 ? ' is-star' : '' ) },
+				layout === 'cards' && v.card_photo === 'above' ? h( 'span', { class: 'tsl-t-mini__photo' } ) : null,
+				cell( 'b', name, 'tsl-t-mini__name' ),
+				pairs.map( ( [ k, x ] ) => h( 'span', { class: 'tsl-t-mini__pair' }, k ? cell( 'span', k ) : null, cell( 'span', x ) ) ) ) ) ) );
+			return box;
+		}
+		if ( layout === 'flip' ) { // the headings down the side, two rows beside them
+			box.append( h( 'span', { class: 'tsl-t-mini__table' }, head.slice( 0, 4 ).map( ( x, c ) => h( 'span', { class: 'tsl-t-mini__row' }, cell( 'b', x ), body.slice( 0, 2 ).map( ( r ) => cell( 'span', r[ c ] ) ) ) ) ) );
+			return box;
+		}
+		const keep = layout === 'fold' ? Math.max( 1, Math.min( 3, v.keep || 2 ) ) : 3;
+		const line = ( r, tag ) => h( 'span', { class: 'tsl-t-mini__row' }, r.slice( 0, keep ).map( ( x ) => cell( tag, x ) ), layout === 'fold' && tag === 'span' ? h( 'i', { class: 'tsl-t-mini__more' } ) : null );
+		box.append( h( 'span', { class: 'tsl-t-mini__table' }, h( 'span', { class: 'tsl-t-mini__head' }, line( head, 'b' ) ), body.map( ( r ) => line( r, 'span' ) ) ) );
+		return box;
+	}
+	function looksBox() {
+		const id = 'tsl-s-looks-' + ++uid;
+		const list = h( 'div', { class: 'tsl-s-looks tsl-t-looks', role: 'group', 'aria-labelledby': id } );
+		let drawn = '';
+		watchers.push( () => {
+			const looks = looksHere();
+			const now = JSON.stringify( [ layoutNow(), looks.map( ( l ) => l.key ), D.yours && D.yours.values, lookWords( layoutNow() ), S.data.keep, S.data.card_photo ] );
+			if ( now !== drawn ) {
+				drawn = now;
+				list.replaceChildren( ...looks.map( ( l ) => h( 'button', { type: 'button', class: 'tsl-s-look', 'data-look': l.key, title: l.title || null, onclick: () => useLook( l ) }, lookArt( layoutNow(), l.values ), h( 'span', { text: l.label } ) ) ) );
+			}
+			[ ...list.children ].forEach( ( b, i ) => {
+				b.setAttribute( 'aria-pressed', String( lookIs( looks[ i ] ) ) );
+				b.classList.toggle( 'is-changed', ! lookNow() && S.look === looks[ i ].key && ! S.styles.find( same ) ); // where one started from: a dashed border
+			} );
+		} );
+		return h( 'div', { class: 'tsl-s-field tsl-s-looks-box', 'data-control': 'looks' }, h( 'span', { class: 'tsl-s-label', id, text: t( 'Quick styles' ) } ), list, h( 'p', { class: 'tsl-s-help', text: t( 'One click sets the whole look, on every screen; change anything after.' ) } ) );
+	}
+	function stylesFold() {
+		const f = fold( 'styles', t( 'Styles' ), true, looksBox(), h( 'div', { class: 'tsl-s-mystyles' }, h( 'span', { class: 'tsl-s-label', text: t( 'My styles' ) } ), stylesBox() ) );
+		watchers.push( () => ( f.now.textContent = styleNow() ) );
+		return f.box;
+	}
+	const TOOLS = [ 'sort', 'search', 'per_page', 'zoom', 'print' ];
+	const tabOf = ( c ) => ( TOOLS.includes( c.key ) ? 'tools' : 'style' );
+	const groupsOf = ( tab ) => {
+		const out = {};
+		D.options.filter( ( c ) => c.panel !== options.layout.panel && tabOf( c ) === tab ).forEach( ( c ) => ( out[ c.panel ] = out[ c.panel ] || [] ).push( c ) );
+		return Object.entries( out );
+	};
+	const size = options.size;
+	size.usual = 16;
+	function styleTab() {
+		return [
+			layoutBox(),
+			stylesFold(),
+			h( 'div', { class: 'tsl-s-groups' }, groupsOf( 'style' ).map( ( [ title, list ], i ) => group( title, title, list.map( ( c ) => control( c ) ), i === 0 ) ) ),
+		];
+	}
+	/** The columns visitors can filter by. */
+	function filterBox() {
+		const list = h( 'div', { class: 'tsl-t-chips', role: 'group', 'aria-label': t( 'Filter by' ) } );
+		let drawn = '';
+		watchers.push( () => {
+			const names = S.data.cols.map( ( x, c ) => ( S.data.headings && bare( rows()[ 0 ][ c ] ) ) || t( 'Column %s', letter( c ) ) );
+			if ( drawn !== JSON.stringify( names ) ) {
+				drawn = JSON.stringify( names );
+				list.replaceChildren( ...names.map( ( name, c ) => h( 'button', { type: 'button', class: 'tsl-t-chip', onclick: () => change( () => ( S.data.cols[ c ].filter = ! S.data.cols[ c ].filter ) ) }, icon( 'check' ), h( 'span', { text: name } ) ) ) );
+			}
+			[ ...list.children ].forEach( ( b, c ) => b.setAttribute( 'aria-pressed', String( !! S.data.cols[ c ].filter ) ) );
+		} );
+		return h( 'div', { class: 'tsl-s-field', 'data-control': 'filter' }, h( 'span', { class: 'tsl-s-label', text: t( 'Filter by' ) } ), list, h( 'p', { class: 'tsl-s-help', text: t( 'A menu above the table for each column you choose: for example Material, Size or Day.' ) } ) );
+	}
+	const toolsTab = () => [ h( 'div', { class: 'tsl-s-groups' }, groupsOf( 'tools' ).map( ( [ title, list ] ) => group( title, title, list.flatMap( ( c ) => ( c.key === 'per_page' ? [ filterBox(), control( c ) ] : [ control( c ) ] ) ) ) ) ) ];
+
+	/* Data: the column chosen, and where the cells come from ----------------------------- */
+	const letter = ( c ) => ( c > 25 ? String.fromCharCode( 64 + Math.floor( c / 26 ) ) : '' ) + String.fromCharCode( 65 + ( c % 26 ) );
+	const column = () => S.data.cols[ S.cell[ 1 ] ] || S.data.cols[ 0 ];
+	/** Where the rows come from, when an add-on brings them from the site (S.data.source), and what it says of them. */
+	const fromSite = () => !! ( S.data.source && ( D.sources || {} )[ S.data.source.type ] );
+	const siteNote = () => ( fromSite() && D.sources[ S.data.source.type ].note ) || '';
+	const forSource = ( c ) => ! c.source || ( !! S.data.source && S.data.source.type === c.source );
+	function replaceAll( data, text ) {
+		change( () => {
+			S.data.rows = data.rows;
+			S.data.cols = data.cols || data.rows[ 0 ].map( () => ( { align: '', width: 0 } ) );
+			S.data.spans = data.spans || [];
+			S.data.paint = [];
+			S.cell = [ 0, 0 ];
+			only( 0, 0 );
+		} );
+		refresh( true );
+		toast( text, undo );
+	}
+	/** A list an add-on gives (POST x.path with the table): a click puts the table as it was then, all of it. */
+	async function askPicker( x ) {
+		let got = null;
+		try {
+			got = await api( { path: x.path, method: 'POST', data: { collection: D.collection } } );
+		} catch ( e ) {
+			toast( ( e && e.message ) || t( 'Not saved yet. Check the connection and try again.' ) );
+			return;
+		}
+		const choices = ( got && got.choices ) || [];
+		let box = null;
+		const list = h( 'div', { class: 'tsl-t-picks', role: 'group', 'aria-label': x.name }, choices.map( ( o ) => h( 'button', { type: 'button', class: 'tsl-t-pick', disabled: !! o.now, onclick: () => {
+			box.close();
+			if ( o.data && Array.isArray( o.data.rows ) && o.data.rows.length ) {
+				change( () => {
+					S.data = Object.assign( {}, clone( o.data ) );
+					S.cell = [ 0, 0 ];
+					only( 0, 0 );
+				} );
+				refresh( true );
+				toast( x.done || t( 'The table is as it was. Undo brings it back.' ), undo );
+			}
+		} }, h( 'b', { text: o.label } ), o.note ? h( 'span', { text: o.note } ) : null ) ) );
+		box = ask( x.title || x.name, [ choices.length ? list : null, h( 'p', { class: 'tsl-s-help', text: choices.length ? x.help || '' : x.empty || x.help || '' } ) ] );
+		( list.querySelector( 'button:not([disabled])' ) || box.querySelector( 'button' ) )?.focus();
+	}
+	const fromFile = () => pickFile( ( file ) => replaceAll( file, t( 'The file is in the table: %s.', counted( file.rows.length, file.rows[ 0 ].length ) ) + ( file.cut ? ' ' + t( 'The rest was too long to fit.' ) : '' ) ) );
+	function toFile() {
+		const quote = ( x ) => ( /[",\n]/.test( x ) ? '"' + x.replace( /"/g, '""' ) + '"' : x );
+		const a = h( 'a', { href: URL.createObjectURL( new Blob( [ '﻿' + rows().map( ( r ) => r.map( quote ).join( ',' ) ).join( '\r\n' ) ], { type: 'text/csv' } ) ), download: ( S.name.trim() || 'table' ).replace( /[\\/:*?"<>|]/g, '-' ) + '.csv' } );
+		a.click();
+		setTimeout( () => URL.revokeObjectURL( a.href ), 4000 );
+	}
+	/** The screens where the column is seen. */
+	function screensBox() {
+		const help = h( 'p', { class: 'tsl-s-help' } );
+		const seg = h( 'div', { class: 'tsl-s-seg tsl-s-seg--fill', role: 'group', 'aria-label': t( 'Show this column on' ) }, [ [ 'computer', t( 'Computer' ) ], [ 'tablet', t( 'Tablet' ) ], [ 'phone', t( 'Phone' ) ] ].map( ( [ key, label ] ) =>
+			h( 'button', { type: 'button', 'data-v': key, text: label, onclick: () => {
+				const hid = column().hide || [];
+				// The last column of a screen stays.
+				if ( ! hid.includes( key ) && S.data.cols.filter( ( x ) => ! ( x.hide || [] ).includes( key ) ).length < 2 ) {
+					toast( t( 'At least one column stays.' ) );
+					return;
+				}
+				change( () => ( column().hide = hid.includes( key ) ? hid.filter( ( x ) => x !== key ) : hid.concat( key ) ) );
+			} } ) ) );
+		watchers.push( () => {
+			const hid = column().hide || [];
+			seg.querySelectorAll( 'button' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( ! hid.includes( b.dataset.v ) ) ) );
+			help.textContent = hid.length ? t( 'It stays in the cells, and is not seen where it is off.' ) : '';
+			help.hidden = ! hid.length;
+		} );
+		return h( 'div', { class: 'tsl-s-field', 'data-control': 'col_hide' }, h( 'span', { class: 'tsl-s-label', text: t( 'Show this column on' ) } ), seg, help );
+	}
+	function dataTab() {
+		const title = h( 'h3', {} );
+		const what = h( 'h3', {} );
+		const give = ( key ) => ( value ) => change( () => ( column()[ key ] = value === null ? 0 : value ), 'col.' + key + S.cell[ 1 ] );
+		const dye = ( key ) => ( value ) => change( () => paintWith( key, value ), 'paint.' + key + JSON.stringify( S.sel ) );
+		watchers.push( () => {
+			const c = Math.min( S.cell[ 1 ], wide() - 1 );
+			const words = S.data.headings ? bare( rows()[ 0 ][ c ] ) : '';
+			title.textContent = t( 'Column %s', letter( c ) ) + ( words ? ': ' + words : '' );
+			const b = painting();
+			what.textContent = S.pick === 'col' ? t( 'Column %s', letter( b.c1 ) ) : S.pick === 'row' ? t( 'Row %d', b.r1 + 1 ) : t( 'Cell %s', letter( b.c1 ) + ( b.r1 + 1 ) + ( b.r1 !== b.r2 || b.c1 !== b.c2 ? '–' + letter( b.c2 ) + ( b.r2 + 1 ) : '' ) );
+		} );
+		const badge = control( { key: 'col_badge', type: 'text', label: t( 'Words above the heading' ), help: t( 'For example: Most popular.' ) }, () => column().badge, give( 'badge' ) );
+		badge.querySelector( 'input' ).maxLength = 30;
+		watchers.push( () => ( badge.hidden = ! column().star || ! S.data.headings ) );
+		const foldBox = control( { key: 'col_fold', type: 'segmented', label: t( 'In Fold' ), choices: [ { value: '', label: t( 'Automatic' ) }, { value: 'stay', label: t( 'Stays' ) }, { value: 'open', label: t( 'Opens' ) } ] }, () => column().fold || '', give( 'fold' ) );
+		watchers.push( () => ( foldBox.hidden = ! Object.values( LAYOUT ).some( ( key ) => S.data[ key ] === 'fold' ) ) );
+		const giveTotal = ( value ) => change( () => {
+			column().total = value;
+			// A total needs a last row to be in.
+			if ( value && ! S.data.foot ) {
+				S.data.foot = true;
+				rows().push( rows()[ 0 ].map( ( x, c ) => ( c ? '' : t( 'Total' ) ) ) );
+			}
+		} );
+		const sample = h( 'select', { class: 'tsl-s-input', id: 'tsl-t-sample', onchange: ( e ) => {
+			const s = SAMPLES[ e.target.value ];
+			if ( s ) {
+				replaceAll( { rows: clone( s.rows ), cols: colsOf( s ) }, t( 'The example has replaced what was in the table.' ) );
+			}
+		} }, h( 'option', { value: '', text: t( 'Choose an example' ) } ), SAMPLES.map( ( s, i ) => h( 'option', { value: i, text: s.name } ) ) );
+		// Where the rows come from, when an add-on brings them from the site: what it says, and its controls (kept in S.data.source).
+		const siteTitle = h( 'h3', {} );
+		const siteSays = h( 'p', { class: 'tsl-s-help' } );
+		const siteBox = h( 'div', { class: 'tsl-s-plain' }, siteTitle, siteSays, ( D.sourceControls || [] ).map( ( c ) => {
+			const node = control( Object.assign( {}, c, { key: 'src_' + c.key } ), () => ( S.data.source || {} )[ c.key ] ?? ( c.default ?? '' ), ( value ) => change( () => ( S.data.source[ c.key ] = value ), 'src.' + c.key ) );
+			watchers.push( () => ( node.hidden = ! forSource( c ) ) );
+			return node;
+		} ) );
+		watchers.push( () => {
+			siteBox.hidden = ! fromSite();
+			siteTitle.textContent = fromSite() ? D.sources[ S.data.source.type ].title || '' : '';
+			siteSays.textContent = siteNote();
+		} );
+		return [
+			siteBox,
+			h( 'div', { class: 'tsl-s-plain' }, what,
+				control( { key: 'cell_bg', type: 'color', label: t( 'Background' ) }, () => paintOf( 'bg' ), dye( 'bg' ) ),
+				control( { key: 'cell_ink', type: 'color', label: t( 'Text' ) }, () => paintOf( 'ink' ), dye( 'ink' ) ),
+				control( { key: 'cell_align', type: 'segmented', label: t( 'Place' ), choices: [ { value: '', label: t( 'Automatic' ) }, { value: 'start', label: t( 'Start' ) }, { value: 'center', label: t( 'Centre' ) }, { value: 'end', label: t( 'End' ) } ] }, () => paintOf( 'align' ), dye( 'align' ) ),
+				h( 'p', { class: 'tsl-s-help', text: t( 'Drag over the cells to choose several. Click a letter or a number for a whole column or row.' ) } )
+			),
+			h( 'div', { class: 'tsl-s-plain' }, title,
+				control( { key: 'col_align', type: 'segmented', label: t( 'Place' ), choices: [ { value: '', label: t( 'Start' ) }, { value: 'center', label: t( 'Centre' ) }, { value: 'end', label: t( 'End' ) } ], help: t( 'Numbers and prices read better at the end.' ) }, () => column().align, give( 'align' ) ),
+				control( { key: 'col_width', type: 'range', label: t( 'Width' ), min: 0, max: 600, unit: 'px', nullable: true }, () => column().width || null, give( 'width' ) ),
+				control( { key: 'col_star', type: 'toggle', label: t( 'Make this column stand out' ) }, () => column().star, give( 'star' ) ),
+				badge,
+				screensBox(),
+				foldBox,
+				control( { key: 'col_total', type: 'segmented', label: t( 'In the last row' ), choices: [ { value: '', label: t( 'Nothing' ) }, { value: 'sum', label: t( 'Total' ) }, { value: 'average', label: t( 'Average' ) } ] }, () => column().total || '', giveTotal ),
+				// What an add-on adds to a column: controls as the others, kept in the column.
+				...( D.columnControls || [] ).map( ( c ) => {
+					const node = control( Object.assign( {}, c, { key: 'col_' + c.key } ), () => column()[ c.key ] ?? ( c.default ?? '' ), give( c.key ) );
+					watchers.push( () => ( node.hidden = ! forSource( c ) ) );
+					return node;
+				} ),
+				h( 'p', { class: 'tsl-s-help', text: t( 'Drag a letter or a number to move its column or row.' ) } )
+			),
+			group( 'spreadsheet', t( 'Spreadsheet' ), [
+				h( 'p', { class: 'tsl-s-help', text: t( 'Copy cells in Excel or Google Sheets and paste them in a cell: the table grows by itself.' ) } ),
+				h( 'div', { class: 'tsl-t-pair' }, btn( t( 'Open a file' ), { title: t( 'Excel or CSV' ), onclick: fromFile }, 'import' ), btn( t( 'Save CSV' ), { onclick: toFile }, 'export' ) ),
+				h( 'div', { class: 'tsl-s-field' }, h( 'label', { class: 'tsl-s-label', for: 'tsl-t-sample', text: t( 'Start from an example' ) } ), sample, h( 'p', { class: 'tsl-s-help', text: t( 'It replaces what is in the table. Undo brings it back.' ) } ) ),
+				// What an add-on keeps of the table (its versions, for example): a list, and the one chosen is the table again.
+				...( D.pickers || [] ).map( ( x ) => btn( x.name, { onclick: () => askPicker( x ) }, x.icon || 'plus' ) ),
+			] ),
+		];
+	}
+
+	/* The spreadsheet ------------------------------------------------------------------- */
+	const sheet = h( 'div', { class: 'tsl-t-sheet', hidden: true } );
+	const peekBtn = btn( t( 'Preview' ), { class: 'tsl-s-btn tsl-t-seen', onclick: () => {
+		S.peek = ! S.peek;
+		refresh();
+	} }, 'eye' );
+	const tool = ( label, ico, fn ) => iconBtn( label, ico, { onmousedown: ( e ) => e.preventDefault(), onclick: fn } );
+	const scroller = h( 'div', { class: 'tsl-t-scroll' } );
+	const mergeBtn = btn( t( 'Merge' ), { onmousedown: ( e ) => e.preventDefault(), onclick: () => joinCells() }, 'merge' );
+	const markBtn = btn( t( 'Insert' ), { 'aria-haspopup': 'menu', 'aria-expanded': 'false', onmousedown: ( e ) => e.preventDefault(), onclick: () => {
+		const [ r, c ] = here();
+		const at = spotIn( cellAt( r, c ) );
+		// Once the menu has closed, so the cell keeps the caret.
+		const add = ( words ) => () => setTimeout( () => {
+			const text = rows()[ r ][ c ];
+			write( r, c, text.slice( 0, at[ 0 ] ) + words + text.slice( at[ 1 ] ), at[ 0 ] + words.length );
+		} );
+		menuOf( markBtn, t( 'Insert' ), [
+			[ t( 'Tick' ), 'check', add( '✓' ) ],
+			[ t( 'Cross' ), 'cross', add( '✗' ) ],
+			[ t( 'Stars' ), 'star', () => askStars( r, c ) ],
+			[ t( 'Label' ), 'label', () => askLabel( r, c, at ) ],
+			[ t( 'Icon' ), 'heart', () => askIcon( r, c, at ) ],
+			[ t( 'List with ticks' ), 'list', () => setTimeout( () => {
+				const list = ( rows()[ r ][ c ].trim() || t( 'First' ) + '\n' + t( 'Second' ) ).split( '\n' ).filter( ( x ) => x.trim() ).map( ( x ) => '✓ ' + x.replace( /^([-•✓✔✗✘✕])\s+/u, '' ) );
+				if ( list.length === 1 ) {
+					list.push( '✓ ' );
+				}
+				const text = list.join( '\n' );
+				write( r, c, text, text.length );
+			} ) ],
+			[ t( 'Shortcode' ), 'code', () => askCode( r, c ) ],
+			// What an add-on puts in a cell: words chosen from its list.
+			...( D.inserts || [] ).map( ( x ) => [ x.name, x.icon || 'plus', () => askInsert( x, add ) ] ),
+		] );
+	} }, 'plus' );
+	const bar2 = h( 'div', { class: 'tsl-t-tools', role: 'toolbar', 'aria-label': t( 'Cells' ) },
+		btn( t( 'Row' ), { title: t( 'Add a row' ), onclick: () => addRow( rows().length ) }, 'plus' ),
+		btn( t( 'Column' ), { title: t( 'Add a column' ), onclick: () => addCol( wide() ) }, 'plus' ),
+		h( 'span', { class: 'tsl-t-gap' } ),
+		tool( t( 'Bold' ), 'bold', () => wrap( '**', '**' ) ),
+		tool( t( 'Link' ), 'link', () => askLink( false ) ),
+		tool( t( 'Button' ), 'button', () => askLink( true ) ),
+		tool( t( 'Picture' ), 'picture', addPicture ),
+		markBtn,
+		h( 'span', { class: 'tsl-t-gap' } ),
+		mergeBtn
+	);
+	sheet.append( bar2, scroller );
+	const back2 = h( 'div', { class: 'tsl-t-back', hidden: true } );
+	stage.append( sheet, back2 );
+	let cells = [];
+
+	/* Cells chosen: one, several (drag, or Shift), a whole row or a whole column --------------- */
+	S.sel = [ 0, 0, 0, 0 ]; // from row, column, to row, column
+	S.pick = 'cells';
+	const spanAt = ( r, c ) => S.data.spans.find( ( [ y, x, tall, w ] ) => r >= y && r < y + tall && c >= x && c < x + w );
+	/** The cell that is seen at a place: itself, or the one it is joined to. */
+	const seen = ( r, c ) => ( spanAt( r, c ) || [ r, c ] ).slice( 0, 2 );
+	/** The rectangle chosen, grown until no joined cells are cut. */
+	function box() {
+		const last = [ rows().length - 1, wide() - 1 ];
+		let [ r1, c1, r2, c2 ] = [ Math.min( S.sel[ 0 ], S.sel[ 2 ] ), Math.min( S.sel[ 1 ], S.sel[ 3 ] ), Math.max( S.sel[ 0 ], S.sel[ 2 ] ), Math.max( S.sel[ 1 ], S.sel[ 3 ] ) ];
+		[ r1, r2 ] = [ Math.min( r1, last[ 0 ] ), Math.min( r2, last[ 0 ] ) ];
+		[ c1, c2 ] = [ Math.min( c1, last[ 1 ] ), Math.min( c2, last[ 1 ] ) ];
+		for ( let grown = true; grown; ) {
+			grown = false;
+			S.data.spans.forEach( ( [ y, x, tall, w ] ) => {
+				const [ y2, x2 ] = [ y + tall - 1, x + w - 1 ];
+				if ( y <= r2 && y2 >= r1 && x <= c2 && x2 >= c1 && ( y < r1 || y2 > r2 || x < c1 || x2 > c2 ) ) {
+					[ r1, c1, r2, c2 ] = [ Math.min( r1, y ), Math.min( c1, x ), Math.max( r2, y2 ), Math.max( c2, x2 ) ];
+					grown = true;
+				}
+			} );
+		}
+		return { r1, c1, r2, c2 };
+	}
+	function only( r, c ) {
+		S.sel = [ r, c, r, c ];
+		S.pick = 'cells';
+	}
+	const oneCell = () => {
+		const b = box();
+		const span = spanAt( b.r1, b.c1 );
+		return ( b.r1 === b.r2 && b.c1 === b.c2 ) || !! ( span && span[ 0 ] === b.r1 && span[ 1 ] === b.c1 && b.r2 === b.r1 + span[ 2 ] - 1 && b.c2 === b.c1 + span[ 3 ] - 1 );
+	};
+	const many = () => S.pick !== 'cells' || ! oneCell();
+	function showChosen() {
+		scroller.querySelectorAll( 'td.is-sel' ).forEach( ( td ) => td.classList.remove( 'is-sel' ) );
+		const b = box();
+		if ( many() ) {
+			for ( let r = b.r1; r <= b.r2; r++ ) {
+				for ( let c = b.c1; c <= b.c2; c++ ) {
+					const el = cellAt( r, c );
+					if ( el ) {
+						el.parentNode.classList.add( 'is-sel' );
+					}
+				}
+			}
+		}
+		const joined = !! S.data.spans.find( ( x ) => x[ 0 ] === b.r1 && x[ 1 ] === b.c1 && x[ 0 ] + x[ 2 ] - 1 === b.r2 && x[ 1 ] + x[ 3 ] - 1 === b.c2 );
+		const words = joined ? t( 'Split' ) : t( 'Merge' );
+		if ( mergeBtn.lastChild.textContent !== words ) {
+			mergeBtn.lastChild.textContent = words;
+		}
+		mergeBtn.disabled = ! joined && ( b.r1 === b.r2 && b.c1 === b.c2 );
+		watchers.forEach( ( fn ) => fn() );
+	}
+	function extend( r, c ) {
+		if ( S.sel[ 2 ] === r && S.sel[ 3 ] === c && S.pick === 'cells' ) {
+			return;
+		}
+		S.sel = [ S.sel[ 0 ], S.sel[ 1 ], r, c ];
+		S.pick = 'cells';
+		window.getSelection().removeAllRanges();
+		showChosen();
+	}
+	function joinCells() {
+		const b = box();
+		const mine = ( x ) => x[ 0 ] >= b.r1 && x[ 1 ] >= b.c1 && x[ 0 ] + x[ 2 ] - 1 <= b.r2 && x[ 1 ] + x[ 3 ] - 1 <= b.c2;
+		if ( S.data.spans.some( ( x ) => x[ 0 ] === b.r1 && x[ 1 ] === b.c1 && x[ 0 ] + x[ 2 ] - 1 === b.r2 && x[ 1 ] + x[ 3 ] - 1 === b.c2 ) ) {
+			change( () => ( S.data.spans = S.data.spans.filter( ( x ) => ! mine( x ) ) ) );
+		} else {
+			const last = rows().length - 1;
+			const across = ( line ) => b.r1 <= line && b.r2 > line;
+			if ( ( S.data.headings && across( 0 ) ) || ( S.data.foot && last > 1 && across( last - 1 ) ) ) {
+				toast( t( 'The headings and the last row cannot be joined with the other rows.' ) );
+				return;
+			}
+			change( () => {
+				const words = [];
+				for ( let r = b.r1; r <= b.r2; r++ ) {
+					for ( let c = b.c1; c <= b.c2; c++ ) {
+						words.push( rows()[ r ][ c ].trim() );
+						rows()[ r ][ c ] = '';
+					}
+				}
+				rows()[ b.r1 ][ b.c1 ] = words.filter( Boolean ).join( '\n' );
+				S.data.spans = S.data.spans.filter( ( x ) => ! mine( x ) ).concat( [ [ b.r1, b.c1, b.r2 - b.r1 + 1, b.c2 - b.c1 + 1 ] ] );
+			} );
+		}
+		S.cell = [ b.r1, b.c1 ];
+		refresh( true );
+		focusCell( b.r1, b.c1 );
+		S.sel = [ b.r1, b.c1, b.r2, b.c2 ];
+		showChosen();
+	}
+	/** The colours and the place of what is chosen. */
+	const howOf = ( r, c ) => ( S.data.paint.find( ( x ) => x[ 0 ] === r && x[ 1 ] === c ) || [] )[ 2 ];
+	// A whole row or column is itself, even when joined cells go past it.
+	const painting = () => ( S.pick === 'cells' ? box() : { r1: Math.min( S.sel[ 0 ], rows().length - 1 ), c1: Math.min( S.sel[ 1 ], wide() - 1 ) } );
+	function paintOf( key ) {
+		const b = painting();
+		if ( S.pick === 'col' ) {
+			return ( howOf( -1, b.c1 ) || {} )[ key ] || '';
+		}
+		if ( S.pick === 'row' ) {
+			return ( howOf( b.r1, -1 ) || {} )[ key ] || '';
+		}
+		return ( howOf( b.r1, b.c1 ) || {} )[ key ] || ( howOf( b.r1, -1 ) || {} )[ key ] || ( howOf( -1, b.c1 ) || {} )[ key ] || '';
+	}
+	function paintWith( key, value ) {
+		const b = painting();
+		const set = ( r, c, v ) => {
+			const at = S.data.paint.findIndex( ( x ) => x[ 0 ] === r && x[ 1 ] === c );
+			const how = at < 0 ? {} : S.data.paint[ at ][ 2 ];
+			v ? ( how[ key ] = v ) : delete how[ key ];
+			if ( at < 0 && v ) {
+				S.data.paint.push( [ r, c, how ] );
+			} else if ( at > -1 && ! Object.keys( how ).length ) {
+				S.data.paint.splice( at, 1 );
+			}
+		};
+		if ( S.pick === 'cells' ) {
+			for ( let r = b.r1; r <= b.r2; r++ ) {
+				for ( let c = b.c1; c <= b.c2; c++ ) {
+					const [ y, x ] = seen( r, c );
+					if ( y === r && x === c ) {
+						set( r, c, value );
+					}
+				}
+			}
+			return;
+		}
+		const col = S.pick === 'col';
+		// The whole column or row: its cells have nothing of their own any more.
+		S.data.paint.filter( ( x ) => x[ 0 ] > -1 && x[ 1 ] > -1 && ( col ? x[ 1 ] === b.c1 : x[ 0 ] === b.r1 ) ).forEach( ( x ) => set( x[ 0 ], x[ 1 ], '' ) );
+		col ? set( -1, b.c1, value ) : set( b.r1, -1, value );
+	}
+	/** Rows (0) or columns (1) change place: the joined cells and the colours go with them. to( i ) is the new place, null if it is gone. */
+	function shift( axis, to, grow ) {
+		const spans = [];
+		S.data.spans.forEach( ( x ) => {
+			const from = x[ axis ];
+			const list = Array.from( { length: x[ axis + 2 ] }, ( y, i ) => to( from + i ) ).filter( ( i ) => i !== null );
+			if ( ! list.length ) {
+				return;
+			}
+			const first = Math.min( ...list );
+			const many2 = Math.max( ...list ) - first + 1;
+			if ( many2 > list.length && ! grow ) {
+				return; // told apart by the move
+			}
+			const next = [ ...x ];
+			next[ axis ] = first;
+			next[ axis + 2 ] = many2;
+			if ( next[ 2 ] * next[ 3 ] > 1 ) {
+				spans.push( next );
+			}
+		} );
+		S.data.spans = spans;
+		S.data.paint = S.data.paint.map( ( x ) => {
+			const next = [ x[ 0 ], x[ 1 ], x[ 2 ] ];
+			next[ axis ] = x[ axis ] < 0 ? x[ axis ] : to( x[ axis ] );
+			return next;
+		} ).filter( ( x ) => x[ axis ] !== null );
+	}
+	/** The words of joined cells are in the first: when that one goes, they pass to the next. */
+	function keepWords( axis, i ) {
+		S.data.spans.forEach( ( [ y, x, tall, w ] ) => {
+			const list = rows();
+			if ( axis === 0 && y === i && tall > 1 ) {
+				list[ i + 1 ][ x ] = list[ i ][ x ];
+			} else if ( axis === 1 && x === i && w > 1 ) {
+				list[ y ][ i + 1 ] = list[ y ][ i ];
+			}
+		} );
+	}
+	const added = ( at, n = 1 ) => ( i ) => ( i >= at ? i + n : i );
+	const gone = ( at ) => ( i ) => ( i === at ? null : i > at ? i - 1 : i );
+	const moved = ( from, to ) => ( i ) => ( i === from ? to : from < i && i <= to ? i - 1 : to <= i && i < from ? i + 1 : i );
+	/** The colours in the grid, as they will be. */
+	let dressed = '';
+	function dress( all ) {
+		const sign = JSON.stringify( [ S.data.paint, S.data.cols, S.data.accent, S.data.foot, S.data.headings ] );
+		if ( ! all && sign === dressed ) {
+			return;
+		}
+		dressed = sign;
+		const how = new Map( S.data.paint.map( ( x ) => [ x[ 0 ] + ',' + x[ 1 ], x[ 2 ] ] ) );
+		const last = rows().length - 1;
+		scroller.querySelectorAll( '[data-head="col"]' ).forEach( ( b, c ) => b.classList.toggle( 'is-hid', ( ( S.data.cols[ c ] || {} ).hide || [] ).length > 0 ) );
+		cells.forEach( ( row, r ) => row.forEach( ( el, c ) => {
+			const all2 = Object.assign( {}, how.get( '-1,' + c ), how.get( r + ',-1' ), how.get( r + ',' + c ) );
+			const col = S.data.cols[ c ] || {};
+			const place = all2.align || col.align || '';
+			const td = el.parentNode;
+			td.style.background = all2.bg || '';
+			el.style.color = all2.ink || ( all2.bg ? ( 1.05 / ( lightOf( all2.bg ) + 0.05 ) >= 4.5 ? '#fff' : '#0a0a0a' ) : '' );
+			el.style.textAlign = place;
+			td.dataset.place = place;
+			td.classList.toggle( 'is-star', !! col.star );
+			td.classList.toggle( 'is-foot', !! S.data.foot && r === last );
+			const sum = S.data.foot && r === last && col.total;
+			sum ? ( el.dataset.hint = sum === 'sum' ? t( 'Total' ) : t( 'Average' ) ) : delete el.dataset.hint;
+		} ) );
+	}
+	function askStars( r, c ) {
+		let n = 5;
+		const row = h( 'div', { class: 'tsl-s-seg tsl-s-seg--fill', role: 'group', 'aria-label': t( 'Stars' ) } );
+		const out = h( 'p', { class: 'tsl-t-stars', 'aria-hidden': 'true' } );
+		const draw = () => {
+			out.textContent = '★'.repeat( Math.floor( n ) ) + ( n % 1 ? '½' : '' ) + '☆'.repeat( 5 - Math.ceil( n ) );
+			[ ...row.children ].forEach( ( b ) => b.setAttribute( 'aria-pressed', String( Number( b.dataset.n ) === n ) ) );
+		};
+		[ 1, 2, 3, 3.5, 4, 4.5, 5 ].forEach( ( x ) => row.append( h( 'button', { type: 'button', 'data-n': x, text: String( x ), onclick: () => {
+			n = x;
+			draw();
+		} } ) ) );
+		draw();
+		ask( t( 'Stars' ), [ row, out ], () => setTimeout( () => {
+			const text = rows()[ r ][ c ];
+			const old = /[★☆½]{2,}/u;
+			const next = old.test( text ) ? text.replace( old, out.textContent ) : ( text ? text + ' ' : '' ) + out.textContent;
+			write( r, c, next, next.length );
+		} ), t( 'Insert' ) );
+	}
+	/** A heading without its marks and icons, to name its column. */
+	function bare( text ) {
+		return text.replace( /\*\*/g, '' ).replace( /:([a-z]{3,8}):/g, ( m, k ) => ( D.icons && D.icons[ k ] ? '' : m ) ).trim();
+	}
+	/** An icon where the caret is: :phone: in the cell, drawn on the page. */
+	function askIcon( r, c, [ s, e ] ) {
+		const names = { phone: t( 'Telephone' ), mail: t( 'Email' ), pin: t( 'Location' ), clock: t( 'Time' ), calendar: t( 'Date' ), truck: t( 'Delivery' ), cart: t( 'Basket' ), card: t( 'Payment' ), gift: t( 'Gift' ), user: t( 'Person' ), globe: t( 'Website' ), wifi: t( 'Wi-Fi' ), parking: t( 'Parking' ), access: t( 'Step-free access' ), leaf: t( 'Natural' ), heart: t( 'Favourite' ), info: t( 'Information' ), warning: t( 'Warning' ) };
+		const draw = ( path ) => {
+			const wrap = document.createElement( 'span' );
+			wrap.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + path + '"/></svg>';
+			return wrap.firstChild;
+		};
+		let box = null;
+		const grid = h( 'div', { class: 'tsl-t-icons', role: 'group', 'aria-label': t( 'Icon' ) }, Object.keys( D.icons || {} ).map( ( key ) => h( 'button', { type: 'button', title: names[ key ] || key, 'aria-label': names[ key ] || key, onclick: () => {
+			box.close();
+			const text = rows()[ r ][ c ];
+			const made = ':' + key + ':' + ( text.slice( e ).startsWith( ' ' ) || ! text.slice( e ) ? '' : ' ' );
+			setTimeout( () => write( r, c, text.slice( 0, s ) + made + text.slice( e ), s + made.length ) );
+		} }, draw( D.icons[ key ] ) ) ) );
+		box = ask( t( 'Icon' ), [ grid, h( 'p', { class: 'tsl-s-help', text: t( 'It takes the colour of the words around it.' ) } ) ] );
+		grid.firstChild.focus();
+	}
+	/** A list of an add-on: a click puts its words where the caret was. */
+	function askInsert( x, add ) {
+		let box = null;
+		const list = h( 'div', { class: 'tsl-t-picks', role: 'group', 'aria-label': x.name }, ( x.choices || [] ).map( ( o ) => h( 'button', { type: 'button', class: 'tsl-t-pick' + ( o.thumb ? ' has-thumb' : '' ), onclick: () => {
+			box.close();
+			add( o.text )();
+		} }, o.thumb ? h( 'img', { src: o.thumb, alt: '', loading: 'lazy' } ) : null, h( 'b', { text: o.label } ), o.note ? h( 'span', { text: o.note } ) : null ) ) );
+		box = ask( x.title || x.name, [ ( x.choices || [] ).length ? list : null, x.help ? h( 'p', { class: 'tsl-s-help', text: ( x.choices || [] ).length ? x.help : x.empty || x.help } ) : null ] );
+		( list.firstChild || box.querySelector( 'button' ) )?.focus();
+	}
+	/** A shortcode of another plugin: it takes the whole cell. */
+	function askCode( r, c ) {
+		const was = rows()[ r ][ c ].trim();
+		const input = h( 'input', { type: 'text', class: 'tsl-s-input tsl-t-code', id: 'tsl-t-code', maxlength: 600, value: /^\[.*\]$/s.test( was ) ? was : '', placeholder: '[add_to_cart id="12"]', spellcheck: 'false' } );
+		ask( t( 'Shortcode' ), [
+			h( 'div', { class: 'tsl-s-field' }, h( 'label', { class: 'tsl-s-label', for: 'tsl-t-code', text: t( 'Shortcode' ) } ), input,
+				h( 'p', { class: 'tsl-s-help', text: t( 'Of another plugin, for example the Buy button of a WooCommerce product. It takes the whole cell, and the preview shows what it makes.' ) } ) ),
+		], () => {
+			const code = input.value.trim();
+			if ( /^\[[A-Za-z0-9_-]{2,60}[\s\S]*\]$/.test( code ) ) {
+				setTimeout( () => write( r, c, code, code.length ) );
+			}
+		}, t( 'Insert' ) );
+		input.focus();
+	}
+	const LABELS = { green: '#16a34a', blue: '#2563eb', orange: '#ea580c', purple: '#9333ea', teal: '#0d9488', pink: '#db2777', amber: '#d97706', red: '#dc2626', grey: '#64748b' };
+	function askLabel( r, c, [ s, e ] ) {
+		const text = rows()[ r ][ c ];
+		let hue = '';
+		let words = text.slice( s, e ).replace( /[{}|]/g, '' );
+		// On a label already there: that one is changed.
+		for ( const m of text.matchAll( /\{\{(?:([a-z]{3,6})\|)?([^{}|\n]+)\}\}/g ) ) {
+			if ( m.index <= s && m.index + m[ 0 ].length >= e ) {
+				[ s, e, hue, words ] = [ m.index, m.index + m[ 0 ].length, LABELS[ m[ 1 ] ] ? m[ 1 ] : '', m[ 2 ] ];
+			}
+		}
+		if ( ! words && ! /[{}|\n]/.test( text ) && ! ONE_PICTURE.test( text ) ) {
+			[ s, e, words ] = [ 0, text.length, text.trim() ]; // the whole cell becomes the label
+		}
+		const input = h( 'input', { type: 'text', class: 'tsl-s-input', id: 'tsl-t-label', maxlength: 80, value: words } );
+		const names = { '': t( 'Automatic' ), green: t( 'Green' ), blue: t( 'Blue' ), orange: t( 'Orange' ), purple: t( 'Purple' ), teal: t( 'Teal' ), pink: t( 'Pink' ), amber: t( 'Amber' ), red: t( 'Red' ), grey: t( 'Grey' ) };
+		const dots = h( 'div', { class: 'tsl-t-hues', role: 'group', 'aria-label': t( 'Colour' ) }, Object.entries( names ).map( ( [ key, name ] ) => h( 'button', { type: 'button', 'data-hue': key, title: name, 'aria-label': name, style: key ? '--l:' + LABELS[ key ] : '', class: key ? '' : 'is-auto', onclick: () => {
+			hue = key;
+			draw();
+		} } ) ) );
+		const draw = () => [ ...dots.children ].forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.hue === hue ) ) );
+		draw();
+		ask( t( 'Label' ), [
+			h( 'div', { class: 'tsl-s-field' }, h( 'label', { class: 'tsl-s-label', for: 'tsl-t-label', text: t( 'Words' ) } ), input ),
+			h( 'div', { class: 'tsl-s-field' }, h( 'span', { class: 'tsl-s-label', text: t( 'Colour' ) } ), dots, h( 'p', { class: 'tsl-s-help', text: t( 'Automatic: the same words always have the same colour.' ) } ) ),
+		], () => {
+			const label = input.value.replace( /[{}|\n]/g, '' ).trim();
+			if ( label ) {
+				const made = '{{' + ( hue ? hue + '|' : '' ) + label + '}}';
+				setTimeout( () => write( r, c, text.slice( 0, s ) + made + text.slice( e ), s + made.length ) );
+			}
+		}, t( 'Insert' ) );
+		input.focus();
+	}
+
+	const letGo = () => {
+		const a = document.activeElement;
+		return a && a.closest && a.closest( '.tsl-t-cell' );
+	};
+	function caret( el, start, end = start ) {
+		const node = el.firstChild;
+		const range = document.createRange();
+		if ( isPicture( el ) ) {
+			[ start, end ] = [ 0, el.textContent.length ]; // as one thing: writing takes its place
+		}
+		if ( node && node.nodeType === 3 ) {
+			range.setStart( node, Math.min( start, node.length ) );
+			range.setEnd( node, Math.min( end, node.length ) );
+		} else {
+			range.selectNodeContents( el );
+		}
+		const sel = window.getSelection();
+		sel.removeAllRanges();
+		sel.addRange( range );
+	}
+	/** Where the caret or the selection is in a cell. */
+	function marks( el ) {
+		const sel = window.getSelection();
+		if ( ! sel.rangeCount || ! el.contains( sel.anchorNode ) ) {
+			return [ el.textContent.length, el.textContent.length ];
+		}
+		const range = sel.getRangeAt( 0 );
+		const before = range.cloneRange();
+		before.selectNodeContents( el );
+		before.setEnd( range.startContainer, range.startOffset );
+		const start = before.toString().length;
+		return [ start, start + range.toString().length ];
+	}
+	const cellAt = ( r, c ) => ( cells[ r ] || [] )[ c ];
+	/* Pictures in the cells: they are seen as pictures, not as addresses. The cell keeps its text, under them. */
+	const ONE_PICTURE = /^\s*!\[([^[\]]*)\]\(([^)\s]+)\)\s*$/;
+	const isPicture = ( el ) => ONE_PICTURE.test( el.textContent );
+	function showPictures( el ) {
+		const td = el.parentNode;
+		const layer = el.nextSibling;
+		const text = el.textContent;
+		const found = text.includes( '![' ) ? [ ...text.matchAll( PICTURES ) ] : [];
+		td.classList.toggle( 'is-pic', found.length > 0 && isPicture( el ) );
+		td.classList.toggle( 'has-pics', found.length > 0 );
+		if ( ! found.length ) {
+			if ( layer ) {
+				layer.remove();
+			}
+			return;
+		}
+		if ( layer && layer.dataset.of === text ) {
+			return;
+		}
+		const words = text.replace( PICTURES, '' ).trim();
+		const next = h( 'div', { class: 'tsl-t-pics', 'aria-hidden': 'true', 'data-of': text }, found.map( ( m ) => pictureOf( m ) ), words ? h( 'span', { text: words } ) : null );
+		layer ? layer.replaceWith( next ) : td.append( next );
+	}
+	/** The selection in a cell, to put something there: after a picture, never in the middle of it. */
+	const spotIn = ( el ) => ( isPicture( el ) ? [ el.textContent.length, el.textContent.length ] : marks( el ) );
+	function focusCell( r, c, all ) {
+		const el = cellAt( ...seen( r, c ) );
+		if ( el ) {
+			el.focus();
+			all ? caret( el, 0, el.textContent.length ) : caret( el, el.textContent.length );
+			el.scrollIntoView( { block: 'nearest', inline: 'nearest' } );
+		}
+	}
+	function write( r, c, text, start, end ) {
+		change( () => ( rows()[ r ][ c ] = text ) );
+		const el = cellAt( r, c );
+		el.textContent = text;
+		showPictures( el );
+		el.focus();
+		caret( el, start, end );
+	}
+	const here = () => seen( Math.min( S.cell[ 0 ], rows().length - 1 ), Math.min( S.cell[ 1 ], wide() - 1 ) );
+	function wrap( a, b ) {
+		const [ r, c ] = here();
+		const text = rows()[ r ][ c ];
+		let [ s, e ] = marks( cellAt( r, c ) );
+		if ( isPicture( cellAt( r, c ) ) ) {
+			return;
+		}
+		if ( s === e ) {
+			[ s, e ] = [ 0, text.length ]; // nothing chosen: the whole cell
+		}
+		const inner = text.slice( s, e );
+		if ( inner.startsWith( a ) && inner.endsWith( b ) && inner.length > a.length + b.length ) {
+			write( r, c, text.slice( 0, s ) + inner.slice( a.length, -b.length ) + text.slice( e ), s, e - a.length - b.length );
+		} else {
+			write( r, c, text.slice( 0, s ) + a + inner + b + text.slice( e ), s, e + a.length + b.length );
+		}
+	}
+	function askLink( button ) {
+		const [ r, c ] = here();
+		const text = rows()[ r ][ c ];
+		let [ s, e ] = spotIn( cellAt( r, c ) );
+		// On a link already there: that one is changed.
+		for ( const m of text.matchAll( /\[?\[([^\[\]]+)\]\(([^)\s]+)\)\]?/g ) ) {
+			if ( m.index <= s && m.index + m[ 0 ].length >= e && text[ m.index - 1 ] !== '!' ) {
+				[ s, e ] = [ m.index, m.index + m[ 0 ].length ];
+				return form( m[ 1 ], m[ 2 ] );
+			}
+		}
+		form( text.slice( s, e ).replace( /[[\]]/g, '' ), '' );
+		function form( words, address ) {
+			const w = h( 'input', { type: 'text', class: 'tsl-s-input', id: 'tsl-t-w', value: words, maxlength: 200 } );
+			const u = h( 'input', { type: 'text', class: 'tsl-s-input', id: 'tsl-t-u', value: address, placeholder: 'https://', inputmode: 'url' } );
+			ask( button ? t( 'Button' ) : t( 'Link' ), [
+				h( 'div', { class: 'tsl-s-field' }, h( 'label', { class: 'tsl-s-label', for: 'tsl-t-w', text: t( 'Words' ) } ), w ),
+				h( 'div', { class: 'tsl-s-field' }, h( 'label', { class: 'tsl-s-label', for: 'tsl-t-u', text: t( 'Address' ) } ), u, h( 'p', { class: 'tsl-s-help', text: t( 'A page, an email address or a telephone number.' ) } ) ),
+			], () => {
+				let to = u.value.trim().replace( /\s/g, '%20' ).replace( /\(/g, '%28' ).replace( /\)/g, '%29' );
+				if ( ! to ) {
+					return;
+				}
+				if ( /^[^@\/:]+@[^@\/]+\.\w+$/.test( to ) ) {
+					to = 'mailto:' + to;
+				} else if ( /^\+?[\d%.-]{6,}$/.test( to ) ) {
+					to = 'tel:' + to.replace( /%20/g, '' );
+				} else if ( ! /^([a-z]+:|[\/#?])/i.test( to ) ) {
+					to = 'https://' + to;
+				}
+				const label = ( w.value.trim() || u.value.trim() ).replace( /[[\]]/g, '' );
+				const made = button ? '[[' + label + '](' + to + ')]' : '[' + label + '](' + to + ')';
+				requestAnimationFrame( () => write( r, c, text.slice( 0, s ) + made + text.slice( e ), s + made.length ) );
+			} );
+			( words ? u : w ).focus();
+		}
+	}
+	/** A picture that is in the cell: its description, or another in its place. */
+	function askPicture( r, c, m ) {
+		const alt = h( 'input', { type: 'text', class: 'tsl-s-input', id: 'tsl-t-alt', maxlength: 200, value: m[ 1 ] } );
+		const box = ask( t( 'Picture' ), [
+			h( 'div', { class: 'tsl-t-picture' }, pictureOf( m ), btn( t( 'Change the picture' ), { onclick: () => {
+				box.close();
+				pickPicture( r, c );
+			} }, 'picture' ) ),
+			h( 'div', { class: 'tsl-s-field' }, h( 'label', { class: 'tsl-s-label', for: 'tsl-t-alt', text: t( 'Description' ) } ), alt, h( 'p', { class: 'tsl-s-help', text: t( 'For who cannot see it.' ) } ) ),
+		], () => setTimeout( () => {
+			const made = '![' + alt.value.replace( /[[\]\n]/g, '' ).trim() + '](' + m[ 2 ] + ')';
+			write( r, c, made, made.length );
+		} ) );
+		alt.focus();
+	}
+	function addPicture() {
+		const [ r, c ] = here();
+		const m = ONE_PICTURE.exec( rows()[ r ][ c ] );
+		m ? askPicture( r, c, m ) : pickPicture( r, c );
+	}
+	function pickPicture( r, c ) {
+		const text = rows()[ r ][ c ];
+		const [ s, e ] = ONE_PICTURE.test( text ) ? [ 0, text.length ] : marks( cellAt( r, c ) );
+		const media = window.wp.media( { title: t( 'Picture' ), multiple: false, library: { type: 'image' }, button: { text: t( 'Choose' ) } } );
+		media.on( 'select', () => {
+			const a = media.state().get( 'selection' ).first().toJSON();
+			const src = ( ( a.sizes && a.sizes.medium ) || a ).url.replace( /\(/g, '%28' ).replace( /\)/g, '%29' ).replace( /\s/g, '%20' );
+			const made = '![' + ( a.alt || a.title || '' ).replace( /[[\]]/g, '' ) + '](' + src + ')';
+			write( r, c, text.slice( 0, s ) + made + text.slice( e ), s + made.length );
+		} );
+		media.open();
+	}
+
+	const blank = () => ( { align: '', width: 0 } );
+	function addRow( at ) {
+		change( () => {
+			rows().splice( at, 0, Array( wide() ).fill( '' ) );
+			shift( 0, added( at ), true );
+		} );
+		focusCell( at, Math.min( S.cell[ 1 ], wide() - 1 ) );
+	}
+	function addCol( at ) {
+		change( () => {
+			rows().forEach( ( r ) => r.splice( at, 0, '' ) );
+			S.data.cols.splice( at, 0, blank() );
+			shift( 1, added( at ), true );
+		} );
+		focusCell( 0, at );
+	}
+	const move = ( list, from, to ) => list.splice( to, 0, list.splice( from, 1 )[ 0 ] );
+	function moveRow( from, to ) {
+		change( () => {
+			move( rows(), from, to );
+			shift( 0, moved( from, to ) );
+		} );
+		S.cell[ 0 ] = to;
+		only( to, S.cell[ 1 ] );
+		refresh( true );
+		speak( t( 'Row %1$d is now row %2$d', from + 1, to + 1 ) );
+	}
+	function moveCol( from, to ) {
+		change( () => {
+			rows().forEach( ( r ) => move( r, from, to ) );
+			move( S.data.cols, from, to );
+			shift( 1, moved( from, to ) );
+		} );
+		S.cell[ 1 ] = to;
+		only( S.cell[ 0 ], to );
+		refresh( true );
+		speak( t( 'Column %1$s is now column %2$s', letter( from ), letter( to ) ) );
+	}
+	function rowMenu( button, r ) {
+		menuOf( button, t( 'Row %d', r + 1 ), [
+			[ t( 'Add a row above' ), 'up', () => addRow( r ) ],
+			[ t( 'Add a row below' ), 'down', () => addRow( r + 1 ) ],
+			[ t( 'Duplicate' ), 'copy', () => {
+				change( () => {
+					rows().splice( r + 1, 0, [ ...rows()[ r ] ] );
+					shift( 0, added( r + 1 ), true );
+					S.data.paint.filter( ( x ) => x[ 0 ] === r ).forEach( ( x ) => S.data.paint.push( [ r + 1, x[ 1 ], clone( x[ 2 ] ) ] ) );
+					S.data.spans.filter( ( x ) => x[ 0 ] === r && x[ 2 ] === 1 ).forEach( ( x ) => S.data.spans.push( [ r + 1, x[ 1 ], 1, x[ 3 ] ] ) );
+				} );
+			} ],
+			r > 0 && [ t( 'Move up' ), 'up', () => moveRow( r, r - 1 ) ],
+			r < rows().length - 1 && [ t( 'Move down' ), 'down', () => moveRow( r, r + 1 ) ],
+			rows().length > 1 && [ t( 'Delete the row' ), 'trash', () => {
+				change( () => {
+					keepWords( 0, r );
+					rows().splice( r, 1 );
+					shift( 0, gone( r ) );
+				} );
+			}, 'is-danger' ],
+		] );
+	}
+	function colMenu( button, c ) {
+		menuOf( button, t( 'Column %s', letter( c ) ), [
+			[ t( 'Add a column before' ), 'left', () => addCol( c ) ],
+			[ t( 'Add a column after' ), 'right', () => addCol( c + 1 ) ],
+			c > 0 && [ t( 'Move back' ), 'left', () => moveCol( c, c - 1 ) ],
+			c < wide() - 1 && [ t( 'Move forward' ), 'right', () => moveCol( c, c + 1 ) ],
+			wide() > 1 && [ t( 'Delete the column' ), 'trash', () => {
+				change( () => {
+					keepWords( 1, c );
+					rows().forEach( ( r ) => r.splice( c, 1 ) );
+					S.data.cols.splice( c, 1 );
+					shift( 1, gone( c ) );
+				} );
+			}, 'is-danger' ],
+		] );
+	}
+	/** The head of a row or of a column: a click opens its menu, dragging moves it. */
+	function handle( button, kind, i, open ) {
+		let dragged = false;
+		button.addEventListener( 'click', () => {
+			if ( ! dragged ) {
+				choose( kind === 'col' ? 0 : i, kind === 'col' ? i : 0, kind );
+				open( button, i );
+			}
+			dragged = false;
+		} );
+		button.addEventListener( 'pointerdown', ( e ) => {
+			if ( e.button !== 0 || e.pointerType === 'touch' ) {
+				return; // a finger scrolls; the menu has Move
+			}
+			const vertical = kind === 'row';
+			const heads = [ ...scroller.querySelectorAll( '[data-head="' + kind + '"]' ) ];
+			const from = vertical ? e.clientY : e.clientX;
+			let to = i;
+			dragged = false;
+			const go = ( ev ) => {
+				const at = vertical ? ev.clientY : ev.clientX;
+				if ( ! dragged && Math.abs( at - from ) < 5 ) {
+					return;
+				}
+				dragged = true;
+				ev.preventDefault();
+				sheet.classList.add( 'is-moving' );
+				button.classList.add( 'is-held' );
+				const p = scroller.getBoundingClientRect();
+				if ( vertical ) {
+					scroller.scrollTop += at < p.top + 40 ? -12 : at > p.bottom - 30 ? 12 : 0;
+				} else {
+					scroller.scrollLeft += at < p.left + 60 ? -12 : at > p.right - 30 ? 12 : 0;
+				}
+				to = heads.findIndex( ( x ) => {
+					const b = x.getBoundingClientRect();
+					return at < ( vertical ? b.bottom : b.right );
+				} );
+				to = to < 0 ? heads.length - 1 : to;
+				heads.forEach( ( x, n ) => {
+					x.classList.toggle( 'is-before', dragged && n === to && to < i );
+					x.classList.toggle( 'is-after', dragged && n === to && to > i );
+				} );
+			};
+			const end = ( keep ) => {
+				document.removeEventListener( 'pointermove', go );
+				document.removeEventListener( 'pointerup', up );
+				document.removeEventListener( 'pointercancel', stop );
+				sheet.classList.remove( 'is-moving' );
+				heads.forEach( ( x ) => x.classList.remove( 'is-before', 'is-after', 'is-held' ) );
+				if ( keep && dragged && to !== i ) {
+					( vertical ? moveRow : moveCol )( i, to );
+				}
+			};
+			const up = () => end( true );
+			const stop = () => end( false );
+			document.addEventListener( 'pointermove', go, { passive: false } );
+			document.addEventListener( 'pointerup', up );
+			document.addEventListener( 'pointercancel', stop );
+		} );
+		return button;
+	}
+	function choose( r, c, pick ) {
+		S.cell = [ r, c ];
+		S.pick = pick || 'cells';
+		S.sel = pick === 'col' ? [ 0, c, rows().length - 1, c ] : pick === 'row' ? [ r, 0, r, wide() - 1 ] : [ r, c, r, c ];
+		scroller.querySelectorAll( '[data-head]' ).forEach( ( b ) => b.classList.toggle( 'is-here', Number( b.dataset.i ) === ( b.dataset.head === 'row' ? r : c ) && b.dataset.head !== ( { col: 'row', row: 'col' } )[ pick ] ) );
+		showChosen();
+	}
+	/** Cells copied from a spreadsheet: they go from this one on, and the table grows. */
+	function paste( r, c, list ) {
+		if ( fromSite() ) {
+			speak( siteNote() );
+			return;
+		}
+		change( () => {
+			const all = rows();
+			while ( all.length < r + list.length ) {
+				all.push( Array( wide() ).fill( '' ) );
+			}
+			const more = c + list[ 0 ].length - wide();
+			for ( let i = 0; i < more; i++ ) {
+				all.forEach( ( row ) => row.push( '' ) );
+				S.data.cols.push( blank() );
+			}
+			// Cells joined there are told apart.
+			S.data.spans = S.data.spans.filter( ( x ) => x[ 0 ] >= r + list.length || x[ 0 ] + x[ 2 ] <= r || x[ 1 ] >= c + list[ 0 ].length || x[ 1 ] + x[ 3 ] <= c );
+			list.forEach( ( row, y ) => row.forEach( ( cell, x ) => ( all[ r + y ][ c + x ] = cell ) ) );
+		} );
+		refresh( true );
+		focusCell( r, c );
+		speak( t( 'Pasted: %s', counted( list.length, list[ 0 ].length ) ) );
+	}
+	function keys( e, r, c ) {
+		const el = e.currentTarget;
+		const mod = e.metaKey || e.ctrlKey;
+		if ( e.isComposing ) {
+			return;
+		}
+		const span = spanAt( r, c ) || [ r, c, 1, 1 ];
+		if ( e.shiftKey && ! mod && ! e.altKey && e.key.startsWith( 'Arrow' ) ) {
+			const [ s, f ] = marks( el );
+			const edge = many() || ( e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? f === 0 : s === el.textContent.length );
+			if ( edge ) {
+				e.preventDefault();
+				const b = box();
+				const by = { ArrowUp: [ -1, 0 ], ArrowDown: [ 1, 0 ], ArrowLeft: [ 0, -1 ], ArrowRight: [ 0, 1 ] }[ e.key ];
+				const now2 = S.pick === 'cells' ? [ S.sel[ 2 ], S.sel[ 3 ] ] : [ b.r2, b.c2 ];
+				extend( Math.max( 0, Math.min( rows().length - 1, now2[ 0 ] + by[ 0 ] ) ), Math.max( 0, Math.min( wide() - 1, now2[ 1 ] + by[ 1 ] ) ) );
+			}
+			return;
+		}
+		if ( many() && ( e.key === 'Delete' || e.key === 'Backspace' ) ) {
+			e.preventDefault();
+			emptyChosen();
+			return;
+		}
+		if ( many() && e.key === 'Escape' ) {
+			e.preventDefault();
+			choose( r, c );
+			caret( el, el.textContent.length );
+			return;
+		}
+		if ( many() && ! mod && e.key.length === 1 ) {
+			choose( r, c ); // writing goes in the cell
+			caret( el, 0, el.textContent.length );
+		}
+		if ( mod && e.key.toLowerCase() === 'b' ) {
+			e.preventDefault();
+			wrap( '**', '**' );
+		} else if ( mod && e.key.toLowerCase() === 'k' ) {
+			e.preventDefault();
+			e.stopPropagation();
+			askLink( false );
+		} else if ( e.key === 'Enter' ) {
+			e.preventDefault();
+			if ( e.shiftKey || e.altKey ) {
+				document.execCommand( 'insertLineBreak' );
+			} else if ( r + span[ 2 ] < rows().length ) {
+				focusCell( r + span[ 2 ], c );
+			} else {
+				addRow( rows().length );
+			}
+		} else if ( e.key === 'Tab' ) {
+			let n = r * wide() + c + ( e.shiftKey ? -1 : 1 );
+			while ( n > 0 && n < rows().length * wide() && ! cellAt( Math.floor( n / wide() ), n % wide() ) ) {
+				n += e.shiftKey ? -1 : 1; // inside joined cells
+			}
+			if ( n >= 0 ) {
+				e.preventDefault();
+				if ( n >= rows().length * wide() ) {
+					S.cell = [ r, 0 ];
+					addRow( rows().length );
+				} else {
+					focusCell( Math.floor( n / wide() ), n % wide() );
+				}
+			}
+		} else if ( e.key === 'Escape' ) {
+			e.preventDefault();
+			tabs.querySelector( '[aria-selected="true"]' ).focus();
+		} else if ( ! mod && ! e.shiftKey && ! e.altKey && e.key.startsWith( 'Arrow' ) ) {
+			const [ s, f ] = marks( el );
+			const len = el.textContent.length;
+			const one = ! el.textContent.includes( '\n' );
+			const to = s !== f && ! ( s === 0 && f === len ) ? null
+				: e.key === 'ArrowUp' && ( one || s === 0 ) ? [ r - 1, c ]
+					: e.key === 'ArrowDown' && ( one || s === len ) ? [ r + span[ 2 ], c ]
+						: e.key === 'ArrowLeft' && s === 0 ? [ r, c - 1 ]
+							: e.key === 'ArrowRight' && f === len ? [ r, c + span[ 3 ] ] : null;
+			if ( to && to[ 1 ] >= 0 && cellAt( ...seen( ...to ) ) ) {
+				e.preventDefault();
+				focusCell( ...to );
+			}
+		}
+	}
+	function emptyChosen() {
+		const b = box();
+		change( () => {
+			for ( let r = b.r1; r <= b.r2; r++ ) {
+				for ( let c = b.c1; c <= b.c2; c++ ) {
+					rows()[ r ][ c ] = '';
+				}
+			}
+		} );
+		cells.forEach( ( row, r ) => row.forEach( ( el, c ) => {
+			if ( el.textContent !== rows()[ r ][ c ] ) {
+				el.textContent = rows()[ r ][ c ];
+				showPictures( el );
+			}
+		} ) );
+	}
+	// Several cells are copied as a spreadsheet copies them.
+	const copyChosen = ( e, cut ) => {
+		if ( ! many() ) {
+			return;
+		}
+		const b = box();
+		const quote = ( x ) => ( /[\t\n"]/.test( x ) ? '"' + x.replace( /"/g, '""' ) + '"' : x );
+		e.preventDefault();
+		e.clipboardData.setData( 'text/plain', rows().slice( b.r1, b.r2 + 1 ).map( ( row ) => row.slice( b.c1, b.c2 + 1 ).map( quote ).join( '\t' ) ).join( '\n' ) );
+		if ( cut ) {
+			emptyChosen();
+		}
+	};
+	scroller.addEventListener( 'copy', ( e ) => copyChosen( e ) );
+	scroller.addEventListener( 'cut', ( e ) => copyChosen( e, true ) );
+	/** Dragging over cells chooses them; Shift and a click, up to there. */
+	scroller.addEventListener( 'pointerdown', ( e ) => {
+		const td = e.target.closest( 'td[data-at]' );
+		if ( ! td || e.button !== 0 || e.pointerType === 'touch' ) {
+			return;
+		}
+		const [ r, c ] = td.dataset.at.split( ',' ).map( Number );
+		if ( e.shiftKey && letGo() ) {
+			e.preventDefault();
+			extend( r, c );
+			return;
+		}
+		if ( many() ) {
+			choose( r, c ); // also when the cell has the caret already
+		}
+		const over = ( ev ) => {
+			const at = document.elementFromPoint( ev.clientX, ev.clientY );
+			const to = at && at.closest( 'td[data-at]' );
+			if ( to && scroller.contains( to ) && ( to !== td || many() ) ) {
+				sheet.classList.add( 'is-choosing' );
+				if ( ! S.sel || S.sel[ 0 ] !== r || S.sel[ 1 ] !== c ) {
+					only( r, c );
+				}
+				extend( ...to.dataset.at.split( ',' ).map( Number ) );
+				const p = scroller.getBoundingClientRect();
+				scroller.scrollTop += ev.clientY > p.bottom - 24 ? 12 : ev.clientY < p.top + 50 ? -12 : 0;
+				scroller.scrollLeft += ev.clientX > p.right - 24 ? 12 : ev.clientX < p.left + 60 ? -12 : 0;
+			}
+		};
+		const end = () => {
+			document.removeEventListener( 'pointermove', over );
+			document.removeEventListener( 'pointerup', end );
+			document.removeEventListener( 'pointercancel', end );
+			if ( sheet.classList.contains( 'is-choosing' ) ) {
+				sheet.classList.remove( 'is-choosing' );
+				window.getSelection().removeAllRanges();
+				const first = cellAt( r, c );
+				if ( first && document.activeElement !== first ) {
+					const keep = S.sel;
+					first.focus( { preventScroll: true } );
+					S.sel = keep;
+				}
+				showChosen();
+			}
+		};
+		document.addEventListener( 'pointermove', over );
+		document.addEventListener( 'pointerup', end );
+		document.addEventListener( 'pointercancel', end );
+	} );
+	let drawn = '';
+	function drawGrid( all ) {
+		const on = S.tab === 'data' && ! S.peek;
+		S.grid = on;
+		sheet.hidden = ! on;
+		back2.hidden = S.tab !== 'data' || on;
+		root.classList.toggle( 'has-sheet-open', on );
+		stage.classList.toggle( 'is-wall', on );
+		peekBtn.replaceChildren( icon( on ? 'eye' : 'data' ), on ? t( 'Preview' ) : t( 'Back to the cells' ) );
+		( on ? bar2 : back2 ).append( peekBtn );
+		if ( ! on ) {
+			return;
+		}
+		const sign = rows().length + 'x' + wide() + S.data.headings + S.data.rowhead + JSON.stringify( S.data.spans ) + fromSite();
+		if ( ! all && sign === drawn && cells.length ) {
+			dress();
+			return;
+		}
+		drawn = sign;
+		const focused = letGo();
+		const at = [ scroller.scrollTop, scroller.scrollLeft ];
+		cells = [];
+		const head = h( 'tr', {}, h( 'td', { class: 'tsl-t-corner' } ), rows()[ 0 ].map( ( x, c ) => h( 'td', { class: 'tsl-t-top' }, handle( h( 'button', { type: 'button', 'data-head': 'col', 'data-i': c, text: letter( c ), 'aria-label': t( 'Column %s', letter( c ) ), 'aria-haspopup': 'menu', 'aria-expanded': 'false' } ), 'col', c, colMenu ) ) ) );
+		const body = rows().map( ( row, r ) => {
+			cells[ r ] = [];
+			return h( 'tr', {}, h( 'td', { class: 'tsl-t-side' }, handle( h( 'button', { type: 'button', 'data-head': 'row', 'data-i': r, text: String( r + 1 ), 'aria-label': t( 'Row %d', r + 1 ), 'aria-haspopup': 'menu', 'aria-expanded': 'false' } ), 'row', r, rowMenu ) ), row.map( ( text, c ) => {
+				const span = spanAt( r, c );
+				if ( span && ( span[ 0 ] !== r || span[ 1 ] !== c ) ) {
+					return null;
+				}
+				// Rows an add-on brings from the site are written there, not here: they show, they cannot be typed in.
+				const fixed = fromSite() && r >= ( S.data.headings ? 1 : 0 );
+				const el = h( 'div', { class: 'tsl-t-cell' + ( fixed ? ' is-fixed' : '' ), contenteditable: fixed ? 'false' : 'plaintext-only', role: 'textbox', 'aria-multiline': 'true', 'aria-readonly': fixed ? 'true' : null, 'aria-label': letter( c ) + ( r + 1 ), text,
+					oninput: () => {
+						change( () => ( rows()[ r ][ c ] = el.innerText.replace( /\n$/, '' ) ), 'cell' + r + ',' + c );
+						if ( el.nextSibling ) {
+							showPictures( el );
+						}
+						if ( r === 0 ) {
+							watchers.forEach( ( fn ) => fn() );
+						}
+					},
+					onblur: () => showPictures( el ),
+					onfocus: () => ( many() && S.sel[ 0 ] === r && S.sel[ 1 ] === c && S.pick === 'cells' ) || choose( r, c ),
+					onkeydown: ( e ) => keys( e, r, c ),
+					onpaste: ( e ) => {
+						const copied = e.clipboardData.getData( 'text/plain' ).replace( /\r\n?/g, '\n' );
+						e.preventDefault();
+						if ( /[\t\n]/.test( copied.replace( /\n$/, '' ) ) ) {
+							paste( r, c, readCells( copied, '\t' ) );
+						} else {
+							document.execCommand( 'insertText', false, copied.replace( /\n$/, '' ) );
+						}
+					},
+				} );
+				if ( ! fixed && el.contentEditable !== 'plaintext-only' ) {
+					el.contentEditable = 'true';
+				}
+				cells[ r ][ c ] = el;
+				return h( 'td', { class: ( S.data.headings && r === 0 ) || ( S.data.rowhead && c === 0 ) ? 'is-head' : '', 'data-at': r + ',' + c, colspan: span && span[ 3 ] > 1 ? span[ 3 ] : null, rowspan: span && span[ 2 ] > 1 ? span[ 2 ] : null, onclick: ( e ) => e.target !== el && ! many() && focusCell( r, c ), ondblclick: () => isPicture( el ) && addPicture() }, el );
+			} ) );
+		} );
+		scroller.replaceChildren( h( 'table', { class: 'tsl-t-grid', role: 'presentation' }, h( 'tbody', {}, head, body ) ) );
+		scroller.scrollTop = at[ 0 ];
+		scroller.scrollLeft = at[ 1 ];
+		cells.forEach( ( row ) => row.forEach( showPictures ) );
+		dress( true );
+		S.cell = here();
+		if ( focused ) {
+			focusCell( ...S.cell );
+		}
+		choose( ...S.cell );
+	}
+
+	/* Use it ---------------------------------------------------------------------------- */
+	function useTab() {
+		const code = h( 'input', { type: 'text', class: 'tsl-s-input tsl-s-code', readonly: true, value: D.shortcode, 'aria-label': t( 'Shortcode' ), onfocus: ( e ) => e.target.select() } );
+		const copy = btn( t( 'Copy' ), { onclick: async () => {
+			try {
+				await navigator.clipboard.writeText( D.shortcode );
+			} catch ( e ) {
+				code.select();
+				document.execCommand( 'copy' );
+			}
+			copy.textContent = t( 'Copied' );
+			speak( t( 'Copied' ) );
+			setTimeout( () => ( copy.textContent = t( 'Copy' ) ), 1600 );
+		} } );
+		const create = btn( t( 'Create a page with this table' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: async () => {
+			create.disabled = true;
+			// A table never published goes out with its page, or the page would be empty.
+			if ( await flush( live ? {} : { publish: true } ) ) {
+				try {
+					const made = await api( { path: '/wp/v2/pages', method: 'POST', data: { title: S.name, status: 'draft', content: D.block } } );
+					location.href = D.editUrl + made.id;
+					return;
+				} catch ( e ) {
+					fail( e );
+				}
+			} else {
+				toast( t( 'Not saved yet. Check the connection and try again.' ) );
+			}
+			create.disabled = false;
+		} } );
+		const back = btn( t( 'Back to the published version' ), { onclick: async () => {
+			if ( ! await window.TaseloAsk( { title: t( 'Back to the published version?' ), text: t( 'The changes since the last Publish will be lost.' ), yes: t( 'Back to the published version' ), no: t( 'Cancel' ), danger: true } ) ) {
+				return;
+			}
+			clearTimeout( saveTimer );
+			while ( saving ) {
+				await saving;
+			}
+			try {
+				const r = await api( { path: D.path + '/discard', method: 'POST', data: { collection: D.collection } } );
+				S.data = r.data;
+				rev = r.rev;
+				hasDraft = false;
+				pending = false;
+				clearTimeout( saveTimer );
+				past.length = future.length = 0;
+				now = snapshot();
+				status( 'saved' );
+				refresh( true );
+				preview( 0 );
+			} catch ( e ) {
+				fail( e );
+			}
+		} } );
+		watchers.push( () => ( back.hidden = ! hasDraft || ! live ) );
+		// What an add-on gives to copy (a code for other sites, for example): shown when its option is on.
+		const uses = ( D.uses || [] ).map( ( x ) => {
+			const box = h( 'textarea', { class: 'tsl-s-input tsl-s-code', readonly: true, rows: x.rows || 3, 'aria-label': x.title, onfocus: ( e ) => e.target.select() } );
+			box.value = x.code;
+			const take = btn( t( 'Copy' ), { onclick: async () => {
+				try {
+					await navigator.clipboard.writeText( x.code );
+				} catch ( e ) {
+					box.select();
+					document.execCommand( 'copy' );
+				}
+				take.textContent = t( 'Copied' );
+				speak( t( 'Copied' ) );
+				setTimeout( () => ( take.textContent = t( 'Copy' ) ), 1600 );
+			} } );
+			const on = h( 'div', { class: 'tsl-s-row tsl-s-row--code' }, box, take );
+			const off = h( 'p', { class: 'tsl-s-help', text: x.off || '' } );
+			const help = h( 'p', { class: 'tsl-s-help', text: x.help || '' } );
+			watchers.push( () => {
+				const yes = ! x.when || !! S.data[ x.when ];
+				on.hidden = ! yes;
+				help.hidden = ! yes || ! x.help;
+				off.hidden = yes || ! x.off;
+			} );
+			return h( 'div', { class: 'tsl-s-plain' }, h( 'h3', { text: x.title } ), help, on, off );
+		} );
+		const bare = rows().flat().filter( ( x ) => /!\[\s*\]\(/.test( x ) ).length;
+		const todo = [
+			bare && t( 'Pictures without a description, for who cannot see them: %d.', bare ),
+			S.data.headings && rows()[ 0 ].some( ( x, i ) => ! x.trim() && rows().some( ( r ) => r[ i ] ) ) && t( 'A column has no heading.' ),
+		].filter( Boolean );
+		return [
+			h( 'div', { class: 'tsl-s-use' }, create, h( 'p', { class: 'tsl-s-help', text: t( 'A draft page opens in the editor. Nothing is published until you say so.' ) } ) ),
+			h( 'h3', { text: t( 'In a page you already have' ) } ),
+			h( 'p', { class: 'tsl-s-help', text: D.elementor ? t( 'Add the Taselo Tables block, or its widget in Elementor, and choose this table.' ) : t( 'Add the Taselo Tables block in the editor and choose this table.' ) } ),
+			h( 'h3', { text: t( 'Shortcode' ) } ),
+			h( 'div', { class: 'tsl-s-row tsl-s-row--code' }, code, copy ),
+			...uses,
+			todo.length ? h( 'div', { class: 'tsl-s-plain' }, h( 'h3', { text: t( 'To look at' ) } ), todo.map( ( text ) => h( 'p', { class: 'tsl-s-help', text } ) ) ) : null,
+			h( 'div', { class: 'tsl-s-plain tsl-s-publishing' }, h( 'h3', { text: t( 'Publishing' ) } ), h( 'p', { class: 'tsl-s-help', text: t( 'Your site changes only when you choose Publish.' ) } ), back ),
+			helpBox(),
+		];
+	}
+
+	/* Rail ------------------------------------------------------------------------------- */
+	const TABS = [ [ 'style', t( 'Design' ), styleTab ], [ 'data', t( 'Data' ), dataTab ], [ 'tools', t( 'Tools' ), toolsTab ], [ 'use', t( 'Use it' ), useTab ] ];
+	const tabs = h( 'div', { class: 'tsl-s-tabs', role: 'tablist', 'aria-label': t( 'Settings' ) }, TABS.map( ( [ key, label ] ) => h( 'button', {
+		type: 'button', role: 'tab', id: 'tsl-s-tab-' + key, 'aria-controls': 'tsl-s-panel', 'data-tab': key,
+		onclick: () => {
+			S.tab = key;
+			S.peek = false;
+			refresh( true );
+			panel.scrollTop = 0;
+		},
+		onkeydown: ( e ) => {
+			const by = { ArrowLeft: -1, ArrowRight: 1 }[ e.key ];
+			if ( by ) {
+				e.preventDefault();
+				const list = [ ...tabs.children ];
+				const next = list[ ( list.indexOf( e.currentTarget ) + by * ( document.dir === 'rtl' ? -1 : 1 ) + list.length ) % list.length ];
+				next.focus();
+				next.click();
+			}
+		},
+	}, icon( key ), h( 'span', { text: label } ) ) ) );
+	const panel = h( 'div', { class: 'tsl-s-panel', id: 'tsl-s-panel', role: 'tabpanel', tabindex: '0' } );
+
+	/* Find a setting */
+	const places = D.options.map( ( c ) => ( { key: Object.values( LAYOUT ).includes( c.key ) ? 'layout' : c.key, label: c.label, panel: c.panel, words: plain( [ c.label, c.panel, c.help ].join( ' ' ) ), tab: tabOf( c ), device: Object.keys( LAYOUT ).find( ( d ) => LAYOUT[ d ] === c.key ) } ) );
+	let results = [];
+	let chosen = 0;
+	const foundList = h( 'ul', { role: 'listbox', id: 'tsl-s-found', 'aria-label': t( 'Settings found' ) } );
+	const foundNone = h( 'p', { class: 'tsl-s-help', text: t( 'No setting found.' ) } );
+	const foundBox = h( 'div', { class: 'tsl-s-found', hidden: true, onpointerdown: ( e ) => e.preventDefault() }, foundList, foundNone );
+	const point = ( i ) => {
+		chosen = i;
+		[ ...foundList.children ].forEach( ( li, n ) => li.setAttribute( 'aria-selected', String( n === i ) ) );
+		foundList.children[ i ] ? settingInput.setAttribute( 'aria-activedescendant', 'tsl-s-found-' + i ) : settingInput.removeAttribute( 'aria-activedescendant' );
+	};
+	const showFound = ( on ) => {
+		foundBox.hidden = ! on;
+		settingInput.setAttribute( 'aria-expanded', String( on ) );
+	};
+	function drawFound( text ) {
+		const words = plain( text ).split( /\s+/ ).filter( Boolean );
+		results = places.filter( ( p ) => words.every( ( w ) => p.words.includes( w ) ) ).slice( 0, 12 );
+		foundList.replaceChildren( ...results.map( ( p, i ) => h( 'li', { role: 'option', id: 'tsl-s-found-' + i, 'aria-selected': 'false', onclick: () => take( i ), onpointermove: () => chosen !== i && point( i ) }, h( 'b', { text: p.label } ), h( 'small', { text: TABS.find( ( x ) => x[ 0 ] === p.tab )[ 1 ] + ' · ' + p.panel } ) ) ) );
+		foundList.hidden = ! results.length;
+		foundNone.hidden = !! results.length;
+		showFound( words.length > 0 );
+		point( 0 );
+	}
+	function take( i ) {
+		const p = results[ i ];
+		if ( ! p ) {
+			return;
+		}
+		settingInput.value = '';
+		showFound( false );
+		S.tab = p.tab;
+		if ( p.device ) {
+			device( p.device );
+		}
+		refresh( true );
+		const node = panel.querySelector( '[data-control="' + p.key + '"]' );
+		if ( ! node || node.hidden ) {
+			toast( t( 'This setting needs another one: another layout, the headings or a caption.' ) );
+			return;
+		}
+		const box = node.closest( 'details' );
+		if ( box ) {
+			box.open = true;
+		}
+		node.scrollIntoView( { block: 'center' } );
+		const field = node.querySelector( 'input, select, button' );
+		if ( field ) {
+			field.focus( { preventScroll: true } );
+		}
+		node.classList.add( 'is-found' );
+		setTimeout( () => node.classList.remove( 'is-found' ), 2400 );
+	}
+	const settingFind = finder( t( 'Find a setting' ), drawFound, {
+		role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': 'tsl-s-found',
+		onblur: () => showFound( false ),
+		onkeydown: ( e ) => {
+			const by = { ArrowDown: 1, ArrowUp: -1 }[ e.key ];
+			if ( by && results.length && ! foundBox.hidden ) {
+				e.preventDefault();
+				point( ( chosen + by + results.length ) % results.length );
+			} else if ( e.key === 'Enter' && ! foundBox.hidden ) {
+				e.preventDefault();
+				take( chosen );
+			} else if ( e.key === 'Escape' ) {
+				e.target.value = '';
+				showFound( false );
+			}
+		},
+	} );
+	const settingInput = settingFind.querySelector( 'input' );
+	/* First steps ------------------------------------------------------------------------------------------
+	   As in Gallery: four steps from a new table to a page that shows it, ticked by what has really been done.
+	   They stay away once a table of the site is in a page, or when they are hidden. */
+	const STEPS_KEY = 'taseloTablesSteps-' + D.user;
+	const stepsKept = ( () => {
+		try {
+			return JSON.parse( store.get( STEPS_KEY ) || '{}' ) || {};
+		} catch ( e ) {
+			return {};
+		}
+	} )();
+	const keepSteps = () => store.set( STEPS_KEY, JSON.stringify( stepsKept ) );
+	const stepsHere = stepsKept[ D.collection ] || ( stepsKept[ D.collection ] = {} );
+	const pagesOf = ( x ) => ( x && x.pages ) || [];
+	const inAPage = ( D.tables || [] ).some( ( x ) => pagesOf( x ).length );
+	const thisInAPage = pagesOf( ( D.tables || [] ).find( ( x ) => x.id === D.collection ) ).length > 0;
+	let stepsOn = ! stepsKept.off && ! inAPage;
+	const written = () => rows().flat().filter( ( x ) => String( x ).trim() ).length > 1;
+	const STEPS = [
+		{ key: 'write', label: 'Write the table', help: 'Write in the cells, or paste them from a spreadsheet.', done: written, go: () => ( S.tab = 'data' ) },
+		{ key: 'design', label: 'Choose how it looks', help: 'In Design, a layout for each screen, and a quick style if you like.', done: () => !! stepsHere.design, go: () => ( S.tab = 'style' ) },
+		{ key: 'published', label: 'Publish', help: 'Your site changes when you choose Publish.', done: () => !! stepsHere.published, go: () => ( publishBtn.disabled ? null : publishBtn.click() ) },
+		{ key: 'page', label: 'Put it in a page', help: 'In Use it, create a page with this table, or add the block to a page you have.', done: () => thisInAPage, go: () => ( S.tab = 'use' ) },
+	];
+	const stepsList = h( 'ol', { class: 'tsl-s-steps__list' } );
+	const stepsCount = h( 'span', { class: 'tsl-s-steps__count' } );
+	const stepsBar = h( 'span', { class: 'tsl-s-steps__bar', 'aria-hidden': 'true' }, h( 'span' ) );
+	const stepsNext = h( 'div', { class: 'tsl-s-steps__next' } );
+	const stepsMore = h( 'details', { class: 'tsl-s-steps__more' }, h( 'summary', {}, h( 'span', { text: t( 'All the steps' ) } ), icon( 'down' ) ), stepsList );
+	const stepsBox = h( 'section', { class: 'tsl-s-steps', 'aria-label': t( 'First steps' ), hidden: true },
+		h( 'div', { class: 'tsl-s-steps__head' }, h( 'strong', { text: t( 'First steps' ) } ), stepsCount, iconBtn( t( 'Hide the first steps' ), 'close', { class: 'tsl-s-icon tsl-s-steps__off', onclick: () => {
+			stepsKept.off = true;
+			keepSteps();
+			stepsOn = false;
+			refresh( true ); // Use it offers them again
+			settingInput.focus();
+			speak( t( 'The first steps are hidden. Use it shows them again.' ) );
+		} } ) ),
+		stepsBar, stepsNext, stepsMore );
+	let stepsSign = '';
+	/** A step taken: its tab opens, and the focus goes there (the first cell, for the first step). */
+	function takeStep( step ) {
+		step.go();
+		S.peek = false;
+		refresh( true );
+		panel.scrollTop = 0;
+		if ( step.key === 'write' ) {
+			focusCell( 0, 0 );
+			return;
+		}
+		const at = step.key === 'page' ? panel.querySelector( '.tsl-s-use .tsl-s-btn' ) : tabs.querySelector( '[aria-selected="true"]' );
+		if ( at && step.key !== 'published' ) {
+			at.focus( { preventScroll: true } );
+		}
+	}
+	function updateSteps() {
+		// What has been done since: Design looked at with words in the table; a version on the site.
+		if ( S.tab === 'style' && written() && ! stepsHere.design ) {
+			stepsHere.design = 1;
+			keepSteps();
+		}
+		if ( live && ! hasDraft && ! pending && written() && ! stepsHere.published ) {
+			stepsHere.published = 1;
+			keepSteps();
+		}
+		const done = STEPS.map( ( x ) => x.done() );
+		const count = done.filter( Boolean ).length;
+		const next = STEPS[ done.indexOf( false ) ];
+		const sign = ( stepsOn ? 1 : 0 ) + done.join() + S.tab;
+		if ( sign === stepsSign ) {
+			return;
+		}
+		stepsSign = sign;
+		stepsBox.hidden = ! stepsOn;
+		if ( ! stepsOn ) {
+			return;
+		}
+		stepsCount.textContent = t( '%1$d of %2$d', count, STEPS.length );
+		stepsBar.firstChild.style.width = ( 100 * count / STEPS.length ) + '%';
+		stepsList.replaceChildren( ...STEPS.map( ( x, i ) => h( 'li', { class: done[ i ] ? 'is-done' : x === next ? 'is-next' : '' },
+			h( 'button', { type: 'button', class: 'tsl-s-steps__step', onclick: () => takeStep( x ) }, h( 'span', { class: 'tsl-s-steps__tick', 'aria-hidden': 'true' }, done[ i ] ? icon( 'check' ) : String( i + 1 ) ), h( 'span', { text: t( x.label ) } ),
+				done[ i ] ? h( 'span', { class: 'screen-reader-text', text: t( 'Done' ) } ) : null )
+		) ) );
+		const had = stepsBox.contains( document.activeElement ); // a step taken from here: the focus stays here
+		stepsNext.replaceChildren( next ? h( 'p', {}, h( 'strong', { text: t( next.label ) } ), ' ', h( 'span', { class: 'tsl-s-help', text: t( next.help ) } ) ) : h( 'p', { text: t( 'Done: this table is on your site.' ) } ),
+			next ? btn( t( next.key === 'published' ? 'Publish' : 'Go there' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: () => takeStep( next ) } ) : null );
+		if ( had && ! document.querySelector( 'dialog[open]' ) && document.activeElement === document.body ) {
+			( stepsNext.querySelector( 'button' ) || stepsBox.querySelector( '.tsl-s-steps__off' ) ).focus( { preventScroll: true } );
+		}
+	}
+	onStatus = updateSteps;
+	/** Once, for who opens a table for the first time: what the four steps are. */
+	function welcome() {
+		stepsKept.welcomed = true;
+		keepSteps();
+		const box = ask( t( 'Welcome to Taselo Tables' ), [
+			h( 'p', { text: t( 'Four steps, and your table is on your site:' ) } ),
+			h( 'ol', { class: 'tsl-s-welcome' }, STEPS.map( ( x ) => h( 'li', {}, h( 'strong', { text: t( x.label ) } ), h( 'span', { class: 'tsl-s-help', text: t( x.help ) } ) ) ) ),
+			h( 'p', { class: 'tsl-s-help' }, t( 'The first steps stay at the top of the options, and tick themselves as you go.' ) + ' ', h( 'a', { href: 'https://taselo.com/docs/tables', target: '_blank', rel: 'noopener', text: t( 'Read the guide' ) } ) ),
+		], null, t( 'Start: write the table' ) );
+		box.classList.add( 'tsl-s-ask--welcome' );
+		box.addEventListener( 'close', () => focusCell( 0, 0 ) );
+	}
+	/** In Use it: the guide, and the steps again for who hid them. */
+	function helpBox() {
+		return h( 'div', { class: 'tsl-s-plain tsl-s-helpbox' },
+			h( 'h3', { text: t( 'Help' ) } ),
+			h( 'a', { class: 'tsl-s-link', href: 'https://taselo.com/docs/tables', target: '_blank', rel: 'noopener', text: t( 'Read the guide' ) } ),
+			stepsOn ? null : btn( t( 'Show the first steps' ), { class: 'tsl-s-link', onclick: () => {
+				stepsKept.off = false;
+				keepSteps();
+				stepsOn = true;
+				updateSteps();
+				refresh( true );
+				stepsBox.querySelector( 'button' ).focus();
+			} } )
+		);
+	}
+	const rail = h( 'aside', { class: 'tsl-s-rail', id: 'tsl-s-rail' }, h( 'div', { class: 'tsl-s-settings', role: 'search' }, settingFind, foundBox, stepsBox ), tabs, panel );
+
+	let built = '';
+	function refresh( all ) {
+		const sign = S.tab + S.styles.length;
+		if ( all || sign !== built ) {
+			built = sign;
+			const at = panel.scrollTop;
+			watchers = [];
+			panel.replaceChildren( ...TABS.find( ( x ) => x[ 0 ] === S.tab )[ 2 ]().flat().filter( Boolean ) );
+			panel.setAttribute( 'aria-labelledby', 'tsl-s-tab-' + S.tab );
+			panel.scrollTop = at;
+			tabs.querySelectorAll( 'button' ).forEach( ( b ) => {
+				const on = b.dataset.tab === S.tab;
+				b.setAttribute( 'aria-selected', String( on ) );
+				b.tabIndex = on ? 0 : -1;
+			} );
+		}
+		watchers.forEach( ( fn ) => fn() );
+		drawGrid( all );
+		drawCheck();
+		updateSteps();
+		undoBtn.disabled = ! past.length;
+		redoBtn.disabled = ! future.length;
+		if ( document.activeElement !== nameInput ) {
+			nameInput.value = S.name;
+		}
+	}
+	document.addEventListener( 'keydown', ( e ) => {
+		const inField = e.target.closest && e.target.closest( 'input:not([type="checkbox"], [type="range"], [type="color"]), textarea, dialog' );
+		if ( ( e.metaKey || e.ctrlKey ) && ! e.altKey && ! inField && ! document.body.classList.contains( 'modal-open' ) ) {
+			const key = e.key.toLowerCase();
+			if ( key === 'z' || key === 'y' ) {
+				e.preventDefault();
+				( key === 'y' || e.shiftKey ? redo : undo )();
+			}
+		} else if ( e.key === '/' && ! inField && ! letGo() && ! acting && ! e.target.closest( 'select' ) ) {
+			e.preventDefault();
+			if ( root.classList.contains( 'is-alone' ) ) {
+				showRail( true );
+			}
+			settingInput.focus();
+		}
+	} );
+
+	/* Start ------------------------------------------------------------------------------ */
+	root.replaceChildren( header, h( 'div', { class: 'tsl-s-body' }, stage, rail ), toasts );
+	drawExpanded();
+	showRail( ! store.get( RAIL ) );
+	height();
+	status( 'saved' );
+	device( 'computer' );
+	refresh( true );
+	if ( params.has( 'made' ) ) {
+		params.delete( 'made' );
+		history.replaceState( null, '', location.pathname + '?' + params );
+		focusCell( 0, 0 );
+	}
+	if ( stepsOn && ! stepsKept.welcomed ) {
+		welcome();
+	}
+} )();

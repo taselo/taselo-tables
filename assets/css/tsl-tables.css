@@ -1,0 +1,417 @@
+/* Taselo Tables on the site. The rules of each layout are in layouts/<key>/ (see Layouts.php). */
+
+.tsl-tab {
+	--tab-line: color-mix(in srgb, currentColor 16%, transparent);
+	--tab-muted: color-mix(in srgb, currentColor 68%, transparent);
+	--tab-soft: color-mix(in srgb, currentColor 5%, transparent);
+	--tab-pad: 10px 14px;
+	/* The page shows through, unless a colour is chosen. What stays while the rest goes past needs one: the theme's. */
+	--tab-bg: transparent;
+	--tab-solid: var(--wp--preset--color--base, var(--wp--preset--color--background, Canvas));
+	color: var(--tab-ink, inherit);
+	font-size: var(--tab-size, inherit);
+	line-height: 1.5;
+}
+/* Room before what comes next, in the themes that leave none. Theirs wins. */
+:where(tsl-tables:not(:last-child)) { display: block; margin-block-end: 1.75em; }
+/* Width. Automatic: as wide as its words, never wider than its place (then it scrolls in its box).
+   Custom: at most the width chosen. Narrower than its place, it stays in the middle, or at the start or end. */
+.tsl-tab--fit { width: fit-content; max-width: 100%; }
+.tsl-tab--max { max-width: min(100%, var(--tab-max)); }
+.tsl-tab:is(.tsl-tab--fit, .tsl-tab--max) { margin-inline: auto; }
+.tsl-tab.tsl-tab--start { margin-inline: 0 auto; }
+.tsl-tab.tsl-tab--end { margin-inline: auto 0; }
+.tsl-tab[data-density="compact"] { --tab-pad: 6px 10px; }
+.tsl-tab[data-density="roomy"] { --tab-pad: 16px 20px; }
+.tsl-tab *,
+.tsl-tab *::before { box-sizing: border-box; }
+
+.tsl-tab__wrap { position: relative; }
+.tsl-tab__box { position: relative; overflow-x: auto; border-radius: var(--tab-radius); }
+.tsl-tab__box:focus-visible { outline: 2px solid var(--tab-accent); outline-offset: 2px; }
+/* More of it on one side: a shade says so. */
+.tsl-tab__wrap::before,
+.tsl-tab__wrap::after {
+	content: "";
+	position: absolute;
+	z-index: 4;
+	inset-block: 0;
+	width: 22px;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.2s;
+}
+.tsl-tab__wrap::after { right: 0; border-radius: 0 var(--tab-radius) var(--tab-radius) 0; background: linear-gradient(to left, rgb(0 0 0 / 18%), transparent); }
+.tsl-tab__wrap::before { left: 0; border-radius: var(--tab-radius) 0 0 var(--tab-radius); background: linear-gradient(to right, rgb(0 0 0 / 18%), transparent); }
+.tsl-tab__wrap.more-right::after,
+html[dir="rtl"] .tsl-tab__wrap.more-left::before { opacity: 1; }
+
+/* The themes have rules of their own for tables: these come first. */
+.tsl-tab .tsl-tab__table {
+	width: 100%;
+	margin: 0;
+	border: 0;
+	border-collapse: separate;
+	border-spacing: 0;
+	background: none;
+	color: inherit;
+	font-size: inherit;
+	table-layout: auto;
+}
+.tsl-tab .tsl-tab__table :is(th, td) {
+	padding: var(--tab-pad);
+	border: 0 solid var(--tab-line);
+	background: none;
+	background-color: var(--tab-bg);
+	color: inherit;
+	font-size: inherit;
+	font-weight: inherit;
+	letter-spacing: normal;
+	line-height: inherit;
+	text-align: start;
+	text-transform: none;
+	vertical-align: top;
+	word-break: normal;
+	overflow-wrap: break-word;
+}
+.tsl-tab .tsl-tab__table :is(th, td).is-center { text-align: center; }
+.tsl-tab .tsl-tab__table :is(th, td).is-end { text-align: end; }
+.tsl-tab .tsl-tab__table :is(thead th, tbody th) { font-weight: 600; }
+.tsl-tab .tsl-tab__table :is(th, td).is-short { white-space: nowrap; }
+.tsl-tab .tsl-tab__table caption {
+	caption-side: top;
+	padding: 0 0 10px;
+	background: none;
+	color: inherit;
+	font-size: 1.12em;
+	font-weight: 600;
+	text-align: start;
+}
+.tsl-tab .tsl-tab__table caption.is-hidden,
+.tsl-tab__hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.tsl-tab__img { display: block; max-width: 120px; max-height: 90px; width: auto; height: auto; border-radius: 6px; }
+.tsl-tab__table td.is-end .tsl-tab__img { margin-inline-start: auto; }
+.tsl-tab__table td.is-center .tsl-tab__img { margin-inline: auto; }
+/* A gallery in a cell (Cells::gallery): its first photo, and how many more. */
+.tsl-tab__gallery { position: relative; display: inline-flex; max-width: 100%; vertical-align: top; }
+.tsl-tab__strip { display: flex; min-width: 0; }
+.tsl-tab__strip > .tsl-tab__img:not(:first-child) { display: none; }
+.tsl-tab__count { position: absolute; inset-block-end: 6px; inset-inline-end: 6px; padding: 1px 7px; border-radius: 999px; background: rgb(0 0 0 / 62%); color: #fff; font-size: 12px; font-weight: 600; line-height: 1.5; pointer-events: none; }
+.tsl-tab__slide { display: none; }
+.tsl-tab__table td.is-end .tsl-tab__gallery { margin-inline-start: auto; }
+.tsl-tab__table td.is-center .tsl-tab__gallery { margin-inline: auto; }
+.tsl-tab .tsl-tab__table a:not(.tsl-tab__btn) { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
+.tsl-tab .tsl-tab__btn {
+	display: inline-block;
+	padding: 0.45em 0.9em;
+	border-radius: 8px;
+	background: var(--tab-fill);
+	color: var(--tab-on);
+	font-weight: 600;
+	line-height: 1.3;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.tsl-tab .tsl-tab__btn:hover { filter: brightness(0.93); color: var(--tab-on); }
+
+/* Lines and headings */
+.tsl-tab[data-lines="rows"] tbody tr > *,
+.tsl-tab[data-lines="grid"] tr > * { border-block-end-width: 1px; }
+.tsl-tab[data-lines="grid"] tr > * { border-inline-end-width: 1px; }
+.tsl-tab[data-lines="grid"] tr > :first-child { border-inline-start-width: 1px; }
+.tsl-tab[data-lines="grid"] .tsl-tab__table tr:first-child > * { border-block-start-width: 1px; }
+.tsl-tab[data-lines="grid"] .tsl-tab__table thead + tbody tr:first-child > * { border-block-start-width: 0; }
+.tsl-tab[data-head="line"] .tsl-tab__table thead th { border-block-end: 2px solid var(--tab-accent); }
+.tsl-tab[data-head="filled"] .tsl-tab__table thead th { background-color: var(--tab-fill); color: var(--tab-on); }
+.tsl-tab[data-stripes] .tsl-tab__table tbody tr.is-odd > * { background-image: linear-gradient(var(--tab-soft), var(--tab-soft)); }
+
+.tsl-tab .tsl-tab__table tbody tr.is-band > * { background-image: linear-gradient(var(--tab-soft), var(--tab-soft)); font-weight: 700; }
+.tsl-tab .tsl-tab__table tfoot tr > * { border-block-start: 2px solid var(--tab-line); font-weight: 700; }
+
+/* Cells joined with others: their words are seen where the rows are not a grid any more. */
+.tsl-tab .tsl-tab__table :is(.is-covered, .is-under) { display: none; }
+.tsl-tab.is-loose .tsl-tab__table tbody .is-under { display: table-cell; }
+
+/* The words of a heading joined with the one before: seen in Flip only. */
+.tsl-tab__again { display: none; }
+
+/* Colours of a cell, and the column that stands out */
+.tsl-tab .tsl-tab__table tr:is(*, .is-odd, .is-band) > .is-painted:is(th, td) { background-color: var(--cell); background-image: none; }
+.tsl-tab .tsl-tab__table :is(tbody, tfoot) .is-star:not(.is-painted) { background-image: linear-gradient(color-mix(in srgb, var(--tab-accent) 11%, transparent), color-mix(in srgb, var(--tab-accent) 11%, transparent)); }
+.tsl-tab .tsl-tab__table .is-star { border-inline: 2px solid var(--tab-accent); }
+.tsl-tab .tsl-tab__table thead .is-star:not(.is-painted) { background-color: var(--tab-fill); color: var(--tab-on); }
+.tsl-tab[data-head="filled"] .tsl-tab__table thead .is-star:not(.is-painted) { background-image: linear-gradient(rgb(0 0 0 / 14%), rgb(0 0 0 / 14%)); }
+.tsl-tab .tsl-tab__table tbody:last-child tr:last-child .is-star,
+.tsl-tab .tsl-tab__table tfoot .is-star { border-block-end: 2px solid var(--tab-accent); }
+.tsl-tab__badge { display: block; margin-block-end: 2px; font-size: 0.78em; font-weight: 600; line-height: 1.3; }
+
+/* What a cell can have in it */
+.tsl-tab__label {
+	display: inline-block;
+	padding: 0.12em 0.6em;
+	border-radius: 99px;
+	background: color-mix(in srgb, var(--l) 17%, transparent);
+	color: color-mix(in srgb, var(--l) 55%, currentColor);
+	font-size: 0.88em;
+	font-weight: 600;
+	white-space: nowrap;
+}
+.tsl-tab__stars { position: relative; display: inline-block; letter-spacing: 0.06em; line-height: 1; white-space: nowrap; }
+.tsl-tab__stars::before { content: attr(data-s); opacity: 0.22; }
+.tsl-tab__stars::after { content: attr(data-s); position: absolute; inset-block: 0; inset-inline-start: 0; overflow: hidden; width: var(--s); color: #f59e0b; }
+.tsl-tab .tsl-tab__yes,
+.tsl-tab .tsl-tab__no { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: #16a34a; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tsl-tab .tsl-tab__no { stroke: #dc2626; }
+.tsl-tab .is-painted :is(.tsl-tab__yes, .tsl-tab__no) { stroke: currentColor; }
+.tsl-tab .tsl-tab__list { display: grid; gap: 0.35em; margin: 0.3em 0; padding: 0; list-style: none; text-align: start; }
+.tsl-tab .tsl-tab__list:first-child { margin-block-start: 0; }
+.tsl-tab .tsl-tab__list:last-child { margin-block-end: 0; }
+.tsl-tab .tsl-tab__list li { display: flex; align-items: flex-start; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+.tsl-tab .tsl-tab__list li::marker { content: ""; }
+.tsl-tab__list svg { flex: none; margin-block-start: 0.18em; }
+.tsl-tab__list .is-dot::before { content: ""; flex: none; width: 0.36em; height: 0.36em; margin-block-start: 0.58em; border-radius: 50%; background: currentColor; opacity: 0.6; }
+
+/* An icon in the words, and what a shortcode of another plugin makes */
+.tsl-tab .tsl-tab__icon { display: inline-block; width: 1.1em; height: 1.1em; margin-inline-end: 0.3em; vertical-align: -0.18em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tsl-tab .tsl-tab__icon:last-child { margin-inline-end: 0; }
+.tsl-tab .tsl-tab__code { display: block; }
+.tsl-tab .tsl-tab__code > :first-child { margin-block-start: 0; }
+.tsl-tab .tsl-tab__code > :last-child { margin-block-end: 0; }
+
+/* The headings stay while the page goes past (a table wider than the screen keeps its own scroll). */
+.tsl-tab[data-sticky] .tsl-tab__box.is-fit { overflow: visible; }
+.tsl-tab[data-sticky] .tsl-tab__box:not(.is-fit) { max-height: 85vh; overflow: auto; }
+.tsl-tab[data-sticky] .tsl-tab__table thead th { position: sticky; z-index: 2; inset-block-start: 0; }
+.tsl-tab[data-sticky]:not([data-head="filled"]) .tsl-tab__table thead th { background-color: var(--tab-solid); }
+.tsl-tab[data-sticky] .tsl-tab__box.is-fit thead th { inset-block-start: var(--wp-admin--admin-bar--height, 0px); }
+
+/* Height. Custom: no taller than the height chosen; the rows scroll in the box, under the headings. No limit: never a box of its own. */
+.tsl-tab.tsl-tab--high .tsl-tab__box,
+.tsl-tab[data-sticky].tsl-tab--high .tsl-tab__box.is-fit { max-height: var(--tab-high); overflow: auto; }
+.tsl-tab.tsl-tab--high .tsl-tab__table thead th,
+.tsl-tab[data-sticky].tsl-tab--high .tsl-tab__box.is-fit thead th { position: sticky; z-index: 2; inset-block-start: 0; }
+.tsl-tab.tsl-tab--high:not([data-head="filled"]) .tsl-tab__table thead th { background-color: var(--tab-solid); }
+.tsl-tab[data-sticky].tsl-tab--tall .tsl-tab__box:not(.is-fit) { max-height: none; }
+
+/* Columns that are not for this screen */
+@media (min-width: 1025px) { .tsl-tab .tsl-tab__table .no-computer { display: none !important; } }
+@media (min-width: 601px) and (max-width: 1024px) { .tsl-tab .tsl-tab__table .no-tablet { display: none !important; } }
+@media (max-width: 600px) { .tsl-tab .tsl-tab__table .no-phone { display: none !important; } }
+
+/* Opens a row, in the Fold layout only */
+.tsl-tab .tsl-tab__more {
+	all: unset;
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-end: 0;
+	display: none;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	cursor: pointer;
+}
+.tsl-tab__more::before {
+	content: "";
+	width: 8px;
+	height: 8px;
+	margin-block-start: -4px;
+	border: solid currentColor;
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+	transition: transform 0.26s;
+}
+.tsl-tab__more[aria-expanded="true"]::before { transform: translateY(4px) rotate(225deg); }
+
+/* What visitors use */
+.tsl-tab__tools { display: flex; flex-wrap: wrap; gap: 10px; margin-block-end: 12px; }
+.tsl-tab__tools[hidden] { display: none; }
+.tsl-tab__order { display: none; flex: 1 1 160px; }
+.tsl-tab .tsl-tab__field {
+	width: 100%;
+	min-height: 44px;
+	margin: 0;
+	padding: 8px 12px;
+	border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+	border-radius: 8px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+}
+/* Some themes take the arrow away from menus. */
+.tsl-tab select.tsl-tab__field { -webkit-appearance: auto; appearance: auto; background-image: none; }
+.tsl-tab select.tsl-tab__field option { background: Canvas; color: CanvasText; }
+.tsl-tab__search { flex: 2 1 220px; max-width: 420px; }
+.tsl-tab__search:only-child { max-width: none; }
+.tsl-tab__filter { flex: 1 1 150px; max-width: 260px; }
+.tsl-tab .tsl-tab__filter select { cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
+.tsl-tab .tsl-tab__filter select.is-on { border-color: var(--tab-accent); box-shadow: inset 0 0 0 1px var(--tab-accent); font-weight: 600; }
+@media (max-width: 600px) { .tsl-tab__search { flex-basis: 100%; max-width: none; } .tsl-tab__filter { max-width: none; } }
+.tsl-tab .tsl-tab__field:focus-visible,
+.tsl-tab .tsl-tab__sort:focus-visible,
+.tsl-tab .tsl-tab__more:focus-visible,
+.tsl-tab .tsl-tab__none button:focus-visible,
+.tsl-tab .tsl-tab__pages button:focus-visible { outline: 2px solid var(--tab-accent); outline-offset: 2px; }
+.tsl-tab .tsl-tab__sort {
+	all: unset;
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45em;
+	min-height: 24px;
+	cursor: pointer;
+}
+/* Under a finger, 44px to press: the heading keeps its height, the room is around it. */
+@media (pointer: coarse) {
+	.tsl-tab .tsl-tab__sort { position: relative; }
+	.tsl-tab .tsl-tab__sort::before { content: ""; position: absolute; inset: 50% -4px auto; height: 44px; transform: translateY(-50%); }
+}
+.tsl-tab__sort::after {
+	content: "";
+	flex: none;
+	width: 0.6em;
+	height: 0.9em;
+	background: currentColor;
+	clip-path: polygon(50% 0, 100% 40%, 0 40%, 0 60%, 100% 60%, 50% 100%, 0 60%, 0 40%);
+	opacity: 0.35;
+}
+th[aria-sort="ascending"] > .tsl-tab__sort::after { clip-path: polygon(50% 15%, 100% 70%, 0 70%); opacity: 1; }
+th[aria-sort="descending"] > .tsl-tab__sort::after { clip-path: polygon(0 30%, 100% 30%, 50% 85%); opacity: 1; }
+.tsl-tab__none { margin: 14px 0; color: var(--tab-muted); }
+.tsl-tab__pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-block-start: 14px; }
+.tsl-tab__pages[hidden] { display: none; }
+.tsl-tab__pages > span:last-child { display: flex; gap: 8px; }
+.tsl-tab .tsl-tab__none button,
+.tsl-tab .tsl-tab__pages button {
+	min-height: 44px;
+	margin: 0;
+	padding: 8px 14px;
+	border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+	border-radius: 8px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+.tsl-tab .tsl-tab__pages button:is(:disabled, [aria-disabled="true"]) { opacity: 0.4; cursor: default; }
+@media (prefers-reduced-motion: reduce) {
+	.tsl-tab__wrap::before,
+	.tsl-tab__wrap::after,
+	.tsl-tab .tsl-tab__filter select,
+	.tsl-tab__more::before { transition: none; }
+}
+
+/* Light or dark. Theme: the theme's colours (nothing here). The others have their own, and a ground under the whole table. */
+.tsl-tab[data-scheme] { background: var(--tab-solid); border-radius: var(--tab-radius); }
+.tsl-tab[data-scheme="light"],
+.tsl-tab[data-scheme="device"] { --tab-bg: #ffffff; --tab-solid: #ffffff; --tab-ink: #1c1f24; color-scheme: light; }
+.tsl-tab[data-scheme="dark"] { --tab-bg: #17191e; --tab-solid: #17191e; --tab-ink: #e9ebef; color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+	.tsl-tab[data-scheme="device"] { --tab-bg: #17191e; --tab-solid: #17191e; --tab-ink: #e9ebef; color-scheme: dark; }
+}
+.tsl-tab[data-scheme] .tsl-tab__none { padding-inline: 14px; }
+
+/* "Did you mean…", when a search finds nothing */
+.tsl-tab .tsl-tab__none .tsl-tab__maybe { margin-inline-end: 8px; border-color: var(--tab-accent); color: inherit; }
+.tsl-tab .tsl-tab__none .tsl-tab__maybe:focus-visible { outline: 2px solid var(--tab-accent); outline-offset: 2px; }
+.tsl-tab__none .tsl-tab__maybe[hidden] { display: none; }
+
+/* Pictures that open large */
+.tsl-tab .tsl-tab__img.is-zoom { cursor: zoom-in; }
+.tsl-tab .tsl-tab__img.is-zoom:focus-visible { outline: 2px solid var(--tab-accent); outline-offset: 2px; }
+.tsl-zoom {
+	width: 100vw;
+	max-width: none;
+	height: 100dvh;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: rgb(0 0 0 / 88%);
+	color: #fff;
+	cursor: zoom-out;
+}
+.tsl-zoom::backdrop { background: transparent; }
+.tsl-zoom[open] { display: grid; place-items: center; }
+.tsl-zoom img {
+	display: block;
+	max-width: calc(100vw - 32px);
+	max-height: calc(100dvh - 96px);
+	width: auto;
+	height: auto;
+	border-radius: 6px;
+	cursor: default;
+}
+.tsl-zoom .tsl-zoom__close {
+	all: unset;
+	position: fixed;
+	inset-block-start: 12px;
+	inset-inline-end: 12px;
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: rgb(255 255 255 / 14%);
+	cursor: pointer;
+}
+.tsl-zoom__close::before,
+.tsl-zoom__close::after { content: ""; grid-area: 1 / 1; width: 18px; height: 2px; border-radius: 2px; background: #fff; transform: rotate(45deg); }
+.tsl-zoom__close::after { transform: rotate(-45deg); }
+.tsl-zoom .tsl-zoom__close:hover { background: rgb(255 255 255 / 24%); }
+.tsl-zoom .tsl-zoom__close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Print */
+.tsl-tab__print { margin: 12px 0 0; }
+.tsl-tab__print[hidden] { display: none; }
+.tsl-tab .tsl-tab__print button {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	margin: 0;
+	padding: 8px 14px;
+	border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+	border-radius: 8px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+.tsl-tab .tsl-tab__print button::before {
+	content: "";
+	width: 18px;
+	height: 18px;
+	background: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9V3h12v6'/%3E%3Crect x='3' y='9' width='18' height='8' rx='2'/%3E%3Cpath d='M6 14h12v7H6z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.tsl-tab .tsl-tab__print button:focus-visible { outline: 2px solid var(--tab-accent); outline-offset: 2px; }
+
+@media print {
+	.tsl-tab__tools,
+	.tsl-tab__pages,
+	.tsl-tab__print,
+	.tsl-tab__none,
+	.tsl-zoom,
+	.tsl-tab__slide { display: none !important; }
+	.tsl-tab .tsl-tab__strip { overflow: visible !important; }
+	.tsl-tab .tsl-tab__strip > .tsl-tab__img:not(:first-child) { display: none !important; }
+	.tsl-tab__box { overflow: visible !important; max-height: none !important; }
+	.tsl-tab__wrap::before,
+	.tsl-tab__wrap::after { display: none; }
+	.tsl-tab .tsl-tab__table tr { break-inside: avoid; }
+	.tsl-tab .tsl-tab__table thead { display: table-header-group; }
+	/* Print, the button: this table alone. */
+	html.tsl-printing body :not(.tsl-keep, .is-printing, .is-printing *) { display: none !important; }
+	html.tsl-printing .tsl-keep { margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: none !important; max-width: none !important; width: auto !important; }
+	html.tsl-printing .is-printing { width: 100% !important; max-width: none !important; margin: 0 !important; }
+}

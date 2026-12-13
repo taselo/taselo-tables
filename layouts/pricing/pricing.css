@@ -1,0 +1,23 @@
+/* Computer and tablet: still a table, its columns apart. The first column, when it is a heading, says what each row is. */
+.tsl-here .tsl-tab__table { border-spacing: clamp(4px, 0.8vw, 12px) 0; }
+.tsl-here .tsl-tab__table tr > :is(th, td) { padding-inline: 10px; }
+.tsl-here .tsl-tab__table tr > * { --r: var(--tab-radius); border: 0 solid var(--tab-line); border-inline-width: 1px; border-block-end-width: 1px; text-align: center; vertical-align: middle; }
+.tsl-here[data-lines="none"] .tsl-tab__table tbody tr:not(:last-child) > * { border-block-end-width: 0; }
+.tsl-here .tsl-tab__table thead tr > th { padding-block: 18px 12px; border-block-start-width: 1px; border-block-end-width: 0; border-radius: var(--r) var(--r) 0 0; font-size: 1.15em; font-weight: 700; vertical-align: bottom; }
+.tsl-here[data-head="line"] .tsl-tab__table thead tr > th { border-block-start: 3px solid var(--tab-accent); }
+.tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:last-child > * { padding-block-end: 18px; border-radius: 0 0 var(--r) var(--r); }
+.tsl-here .tsl-tab__table:not(:has(thead)) tbody tr:first-child > * { border-block-start-width: 1px; border-radius: var(--r) var(--r) 0 0; }
+/* The plan that stands out */
+.tsl-here .tsl-tab__table tr > .is-star { border-inline: 2px solid var(--tab-accent); }
+.tsl-here .tsl-tab__table thead tr > .is-star { border-block-start: 2px solid var(--tab-accent); }
+.tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:last-child > .is-star { border-block-end: 2px solid var(--tab-accent); }
+/* The price, when it is in the first row */
+.tsl-here .tsl-tab__table tbody tr:first-child:has(.is-price) > td:is(.is-price, .is-short) { font-size: 1.6em; font-weight: 700; line-height: 1.25; }
+.tsl-here .tsl-tab__table .tsl-tab__btn { display: block; padding-inline: 0.5em; text-align: center; white-space: normal; }
+.tsl-here .tsl-tab__table .tsl-tab__list { display: inline-grid; }
+.tsl-here .tsl-tab__table td .tsl-tab__img { margin-inline: auto; }
+/* What each row is */
+.tsl-here[data-rowhead] .tsl-tab__table tr > :first-child:not(.is-star) { border-inline-width: 0; border-block-start: 0; border-radius: 0; background: none; color: inherit; text-align: start; padding-inline-start: 0; }
+.tsl-here[data-rowhead] .tsl-tab__table tr:not(.is-band) > .is-painted:first-child { background: var(--cell); padding-inline-start: 14px; }
+.tsl-here[data-rowhead] .tsl-tab__table tr.is-odd > :first-child:not(.is-painted) { background: none; }
+.tsl-here .tsl-tab__table tbody tr.is-band > :first-child { padding: 14px; border-inline-width: 0; text-align: start; }

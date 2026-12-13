@@ -1,0 +1,288 @@
+/* What the panel of taselo.tables has of its own; the rest is the panel of Taselo Gallery (tsl-panel.css). */
+
+.tsl-t-menu { z-index: 40; }
+
+.tsl-editor .tsl-s-layout-now__family { overflow: visible; white-space: normal; }
+.tsl-editor .tsl-s-fold__in > .tsl-s-help { margin-top: 10px; }
+
+/* A table drawn small */
+.tsl-t-peek {
+	display: grid;
+	grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+	align-content: start;
+	align-self: stretch;
+	justify-self: stretch;
+	gap: 1px 0;
+	overflow: hidden;
+	padding: 14px;
+	color: var(--tsl-muted);
+	font-size: 11px;
+	line-height: 1.3;
+	text-align: start;
+}
+.tsl-t-peek > span {
+	overflow: hidden;
+	min-height: 26px;
+	padding: 6px 6px 5px;
+	border-bottom: 1px solid var(--tsl-line);
+	background: var(--tsl-card);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.tsl-t-peek > .is-head { border-bottom: 2px solid var(--tsl-c); color: var(--tsl-ink); font-weight: 600; }
+
+/* New table */
+.tsl-t-starts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+.tsl-editor .tsl-t-start {
+	display: grid;
+	grid-template-rows: 104px auto;
+	overflow: hidden;
+	padding: 0;
+	border: 1px solid var(--tsl-line-strong);
+	border-radius: 12px;
+	background: var(--tsl-card);
+	color: var(--tsl-ink);
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+.tsl-editor .tsl-t-start:hover { border-color: var(--tsl-blue); }
+.tsl-t-start > b { padding: 10px 12px; border-top: 1px solid var(--tsl-line); font-weight: 600; }
+.tsl-t-start .tsl-t-peek { padding: 8px; background: var(--tsl-soft); font-size: 9px; }
+.tsl-t-start .tsl-t-peek > span { min-height: 18px; padding: 3px 4px; }
+.tsl-t-start__icon { display: grid; place-items: center; background: var(--tsl-soft); color: var(--tsl-muted); }
+.tsl-t-list { margin: 0; padding: 0; list-style: none; }
+.tsl-t-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--tsl-line); }
+.tsl-t-list b { flex: 1 1 140px; color: var(--tsl-ink); }
+.tsl-t-style { width: 40px; height: 28px; flex: none; border: 1px solid var(--tsl-line-strong); border-radius: 6px; background: linear-gradient(var(--c) 0 34%, var(--b) 34%); }
+.tsl-t-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* The spreadsheet, in place of the preview */
+.tsl-t-sheet { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; background: var(--tsl-card); }
+.tsl-t-tools,
+.tsl-t-back { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--tsl-line); }
+.tsl-t-back { position: absolute; inset: 0 0 auto; z-index: 3; justify-content: flex-end; border: 0; pointer-events: none; }
+.tsl-t-back > * { pointer-events: auto; }
+.tsl-t-seen { margin-inline-start: auto; }
+.tsl-t-gap { width: 1px; height: 24px; margin: 0 6px; background: var(--tsl-line-strong); }
+.tsl-t-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.tsl-t-grid { border-collapse: separate; border-spacing: 0; color: var(--tsl-ink); }
+.tsl-t-grid td { padding: 0; border: 0 solid var(--tsl-line); border-inline-end-width: 1px; border-block-end-width: 1px; vertical-align: top; background: var(--tsl-card); cursor: text; }
+.tsl-t-grid :is(.tsl-t-top, .tsl-t-side, .tsl-t-corner) { position: sticky; z-index: 1; background: var(--tsl-soft); cursor: default; }
+.tsl-t-grid :is(.tsl-t-top, .tsl-t-corner) { top: 0; z-index: 2; }
+.tsl-t-grid :is(.tsl-t-side, .tsl-t-corner) { inset-inline-start: 0; }
+.tsl-t-grid .tsl-t-corner { z-index: 3; width: 46px; min-width: 46px; }
+.tsl-editor .tsl-t-grid [data-head] {
+	position: relative;
+	display: block;
+	width: 100%;
+	min-height: 34px;
+	height: 100%;
+	margin: 0;
+	padding: 4px;
+	border: 0;
+	background: transparent;
+	color: var(--tsl-muted);
+	font: inherit;
+	font-size: 13px;
+	cursor: grab;
+	touch-action: auto;
+}
+.tsl-editor .tsl-t-grid [data-head]:hover { color: var(--tsl-ink); }
+.tsl-editor .tsl-t-grid [data-head]:focus-visible { outline-offset: -2px; }
+.tsl-editor .tsl-t-grid [data-head].is-here { background: color-mix(in srgb, var(--tsl-c) 22%, var(--tsl-soft)); color: var(--tsl-ink); font-weight: 600; }
+.tsl-editor .tsl-t-grid [data-head].is-held { background: color-mix(in srgb, var(--tsl-blue) 30%, var(--tsl-soft)); }
+/* A column that some screens do not show */
+.tsl-editor .tsl-t-grid [data-head].is-hid { text-decoration: line-through; }
+.tsl-t-sheet.is-moving { cursor: grabbing; user-select: none; }
+.tsl-t-sheet.is-moving [data-head] { cursor: grabbing; }
+.tsl-t-grid [data-head]:is(.is-before, .is-after)::after { content: ""; position: absolute; z-index: 5; background: var(--tsl-blue); pointer-events: none; }
+.tsl-t-grid [data-head="col"]:is(.is-before, .is-after)::after { inset-block: 0; width: 4px; }
+.tsl-t-grid [data-head="col"].is-before::after { left: -2px; }
+.tsl-t-grid [data-head="col"].is-after::after { right: -2px; }
+.tsl-t-grid [data-head="row"]:is(.is-before, .is-after)::after { inset-inline: 0; height: 4px; }
+.tsl-t-grid [data-head="row"].is-before::after { top: -2px; }
+.tsl-t-grid [data-head="row"].is-after::after { bottom: -2px; }
+.tsl-t-cell {
+	box-sizing: border-box;
+	min-width: 130px;
+	max-width: 340px;
+	width: max-content;
+	min-height: 40px;
+	padding: 9px 12px;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+.tsl-t-grid td.is-head .tsl-t-cell { font-weight: 600; }
+.tsl-t-grid td:focus-within { outline: 2px solid var(--tsl-blue); outline-offset: -2px; }
+.tsl-t-grid :is(.tsl-t-top, .tsl-t-side):focus-within { outline: 0; }
+.tsl-t-cell:focus { outline: 0; }
+.tsl-t-grid td[colspan] .tsl-t-cell { width: auto; max-width: none; }
+.tsl-t-grid td.is-sel { box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--tsl-blue) 20%, transparent); }
+.tsl-t-sheet.is-choosing { user-select: none; cursor: cell; }
+.tsl-t-grid td.is-star { background-image: linear-gradient(color-mix(in srgb, var(--tsl-c) 14%, transparent), color-mix(in srgb, var(--tsl-c) 14%, transparent)); }
+.tsl-t-grid td.is-foot { border-block-start: 2px solid var(--tsl-line-strong); }
+.tsl-t-grid td.is-foot .tsl-t-cell { font-weight: 600; }
+.tsl-t-cell[data-hint]:empty::before { content: attr(data-hint); color: var(--tsl-muted); font-weight: 400; }
+.tsl-t-stars { margin: 14px 0 0; color: #f59e0b; font-size: 26px; line-height: 1; text-align: center; }
+.tsl-t-hues { display: flex; flex-wrap: wrap; gap: 8px; }
+.tsl-editor .tsl-t-hues button { width: 32px; height: 32px; padding: 0; border: 2px solid var(--tsl-card); border-radius: 50%; background: var(--l); cursor: pointer; }
+.tsl-editor .tsl-t-hues .is-auto { background: conic-gradient(#16a34a, #2563eb, #9333ea, #db2777, #ea580c, #16a34a); }
+.tsl-editor .tsl-t-hues button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--tsl-ink); }
+.tsl-t-icons { display: grid; grid-template-columns: repeat(6, 44px); gap: 6px; }
+.tsl-editor .tsl-t-icons button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--tsl-line); border-radius: 10px; background: var(--tsl-card); color: var(--tsl-ink); cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.tsl-editor .tsl-t-icons button:hover { border-color: var(--tsl-line-strong); background: var(--tsl-soft); }
+.tsl-editor .tsl-t-icons button:focus-visible { outline: 2px solid var(--tsl-blue); outline-offset: 2px; }
+.tsl-editor .tsl-t-icons svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tsl-editor .tsl-t-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.tsl-editor .tsl-t-tools .tsl-s-btn:disabled { opacity: 0.45; cursor: default; }
+
+/* What does not read well on this screen */
+.tsl-t-check {
+	position: absolute;
+	inset: auto 22px 22px;
+	z-index: 3;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 10px;
+	width: fit-content;
+	margin-inline: auto;
+	padding: 12px 16px;
+	border: 1px solid var(--tsl-line-strong);
+	border-radius: 12px;
+	background: var(--tsl-card);
+	box-shadow: 0 18px 44px -16px rgba(0, 0, 0, 0.5);
+	color: var(--tsl-ink);
+	font-weight: 600;
+}
+@media (max-width: 860px) {
+	.tsl-t-tools,
+	.tsl-t-back { padding: 8px 10px; }
+}
+@media (max-width: 480px) {
+	.tsl-t-pair { grid-template-columns: 1fr; }
+	.tsl-t-tools .tsl-s-btn { padding-inline: 10px; }
+}
+
+/* Folders, and the columns to filter by */
+.tsl-t-folders,
+.tsl-t-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tsl-t-folders { margin: 0 0 18px; }
+.tsl-editor .tsl-t-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	max-width: 100%;
+	min-height: 36px;
+	padding: 6px 13px;
+	border: 1px solid var(--tsl-line-strong);
+	border-radius: 99px;
+	background: var(--tsl-card);
+	color: var(--tsl-ink);
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+	transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+.tsl-editor .tsl-t-chip:hover { border-color: var(--tsl-blue); }
+.tsl-editor .tsl-t-chip[aria-pressed="true"] { border-color: var(--tsl-ink); background: var(--tsl-ink); color: var(--tsl-card); }
+.tsl-editor .tsl-t-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tsl-editor .tsl-t-chip > small { opacity: 0.65; font-size: 12px; }
+.tsl-editor .tsl-t-chip svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tsl-t-chips .tsl-t-chip:not([aria-pressed="true"]) svg { display: none; }
+.tsl-editor .tsl-t-from { margin: 16px 0 6px; color: var(--tsl-ink); font-size: 14px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .tsl-editor .tsl-t-chip { transition: none; } }
+.tsl-editor .tsl-t-note > p { flex: 1 1 220px; }
+
+/* The layout, and the ones to choose from when open: room before what comes next. */
+.tsl-editor .tsl-s-layout-now + :not(.tsl-s-families) { margin-top: 14px; }
+.tsl-s-families { margin-bottom: 14px; }
+
+/* Pictures in the cells of the grid: seen as they are. The text is under them, and comes out only in a cell with words too. */
+.tsl-t-grid td.has-pics { position: relative; }
+.tsl-t-pics { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; box-sizing: border-box; min-width: 130px; max-width: 340px; padding: 6px 12px; overflow-wrap: anywhere; white-space: pre-wrap; cursor: cell; user-select: none; }
+.tsl-t-pics img { display: block; width: auto; max-width: 120px; height: 56px; border-radius: 6px; object-fit: contain; }
+.tsl-t-grid td.has-pics:is(.is-pic, :not(:focus-within)) .tsl-t-cell { position: absolute; inset: 0; min-width: 0; min-height: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+.tsl-t-grid td.has-pics:not(.is-pic):focus-within .tsl-t-pics { display: none; }
+.tsl-t-grid td[data-place="center"] .tsl-t-pics { justify-content: center; }
+.tsl-t-grid td[data-place="end"] .tsl-t-pics { justify-content: flex-end; }
+.tsl-t-picture { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-block-end: 16px; }
+.tsl-t-picture img { width: auto; max-width: 160px; height: 88px; border-radius: 8px; object-fit: contain; }
+.tsl-t-cell.is-fixed { cursor: default; opacity: 0.8; }
+.tsl-t-picks { display: grid; gap: 6px; max-height: 50vh; overflow: auto; }
+.tsl-t-pick { display: flex; justify-content: space-between; gap: 16px; width: 100%; padding: 10px 12px; border: 1px solid var(--tsl-line); border-radius: 8px; background: var(--tsl-card); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.tsl-t-pick:hover, .tsl-t-pick:focus-visible { border-color: var(--tsl-blue); }
+.tsl-t-pick span { color: var(--tsl-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tsl-t-pick:disabled { cursor: default; opacity: 0.7; }
+.tsl-t-pick:disabled:hover { border-color: var(--tsl-line); }
+.tsl-t-pick.has-thumb { align-items: center; justify-content: flex-start; }
+.tsl-t-pick.has-thumb img { flex: none; width: 44px; height: 44px; border-radius: 6px; object-fit: cover; }
+.tsl-t-pick.has-thumb span { margin-inline-start: auto; }
+
+/* Quick styles: two in a row, each a small table drawn with its lines, colours and corners, with the table's own words. */
+.tsl-s-looks.tsl-t-looks { grid-template-columns: repeat(2, 1fr); }
+.tsl-editor .tsl-t-looks .tsl-s-look { padding: 5px 5px 8px; font-size: 12.5px; }
+.tsl-editor .tsl-t-looks .tsl-s-look .tsl-t-mini { aspect-ratio: 4 / 3; margin-bottom: 7px; }
+.tsl-t-mini {
+	--m-line: color-mix(in srgb, var(--m-ink) 16%, transparent);
+	--m-pad: 3px 4px;
+	display: flex;
+	align-items: center;
+	padding: 7px;
+	background: var(--m-bg) !important;
+	color: var(--m-ink);
+	font-size: 7.5px;
+	font-weight: 400;
+	line-height: 1.3;
+	text-align: start;
+}
+.tsl-t-mini[data-density="compact"] { --m-pad: 2px 3px; }
+.tsl-t-mini[data-density="roomy"] { --m-pad: 4px 5px; }
+.tsl-t-mini b, .tsl-t-mini span { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
+.tsl-t-mini__table { display: grid; width: 100%; overflow: hidden; border-radius: var(--m-r); }
+.tsl-t-mini__row { display: flex; }
+.tsl-t-mini__row > :not(i) { flex: 1 1 0; padding: var(--m-pad); }
+.tsl-t-mini__row > :first-child { flex-grow: 1.6; }
+.tsl-t-mini__row b { font-weight: 700; }
+.tsl-t-mini__table > .tsl-t-mini__row:not(:last-child) > :not(i),
+.tsl-t-mini[data-lines="grid"] .tsl-t-mini__table > .tsl-t-mini__row > :not(i) { border-bottom: 1px solid var(--m-line); }
+.tsl-t-mini[data-lines="grid"] .tsl-t-mini__row > :not(:last-child, i),
+.tsl-t-mini[data-lines="grid"] .tsl-t-mini__head .tsl-t-mini__row > :not(:last-child, i) { border-right: 1px solid var(--m-line); }
+.tsl-t-mini[data-lines="grid"] .tsl-t-mini__table { border: 1px solid var(--m-line); }
+.tsl-t-mini[data-lines="none"] .tsl-t-mini__table > .tsl-t-mini__row > :not(i) { border-bottom: 0; }
+.tsl-t-mini[data-stripes] .tsl-t-mini__table > .tsl-t-mini__row:nth-child(odd) { background: color-mix(in srgb, var(--m-ink) 6%, transparent); }
+.tsl-t-mini[data-head="line"] .tsl-t-mini__head > * > * { border-bottom: 1.5px solid var(--m-accent); }
+.tsl-t-mini[data-head="filled"] .tsl-t-mini__head { background: var(--m-accent); color: #fff; }
+.tsl-t-mini[data-head="filled"] .tsl-t-mini__head > * > * { border-color: transparent; }
+/* Scroll: the first column stays, the others go on past the edge. */
+/* Flip: the headings are the first cell of each line, and the shade goes down the columns. */
+.tsl-t-mini[data-layout="flip"] .tsl-t-mini__row > :first-child { flex-grow: 1; }
+.tsl-t-mini[data-layout="flip"][data-stripes] .tsl-t-mini__table > .tsl-t-mini__row { background: none; }
+.tsl-t-mini[data-layout="flip"][data-stripes] .tsl-t-mini__row > :nth-child(3) { background: color-mix(in srgb, var(--m-ink) 6%, transparent); }
+.tsl-t-mini[data-layout="flip"][data-head="line"] .tsl-t-mini__row > b { border-right: 1.5px solid var(--m-accent); }
+.tsl-t-mini[data-layout="flip"][data-head="filled"] .tsl-t-mini__row > b { border-color: transparent; background: var(--m-accent); color: #fff; }
+.tsl-t-mini[data-layout="scroll"] .tsl-t-mini__table { width: 135%; mask-image: linear-gradient(to right, #000 70%, transparent); }
+.tsl-t-mini[data-layout="scroll"] .tsl-t-mini__row > :first-child { box-shadow: 2px 0 3px -2px rgb(0 0 0 / 35%); }
+/* Fold: what stays, and a mark to open the rest. */
+.tsl-t-mini__more { flex: none; align-self: center; width: 4px; height: 4px; padding: 0 !important; margin-inline: 4px 5px; border: solid var(--m-ink); border-width: 0 1.2px 1.2px 0; transform: rotate(45deg) translateY(-1px); opacity: .6; }
+/* Cards and Pricing. */
+.tsl-t-mini__cards { display: flex; flex-direction: column; gap: 5px; width: 100%; }
+.tsl-t-mini[data-layout="pricing"] .tsl-t-mini__cards { flex-direction: row; align-items: center; }
+.tsl-t-mini[data-layout="pricing"] .tsl-t-mini__card { flex: 1 1 0; }
+.tsl-t-mini__card { display: grid; flex: none; min-width: 0; overflow: hidden; border: 1px solid var(--m-line); border-radius: var(--m-r); }
+.tsl-t-mini__card > * { padding: var(--m-pad); }
+.tsl-t-mini__name { font-weight: 700; }
+.tsl-t-mini[data-head="line"] .tsl-t-mini__name { border-bottom: 1.5px solid var(--m-accent); }
+.tsl-t-mini[data-head="filled"] .tsl-t-mini__name { background: var(--m-accent); color: #fff; }
+.tsl-t-mini__pair { display: flex; justify-content: space-between; gap: 4px; }
+.tsl-t-mini[data-lines="rows"] .tsl-t-mini__pair:not(:last-child), .tsl-t-mini[data-lines="grid"] .tsl-t-mini__pair:not(:last-child) { border-bottom: 1px solid var(--m-line); }
+.tsl-t-mini[data-stripes] .tsl-t-mini__pair:nth-child(even) { background: color-mix(in srgb, var(--m-ink) 6%, transparent); }
+.tsl-t-mini__pair > :first-child:not(:only-child) { opacity: .7; }
+.tsl-t-mini[data-layout="pricing"] .tsl-t-mini__pair { justify-content: center; text-align: center; }
+.tsl-t-mini[data-layout="pricing"] .tsl-t-mini__name { text-align: center; }
+.tsl-t-mini[data-layout="pricing"] .is-star { padding-block: 4px; border: 1.5px solid var(--m-accent); }
+.tsl-t-mini__photo { height: 14px; padding: 0 !important; background: color-mix(in srgb, var(--m-ink) 22%, transparent); }
+/* Under the layout: what it takes from the table, apart from the options under it. */
+.tsl-editor .tsl-t-uses { margin: 12px 0 18px; }
+.tsl-editor .tsl-t-uses b { color: var(--tsl-ink, inherit); font-weight: 600; }
