@@ -47,15 +47,14 @@ final class Uses {
 		$like = static fn( string $text ): string => '%' . $wpdb->esc_like( $text ) . '%';
 		$ids  = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one question, kept in a transient.
 			$wpdb->prepare(
-				"SELECT ID FROM {$wpdb->posts} WHERE post_type NOT IN ( 'revision', 'nav_menu_item' ) AND post_status IN ( 'publish', 'draft', 'future', 'private', 'pending' ) AND ( post_content LIKE %s OR post_content LIKE %s OR post_content LIKE %s ) LIMIT 500",
+				"SELECT ID FROM {$wpdb->posts} WHERE post_type NOT IN ( 'revision', 'nav_menu_item' ) AND post_status IN ( 'publish', 'draft', 'future', 'private', 'pending' ) AND ( post_content LIKE %s OR post_content LIKE %s ) LIMIT 500",
 				$like( '<!-- wp:taselo/tables' ),
-				$like( '[taselo_tables' ),
-				$like( 'taselo_tables_module' )
+				$like( '[taselo_tables' )
 			)
 		);
-		$more = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the same, for Elementor and Bricks.
+		$more = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the same, for Elementor.
 			$wpdb->prepare(
-				"SELECT m.post_id FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key IN ( '_elementor_data', '_bricks_page_content_2' ) AND p.post_type <> 'revision' AND p.post_status IN ( 'publish', 'draft', 'future', 'private', 'pending' ) AND m.meta_value LIKE %s LIMIT 500",
+				"SELECT m.post_id FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = '_elementor_data' AND p.post_type <> 'revision' AND p.post_status IN ( 'publish', 'draft', 'future', 'private', 'pending' ) AND m.meta_value LIKE %s LIMIT 500",
 				$like( 'taselo-tables' )
 			)
 		);
@@ -73,15 +72,6 @@ final class Uses {
 			}
 			if ( preg_match_all( '~\[taselo_tables\b[^\]]*\b(?:collection|id)=["\']?([\w-]+)~', $post->post_content, $codes ) ) {
 				$found = array_merge( $found, $codes[1] );
-			}
-			// Divi 5 keeps its modules as blocks, with the options in JSON.
-			if ( preg_match_all( '~taselo_tables_module.{0,1500}?"collection"\s*:\s*(?:\{[^}]*?"value"\s*:\s*)?"([\w-]+)"~s', $post->post_content, $modules ) ) {
-				$found = array_merge( $found, $modules[1] );
-			}
-			foreach ( (array) get_post_meta( $id, '_bricks_page_content_2', true ) as $element ) {
-				if ( is_array( $element ) && 'taselo-tables' === ( $element['name'] ?? '' ) && is_string( $element['settings']['collection'] ?? null ) ) {
-					$found[] = $element['settings']['collection'];
-				}
 			}
 			$elementor = json_decode( (string) get_post_meta( $id, '_elementor_data', true ), true );
 			if ( is_array( $elementor ) ) {

@@ -1,6 +1,4 @@
-/* What the panel of taselo.tables has of its own; the rest is the panel of Taselo Gallery (tsl-panel.css). */
-
-.tsl-t-menu { z-index: 40; }
+/* What the panel of taselo.tables has of its own; the rest is the panel every Taselo plugin shares (tsl-panel.css). */
 
 .tsl-editor .tsl-s-layout-now__family { overflow: visible; white-space: normal; }
 .tsl-editor .tsl-s-fold__in > .tsl-s-help { margin-top: 10px; }
@@ -66,6 +64,8 @@
 .tsl-t-seen { margin-inline-start: auto; }
 .tsl-t-gap { width: 1px; height: 24px; margin: 0 6px; background: var(--tsl-line-strong); }
 .tsl-t-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.tsl-t-empty { max-width: 34em; margin: 16px; color: var(--tsl-muted); font-size: 13px; line-height: 1.5; }
+.tsl-t-empty[hidden] { display: none; }
 .tsl-t-grid { border-collapse: separate; border-spacing: 0; color: var(--tsl-ink); }
 .tsl-t-grid td { padding: 0; border: 0 solid var(--tsl-line); border-inline-end-width: 1px; border-block-end-width: 1px; vertical-align: top; background: var(--tsl-card); cursor: text; }
 .tsl-t-grid :is(.tsl-t-top, .tsl-t-side, .tsl-t-corner) { position: sticky; z-index: 1; background: var(--tsl-soft); cursor: default; }

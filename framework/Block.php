@@ -113,7 +113,7 @@ final class Block {
 			'singular'    => (string) ( $labels['singular'] ?? '' ),
 			'default'     => $store->default_id(),
 			'inherit'     => $inherit,
-			// An add-on may keep some options out of the sidebar of the block (a Pro without the licence for them).
+			// An add-on may keep some of its own options out of the sidebar of the block.
 			'options'     => Options::for_editor( (array) apply_filters( 'taselo_block_editor_options', $options, (string) $this->plugin->get( 'slug' ) ), array() ),
 			'manage'      => admin_url( 'admin.php?page=' . $this->plugin->get( 'slug' ) ),
 			'fallback'    => Options::resolve( $options, array(), array() ),

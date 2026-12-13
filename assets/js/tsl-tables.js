@@ -442,7 +442,7 @@
 				this.vocabulary.forEach( ( [ w, n ] ) => {
 					// The whole word, or its start: "capucc" is near "cappuccino".
 					const d = Math.min( apart( term, w, most ), w.length > term.length ? apart( term, w.slice( 0, term.length ), most ) : most + 1 );
-					if ( d < far || ( d === far && n > many ) ) {
+					if ( d <= most && ( d < far || ( d === far && n > many ) ) ) {
 						best = w;
 						far = d;
 						many = n;
@@ -568,7 +568,8 @@
 				// A menu with more than one choice (an add-on can make it so): any of them.
 				&& chosen.every( ( x ) => {
 					const has = ( r.tr.getAttribute( 'data-f' + x.dataset.col ) || '' ).split( ' ' );
-					return picked( x ).some( ( v ) => has.includes( v ) );
+					// Allergens: the rows without any of them.
+					return x.hasAttribute( 'data-without' ) ? picked( x ).every( ( v ) => ! has.includes( v ) ) : picked( x ).some( ( v ) => has.includes( v ) );
 				} )
 				// The rules of an add-on (this.keep: functions of a row), all of them.
 				&& ( this.keep || [] ).every( ( keep ) => keep( r.tr ) ) );

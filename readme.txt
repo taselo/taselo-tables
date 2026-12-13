@@ -14,6 +14,8 @@ Every table on every screen. Write it like a spreadsheet, choose a layout for ea
 
 Taselo Tables makes tables that people can read on a phone. You write the table like a spreadsheet and choose a layout for the computer, one for the tablet and one for the phone. The preview is your real site, at the real width of each screen.
 
+For price lists, restaurant menus, size charts, opening hours and product details: an example of each is ready to change.
+
 The first time, four steps take you from a new table to a page that shows it, and tick themselves as you go.
 
 **Six layouts, one for each screen**
@@ -34,6 +36,7 @@ Each layout has three quick styles, drawn with the words of your own table: one 
 * Copy cells in Excel or Google Sheets and paste them.
 * Open an Excel (.xlsx) or CSV file, or save the table as CSV. The file is read in your browser.
 * Menus to filter the rows: by material, by size, by day, by any column you choose.
+* Allergens for restaurant menus: write them in a column, gluten, milk, nuts, or as their numbers from 1 to 14, and each shows as an icon, with a key under the table. Visitors leave dishes out: Without gluten.
 * Folders, when the tables become many.
 * Drag rows and columns by their heading. Undo and redo.
 * Bold, links, buttons and pictures in the cells.
@@ -69,7 +72,7 @@ Each layout has three quick styles, drawn with the words of your own table: one 
 
 **In your pages**
 
-A block, a widget for Elementor, a module for Divi, an element for Bricks, and a shortcode that works everywhere else. The tables of TablePress, Ninja Tables and wpDataTables, and the Table blocks of WordPress, can be copied here.
+A block, a widget for Elementor and a shortcode that works everywhere else. The tables of TablePress, Ninja Tables and wpDataTables, and the Table blocks of WordPress, can be copied here.
 
 The tables are real HTML tables, readable by screen readers and search engines, also in Cards. Nothing is loaded from other sites.
 
@@ -101,9 +104,13 @@ Yes, from TablePress, Ninja Tables and wpDataTables (those of wpDataTables for a
 
 Cards takes the first column as the title of each card, a column of pictures as its picture and a column of prices as its price; Fold keeps the first columns and opens the others; Pricing makes each column a plan. Under the layout, the panel says what it took from your table. The whole guide is at [taselo.com/docs/tables](https://taselo.com/docs/tables).
 
+= Does it work with Elementor or another page builder? =
+
+Yes: a widget for Elementor, with a list of your tables. Any other builder can use the shortcode, copied from the **Use it** tab.
+
 = What happens to my tables if I delete the plugin? =
 
-They stay in your database. Install the plugin again and they are back.
+They stay in your database, unless you choose in Settings to delete them too. Install the plugin again and they are back.
 
 = Where is the source code? =
 

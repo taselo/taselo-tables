@@ -64,7 +64,7 @@
 	// Links go nowhere here.
 	document.addEventListener( 'click', ( e ) => e.target.closest( 'a' ) && e.preventDefault(), true );
 	document.addEventListener( 'keydown', ( e ) => {
-		if ( ( e.metaKey || e.ctrlKey ) && e.key.toLowerCase() === 'z' && ! e.target.closest( 'input' ) ) {
+		if ( ( e.metaKey || e.ctrlKey ) && e.key.toLowerCase() === 'z' && ! e.target.closest( 'input, textarea' ) ) {
 			e.preventDefault();
 			send( e.shiftKey ? { redo: true } : { undo: true } );
 		}

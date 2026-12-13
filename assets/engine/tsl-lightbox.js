@@ -520,7 +520,7 @@
 					box.classList.add( 'has-bar' );
 					window.TaseloPlayer.mountRemote( box, { provider: video.provider, embed: video.embed, title: it.caption || t( 'Video' ) } );
 				} else if ( video && video.provider !== 'file' ) {
-					const frame = el( 'iframe', '', { src: video.embed, title: it.caption || t( 'Video' ), allow: 'autoplay; fullscreen; picture-in-picture; encrypted-media' } );
+					const frame = el( 'iframe', '', { src: video.embed, title: it.caption || t( 'Video' ), allow: 'autoplay; fullscreen; picture-in-picture; encrypted-media', referrerPolicy: 'strict-origin-when-cross-origin' } );
 					frame.setAttribute( 'allowfullscreen', '' );
 					box.append( frame );
 				} else {

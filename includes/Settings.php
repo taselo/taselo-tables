@@ -130,6 +130,7 @@ final class Settings {
 			delete_option( 'taselo_tables_' . $name );
 		}
 		delete_transient( 'taselo_tables_uses' );
+		delete_transient( 'taselo_tables_uses_2' );
 		/** For what an add-on keeps. */
 		do_action( 'taselo_tables_cleaned' );
 	}

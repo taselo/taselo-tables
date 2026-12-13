@@ -6,8 +6,9 @@
 	padding-bottom: 40px;
 }
 /* Behind the cards, the mosaic of the website: its tiles, still and faint, across the whole page, strongest
-   under the bar and gone before the end of the screen. The page clips what goes past its side. */
-#wpbody-content:has(.tsl-hub) {
+   under the bar and gone before the end of the screen. What goes past the side is clipped at the edge of the WordPress
+   menu, not 20px further in, so the bar and the tiles reach the menu. */
+#wpcontent:has(.tsl-hub) {
 	overflow-x: clip;
 }
 .tsl-hub::before {
@@ -59,6 +60,13 @@
 }
 
 /* The cards */
+/* The Taselo plugins that are not here, under the others (Hub::more). */
+.tsl-hub .tsl-hub__more {
+	margin: 36px 0 14px;
+	color: var(--tsl-text);
+	font-size: 15px;
+	font-weight: 600;
+}
 .tsl-hub__list {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));

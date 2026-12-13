@@ -28,12 +28,11 @@ final class Editor {
 		add_action( 'admin_enqueue_scripts', array( $this, 'clothes' ), 5 );
 	}
 
-	/** The panel of Taselo, before what is of this one only; and expanded for who left it so, before the page is drawn. */
+	/** The panel expanded for who left it so, before the page is drawn. */
 	public function clothes( string $hook ): void {
 		if ( ! str_ends_with( $hook, '_page_taselo-tables' ) || ! current_user_can( $this->plugin->capability() ) ) {
 			return;
 		}
-		wp_enqueue_style( 'taselo-tables-panel', $this->plugin->url( 'assets/css/tsl-panel.css' ), array( 'taselo-admin' ), (string) $this->plugin->get( 'version' ) );
 		wp_register_script( 'taselo-tables-expanded', false, array(), (string) $this->plugin->get( 'version' ), false );
 		wp_add_inline_script( 'taselo-tables-expanded', 'try{if(localStorage.getItem(' . wp_json_encode( 'taseloTablesExpanded-' . get_current_user_id() ) . '))document.documentElement.classList.add("tsl-expanded")}catch(e){}' );
 		wp_enqueue_script( 'taselo-tables-expanded' );
@@ -268,6 +267,7 @@ final class Editor {
 			) : array(),
 			'open'  => $count ? __( 'Open the tables', 'taselo-tables' ) : __( 'Create your first table', 'taselo-tables' ),
 			'new'   => $count ? array( __( 'New table', 'taselo-tables' ), $at( '&new=1' ) ) : array(),
+			'settings' => current_user_can( 'manage_options' ) ? $at( '&settings=1' ) : '', // as in Gallery: Settings on its card in the Hub
 			'todo'  => $wait ? array(
 				/* translators: %d: how many tables. */
 				sprintf( _n( '%d table has changes that are not on the site yet.', '%d tables have changes that are not on the site yet.', count( $wait ), 'taselo-tables' ), count( $wait ) ),
@@ -293,7 +293,7 @@ final class Editor {
 						__( 'Pictures, links and buttons in the cells', 'taselo-tables' ),
 						__( 'My styles: save a look and use it again', 'taselo-tables' ),
 						__( 'Tables of TablePress, Ninja Tables, wpDataTables and WordPress become Taselo tables', 'taselo-tables' ),
-						__( 'A block, a shortcode, and modules for Elementor, Divi and Bricks', 'taselo-tables' ),
+						__( 'A block, a shortcode, and a widget for Elementor', 'taselo-tables' ),
 					),
 				),
 			),

@@ -214,6 +214,7 @@ final class Plugin extends Framework\Plugin {
 				'hide'  => array_values( array_intersect( self::SCREENS, (array) ( $col['hide'] ?? array() ) ) ),
 				'fold'  => in_array( $col['fold'] ?? '', array( 'stay', 'open' ), true ) ? $col['fold'] : '',
 				'filter' => ! empty( $col['filter'] ),
+				'allergens' => ! empty( $col['allergens'] ),
 			);
 			/** An add-on keeps what it adds to a column (its own keys, cleaned by it). */
 			$cols[] = array_merge( (array) apply_filters( 'taselo_tables_column', array(), $col ), $clean );
@@ -304,7 +305,6 @@ final class Plugin extends Framework\Plugin {
 		( new Editor( $this ) )->register();
 		( new Import( $this ) )->register();
 		Uses::register();
-		Builders::register();
 		add_action( 'elementor/widgets/register', fn( $widgets ) => $widgets->register( new Elementor_Widget() ) );
 		add_action(
 			'elementor/elements/categories_registered',
@@ -537,13 +537,22 @@ final class Plugin extends Framework\Plugin {
 				if ( ( $owner[ $r ][0][3] ?? 0 ) === $wide && 1 === $owner[ $r ][0][2] ) {
 					continue; // a title between the rows
 				}
-				foreach ( Cells::values( $text( $r, $c ) ) as $value ) {
+				// Allergens: each one, whatever words name it.
+				$values = empty( $col['allergens'] ) ? Cells::values( $text( $r, $c ) ) : Allergens::keys( $text( $r, $c ) );
+				foreach ( $values as $value ) {
 					$key = mb_strtolower( $value );
 					$seen[ $key ] ??= array( count( $seen ), $value );
 					$has[ $r ][ $c ][] = $seen[ $key ][0];
 				}
 			}
-			if ( count( $seen ) > 1 ) {
+			if ( ! empty( $col['allergens'] ) && $seen ) {
+				// Without one of them: in the order of the European rules, each as its name.
+				$names       = Allergens::names();
+				$order       = array_flip( array_keys( $names ) );
+				$list        = array_values( $seen );
+				usort( $list, static fn( array $a, array $b ): int => $order[ $a[1] ] <=> $order[ $b[1] ] );
+				$picks[ $c ] = $list;
+			} elseif ( count( $seen ) > 1 ) {
 				$list        = array_values( $seen );
 				usort( $list, static fn( array $a, array $b ): int => Cells::compare( $a[1], $b[1] ) );
 				$picks[ $c ] = $list;
@@ -568,7 +577,7 @@ final class Plugin extends Framework\Plugin {
 				$is    = $c === $name;
 				$html .= $open( $is ? 'th scope="row" role="rowheader"' : 'td role="cell"' . ( '' !== ( $words[ $c ] ?? '' ) ? ' data-label="' . esc_attr( str_replace( array( '[', ']' ), '', $words[ $c ] ) ) . '"' : '' ) . ( '' !== $row ? ' data-row="' . esc_attr( str_replace( array( '[', ']' ), '', $row ) ) . '"' : '' ), $r, $c, $cell )
 					/** An add-on shows a cell of a column its way (a bar, a circle…): it gets the cell as Taselo Tables writes it. */
-					. '<span>' . ( $is ? Cells::html( $cell ) : (string) apply_filters( 'taselo_tables_cell_html', Cells::html( $cell ), $cell, $cols[ $c ] ?? array() ) ) . '</span>' . ( $is ? '</th>' : '</td>' );
+					. '<span>' . ( $is ? Cells::html( $cell ) : ( empty( $cols[ $c ]['allergens'] ) ? (string) apply_filters( 'taselo_tables_cell_html', Cells::html( $cell ), $cell, $cols[ $c ] ?? array() ) : Allergens::cell( $cell ) ) ) . '</span>' . ( $is ? '</th>' : '</td>' );
 			}
 			return $html . '</tr>';
 		};
@@ -590,6 +599,17 @@ final class Plugin extends Framework\Plugin {
 			$tools .= '<div class="tsl-tab__search"><input type="search" class="tsl-tab__field" placeholder="' . esc_attr__( 'Search the table', 'taselo-tables' ) . '" aria-label="' . esc_attr__( 'Search the table', 'taselo-tables' ) . '"></div>';
 		}
 		foreach ( $picks as $c => $list ) {
+			if ( ! empty( $cols[ $c ]['allergens'] ) ) {
+				// Rows go: those with the allergen chosen.
+				$names  = Allergens::names();
+				$tools .= '<div class="tsl-tab__filter"><select class="tsl-tab__field" data-col="' . $c . '" data-without="" aria-label="' . esc_attr__( 'Without', 'taselo-tables' ) . '"><option value="">' . esc_html__( 'Without: nothing left out', 'taselo-tables' ) . '</option>';
+				foreach ( $list as [ $n, $key ] ) {
+					/* translators: %s: an allergen, such as Gluten. */
+					$tools .= '<option value="' . $n . '" data-word="' . esc_attr( $key ) . '" data-name="' . esc_attr( $names[ $key ] ) . '">' . esc_html( sprintf( __( 'Without %s', 'taselo-tables' ), mb_strtolower( $names[ $key ] ) ) ) . '</option>';
+				}
+				$tools .= '</select></div>';
+				continue;
+			}
 			/* translators: %d: the number of a column. */
 			$label  = '' !== ( $words[ $c ] ?? '' ) ? $words[ $c ] : sprintf( __( 'Column %d', 'taselo-tables' ), $c + 1 );
 			/* translators: %s: the heading of a column. The menu shows every row. */
@@ -633,19 +653,31 @@ final class Plugin extends Framework\Plugin {
 		/** An add-on puts something of its own above or below the table, inside it (a chart of its numbers, for example). */
 		$parts = (array) apply_filters( 'taselo_tables_parts', array( 'above' => '', 'below' => '' ), array_merge( $data, array( 'rows' => $rows ) ), $opts, $top, $bot );
 		$above = is_string( $parts['above'] ?? null ) ? $parts['above'] : '';
+		$found = array();
+		foreach ( $cols as $c => $col ) {
+			if ( ! empty( $col['allergens'] ) && $c < $wide ) {
+				for ( $r = $top; $r < $tall; $r++ ) {
+					$found = array_merge( $found, Allergens::keys( $text( $r, $c ) ) );
+				}
+			}
+		}
+		$legend = Allergens::legend( array_unique( $found ) );
 		$below = is_string( $parts['below'] ?? null ) ? $parts['below'] : '';
-		return '<div class="tsl-tab' . $narrow . $tallest . '" id="' . $id . '" data-computer="' . esc_attr( $opts['layout'] ) . '" data-tablet="' . esc_attr( $opts['layout_tablet'] ) . '" data-phone="' . esc_attr( $opts['layout_phone'] ) . '" data-lines="' . esc_attr( $opts['lines'] ) . '" data-head="' . esc_attr( $opts['head'] ) . '" data-density="' . esc_attr( $opts['density'] ) . '"'
+		$html = '<div class="tsl-tab' . $narrow . $tallest . '" id="' . $id . '" data-computer="' . esc_attr( $opts['layout'] ) . '" data-tablet="' . esc_attr( $opts['layout_tablet'] ) . '" data-phone="' . esc_attr( $opts['layout_phone'] ) . '" data-lines="' . esc_attr( $opts['lines'] ) . '" data-head="' . esc_attr( $opts['head'] ) . '" data-density="' . esc_attr( $opts['density'] ) . '"'
 			. ( $opts['stripes'] ? ' data-stripes=""' : '' ) . ( $opts['sticky'] && $head ? ' data-sticky=""' : '' ) . ( ! empty( $opts['firstcol'] ) ? ' data-firstcol=""' : '' ) . ( $name > -1 ? ' data-rowhead=""' : '' ) . ( $photo > -1 || $price > -1 ? ' data-top="" data-photo="' . esc_attr( $opts['card_photo'] ) . '"' : '' ) . ( $opts['star_first'] ? ' data-first=""' : '' ) . ( $sorts ? ' data-sort=""' : '' ) . ( $opts['per_page'] ? ' data-per="' . (int) $opts['per_page'] . '"' : '' )
 			. ( 'site' !== $scheme ? ' data-scheme="' . esc_attr( $scheme ) . '"' : '' ) . ( $opts['zoom'] ? ' data-zoom=""' : '' )
 			. $more . ' data-words="' . esc_attr( (string) wp_json_encode( $texts ) ) . '" style="' . esc_attr( $style ) . '">'
 			. $above
 			. ( '' !== $tools ? '<div class="tsl-tab__tools" hidden>' . $tools . '</div><span class="tsl-tab__hidden" role="status"></span>' : '' )
 			. '<div class="tsl-tab__wrap"><div class="tsl-tab__box" role="region" ' . ( '' !== $opts['caption'] ? 'aria-labelledby="' . $id . '-c"' : 'aria-label="' . esc_attr__( 'Table', 'taselo-tables' ) . '"' ) . '>' . $out . '</div></div>'
+			. $legend
 			. '<p class="tsl-tab__none" hidden><span>' . esc_html__( 'Nothing found.', 'taselo-tables' ) . '</span> <button type="button">' . esc_html__( 'Show everything', 'taselo-tables' ) . '</button></p>'
 			. ( $opts['print'] ? '<p class="tsl-tab__print" hidden><button type="button">' . esc_html__( 'Print', 'taselo-tables' ) . '</button></p>' : '' )
 			. ( $opts['per_page'] ? '<div class="tsl-tab__pages" hidden><span></span><span><button type="button">' . esc_html__( 'Previous', 'taselo-tables' ) . '</button><button type="button">' . esc_html__( 'Next', 'taselo-tables' ) . '</button></span></div>' : '' )
 			. $below
 			. '</div>';
+		/** The table as it is drawn: an add-on can read it, to bring only the scripts it needs. */
+		return (string) apply_filters( 'taselo_tables_html', $html, $opts );
 	}
 
 	public function editor_data( string $collection ): array {

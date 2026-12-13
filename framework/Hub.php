@@ -18,6 +18,15 @@ final class Hub {
 	/** The colours of the site, chosen once in the Settings of any Taselo plugin (Hub::site_colours). */
 	public const COLOURS = 'taselo_colours';
 
+	/**
+	 * The Taselo plugins on WordPress.org, each with its colours: a card under the others for each one that is not active
+	 * here, to install or activate it with the screens of WordPress. Add one only once WordPress.org has approved it:
+	 * a plugin that is not there yet would open an empty page.
+	 */
+	private const OUT_THERE = array(
+		'taselo-gallery' => array( 'short' => 'gallery', 'color' => '#D946EF', 'color_text' => '#A21CAF' ),
+	);
+
 	/** The pieces whose logo moves: see tsl-hub.css. */
 	private const MOVING = array( 'gallery', 'tables' );
 
@@ -103,6 +112,11 @@ final class Hub {
 		[ $build, $base ] = Assets::newest();
 		wp_enqueue_style( 'taselo-hub', $base . 'css/tsl-hub.css', array( 'taselo-admin' ), (string) $build );
 		wp_enqueue_script( 'taselo-hub', $base . 'engine/tsl-hub.js', array(), (string) $build, true );
+		if ( self::missing() ) {
+			// The window of WordPress with the page of a plugin and its Install Now button.
+			add_thickbox();
+			wp_enqueue_script( 'plugin-install' );
+		}
 		wp_localize_script(
 			'taselo-hub',
 			'taseloHub',
@@ -141,6 +155,7 @@ final class Hub {
 				?>
 			</ul>
 			<?php
+			self::more();
 			do_action( 'taselo_hub_foot' );
 			self::help( $here );
 			?>
@@ -149,7 +164,7 @@ final class Hub {
 	}
 
 	/**
-	 * The sign of a Pro plan beside its name (brand/BRAND.md): three tiles, as many coloured as the plan's step
+	 * The sign an add-on shows beside its name (brand/BRAND.md): three tiles, as many coloured as its step
 	 * (1 Starter, 2 Plus, 3 Business). Nothing when the add-on gives no step.
 	 */
 	private static function tiles( int $step ): string {
@@ -170,7 +185,13 @@ final class Hub {
 		?>
 		<li class="tsl-hub__piece" style="<?php echo esc_attr( self::colours( $product ) ); ?>">
 			<header class="tsl-hub__head">
-				<?php if ( in_array( $product['short'], self::MOVING, true ) ) : // Plays once: a click plays it again. ?>
+				<?php
+				// A plugin may bring its own moving logo, with the rules that move it in its own style sheet.
+				$own = (string) apply_filters( 'taselo_' . $product['short'] . '_hub_logo', '' );
+				?>
+				<?php if ( '' !== $own ) : ?>
+					<button type="button" class="tsl-hub__logo tsl-hub__logo--<?php echo esc_attr( $product['short'] ); ?>" data-logo="again" aria-label="<?php esc_attr_e( 'Stop the animation', 'taselo-tables' ); ?>"><?php echo wp_kses( $own, Admin_Page::svg_tags() ); ?></button>
+				<?php elseif ( in_array( $product['short'], self::MOVING, true ) ) : // Plays once: a click plays it again. ?>
 					<button type="button" class="tsl-hub__logo tsl-hub__logo--<?php echo esc_attr( $product['short'] ); ?>" data-logo="again" aria-label="<?php esc_attr_e( 'Stop the animation', 'taselo-tables' ); ?>"><?php echo wp_kses( 'tables' === $product['short'] ? self::TABLES_LOGO : self::GALLERY_LOGO, Admin_Page::svg_tags() ); ?></button>
 				<?php else : ?>
 					<span class="tsl-hub__logo"><?php echo wp_kses( Admin_Page::logo(), Admin_Page::svg_tags() ); ?></span>
@@ -179,7 +200,7 @@ final class Hub {
 					<h3 class="tsl-hub__name">
 						<span>taselo<b>.<?php echo esc_html( $product['short'] ); ?></b><?php echo wp_kses( Admin_Page::pro( (string) $product['short'] ), array( 'span' => array( 'class' => true ) ) ); ?></span>
 						<?php if ( ! empty( $tell['level'] ) ) : ?>
-							<span class="tsl-badge tsl-hub__now<?php echo empty( $tell['bright'] ) ? '' : ' is-bright'; ?>"><?php echo self::tiles( (int) ( $tell['step'] ?? 0 ) ) . esc_html( (string) $tell['level'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- tiles() returns fixed markup. ?></span>
+							<span class="tsl-badge tsl-hub__now<?php echo empty( $tell['bright'] ) ? '' : ' is-bright'; ?>"><?php echo wp_kses( self::tiles( (int) ( $tell['step'] ?? 0 ) ), array( 'span' => array( 'class' => true, 'data-step' => true, 'aria-hidden' => true ), 'i' => array() ) ) . esc_html( (string) $tell['level'] ); ?></span>
 						<?php endif; ?>
 					</h3>
 					<p class="tsl-hub__facts">
@@ -259,6 +280,82 @@ final class Hub {
 			}
 			?>
 		</li>
+		<?php
+	}
+
+	/**
+	 * The Taselo plugins of WordPress.org that are not active here, for who may install or activate them.
+	 *
+	 * @return array<string, array{short: string, color: string, color_text: string, file: string}> File: the plugin's file when it is installed.
+	 */
+	private static function missing(): array {
+		$can_add = current_user_can( 'install_plugins' );
+		$can_use = current_user_can( 'activate_plugins' );
+		if ( ! $can_add && ! $can_use ) {
+			return array();
+		}
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		$installed = get_plugins();
+		$out       = array();
+		foreach ( self::OUT_THERE as $slug => $one ) {
+			if ( isset( $GLOBALS['taselo_products'][ $slug ] ) ) {
+				continue;
+			}
+			$file = $slug . '/' . $slug . '.php';
+			$file = isset( $installed[ $file ] ) ? $file : '';
+			if ( '' !== $file ? $can_use : $can_add ) {
+				$out[ $slug ] = $one + array( 'file' => $file );
+			}
+		}
+		return $out;
+	}
+
+	/** What each one is, in a line. */
+	private static function line( string $short ): string {
+		switch ( $short ) {
+			case 'gallery':
+				return __( 'Galleries with no gaps for your photos, videos and PDFs, with a lightbox. Free.', 'taselo-tables' );
+			case 'tables':
+				return __( 'Tables that read well on a phone: price lists, size charts and menus. Free.', 'taselo-tables' );
+		}
+		return '';
+	}
+
+	/** A card for each Taselo plugin that is not here: nothing is asked of any server, the list is written above. */
+	private static function more(): void {
+		$missing = self::missing();
+		if ( ! $missing ) {
+			return;
+		}
+		?>
+		<h2 class="tsl-hub__more"><?php esc_html_e( 'More Taselo plugins', 'taselo-tables' ); ?></h2>
+		<ul class="tsl-hub__list<?php echo 1 === count( $missing ) ? ' is-one' : ''; ?>">
+			<?php foreach ( $missing as $slug => $one ) : ?>
+				<?php $name = 'Taselo ' . ucfirst( $one['short'] ); ?>
+				<li class="tsl-hub__piece is-more" style="<?php echo esc_attr( self::colours( $one ) ); ?>">
+					<header class="tsl-hub__head">
+						<span class="tsl-hub__logo"><?php echo wp_kses( Admin_Page::logo(), Admin_Page::svg_tags() ); ?></span>
+						<div>
+							<h3 class="tsl-hub__name"><span>taselo<b>.<?php echo esc_html( $one['short'] ); ?></b></span></h3>
+							<p class="tsl-hub__facts"><?php echo esc_html( self::line( $one['short'] ) ); ?></p>
+						</div>
+					</header>
+					<div class="tsl-hub__acts">
+						<?php if ( '' !== $one['file'] ) : ?>
+							<a class="tsl-hub__btn tsl-hub__btn--main" href="<?php echo esc_url( wp_nonce_url( admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $one['file'] ) ), 'activate-plugin_' . $one['file'] ) ); ?>"><?php esc_html_e( 'Activate', 'taselo-tables' ); ?><span class="screen-reader-text"> <?php echo esc_html( $name ); ?></span></a>
+						<?php else : ?>
+							<a class="tsl-hub__btn tsl-hub__btn--main thickbox open-plugin-details-modal" href="<?php echo esc_url( self_admin_url( 'plugin-install.php?tab=plugin-information&plugin=' . $slug . '&TB_iframe=true&width=772&height=640' ) ); ?>"><?php esc_html_e( 'Install', 'taselo-tables' ); ?><span class="screen-reader-text"> <?php echo esc_html( $name ); ?></span></a>
+						<?php endif; ?>
+					</div>
+					<footer class="tsl-hub__end">
+						<span><?php echo esc_html( '' !== $one['file'] ? __( 'Installed, not active', 'taselo-tables' ) : __( 'Not installed', 'taselo-tables' ) ); ?></span>
+						<div><?php self::out( 'https://wordpress.org/plugins/' . $slug . '/', __( 'On WordPress.org', 'taselo-tables' ), $name ); ?></div>
+					</footer>
+				</li>
+			<?php endforeach; ?>
+		</ul>
 		<?php
 	}
 
