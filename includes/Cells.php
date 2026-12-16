@@ -82,7 +82,8 @@ final class Cells {
 			++$deep;
 			$made = do_shortcode( trim( $text ) );
 			--$deep;
-			return '<span class="tsl-tab__code">' . $made . '</span>';
+			// Another plugin's HTML: only the tags and attributes a table may hold.
+			return '<span class="tsl-tab__code">' . wp_kses( $made, Plugin::instance()->block()->allowed_html() ) . '</span>';
 		}
 		$lines = explode( "\n", $text );
 		if ( 1 === count( $lines ) || count( preg_grep( self::POINT, $lines ) ?: array() ) < 2 ) {

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: taselo-tables 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/taselo-tables\n"
-"POT-Creation-Date: 2026-12-13 20:15+0000\n"
+"POT-Creation-Date: 2026-12-16 01:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -200,7 +200,7 @@ msgstr ""
 msgid "Go to photo %d"
 msgstr ""
 
-#: framework/Block.php:306
+#: framework/Block.php:315
 msgid "This content has been deleted. Restore it or choose another one. Visitors do not see this message."
 msgstr ""
 
@@ -355,25 +355,25 @@ msgstr ""
 msgid "Allergens:"
 msgstr ""
 
-#: includes/Cells.php:107
+#: includes/Cells.php:108
 msgid "Not included:"
 msgstr ""
 
 #. translators: 1: the stars given, 2: the most there can be.
-#: includes/Cells.php:126
+#: includes/Cells.php:127
 #, php-format
 msgid "%1$s out of %2$s"
 msgstr ""
 
-#: includes/Cells.php:173 includes/Cells.php:249
+#: includes/Cells.php:174 includes/Cells.php:250
 msgid "No"
 msgstr ""
 
-#: includes/Cells.php:173 includes/Cells.php:247
+#: includes/Cells.php:174 includes/Cells.php:248
 msgid "Yes"
 msgstr ""
 
-#: includes/Cells.php:195
+#: includes/Cells.php:196
 msgid "Gallery"
 msgstr ""
 

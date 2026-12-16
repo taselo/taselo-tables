@@ -29,7 +29,7 @@ The first time, four steps take you from a new table to a page that shows it, an
 
 There are no fields to fill in: each layout reads your columns by itself, and under its name the panel says what it took, such as the title, the picture and the price of each card. A column can also be hidden on a computer, a tablet or a phone.
 
-Each layout has three quick styles, drawn with the words of your own table: one click sets the lines, the colours and the corners, and you can change anything after. Fifteen in all, and My styles keeps yours. Your colours, in every layout, takes the colours of your site, chosen once in Settings for tables and galleries alike.
+Each layout has three quick styles, drawn with the words of your own table: one click sets the lines, the colours and the corners, and you can change anything after. Eighteen in all, and My styles keeps yours. Your colours, in every layout, takes the colours of your site, chosen once in Settings for tables and galleries alike.
 
 **Write it like a spreadsheet**
 
