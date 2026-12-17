@@ -122,6 +122,23 @@ html[dir="rtl"] .tsl-tab__wrap.more-left::before { opacity: 1; }
 }
 .tsl-tab .tsl-tab__btn:hover { filter: brightness(0.93); color: var(--tab-on); }
 
+/* Cells that dress by themselves (Cells::tidy): numbers in line, the unit quieter, prices firmer,
+   an email, a telephone and a web address with their icon, and a dash where a cell is empty. */
+.tsl-tab .tsl-tab__table { font-variant-numeric: tabular-nums; }
+.tsl-tab__unit { color: var(--tab-muted); font-size: 0.88em; }
+.tsl-tab .tsl-tab__table td.is-price > span { font-weight: 600; }
+.tsl-tab .tsl-tab__table a.tsl-tab__link { display: inline-flex; align-items: center; gap: 0.4em; max-width: 100%; text-decoration: none; }
+.tsl-tab .tsl-tab__table a.tsl-tab__link > span { min-width: 0; overflow-wrap: normal; word-break: normal; text-decoration: underline; text-decoration-color: var(--tab-line); text-underline-offset: 0.2em; }
+.tsl-tab .tsl-tab__keep { white-space: nowrap; } /* a time from – to: on one line */
+.tsl-tab .tsl-tab__table a.tsl-tab__link:hover > span { text-decoration-color: currentColor; }
+.tsl-tab .tsl-tab__table a.tsl-tab__link .tsl-tab__icon { margin: 0; color: var(--tab-accent); }
+.tsl-tab .tsl-tab__table tbody td.is-empty > span:empty::before { content: "–" / ""; color: var(--tab-line); }
+.tsl-tab .tsl-tab__table tbody tr.is-band td.is-empty > span:empty::before { content: none; }
+/* A column under the one before it: a quieter second line in the same cell; its own place goes on every screen. */
+.tsl-tab .tsl-tab__table .is-gone { display: none !important; }
+.tsl-tab__sub { display: block; margin-block-start: 0.15em; color: var(--tab-muted); font-size: 0.88em; font-weight: 400; line-height: 1.4; }
+.tsl-tab__sub .tsl-tab__label { font-size: 1em; }
+
 /* Lines and headings */
 .tsl-tab[data-lines="rows"] tbody tr > *,
 .tsl-tab[data-lines="grid"] tr > * { border-block-end-width: 1px; }
@@ -129,11 +146,21 @@ html[dir="rtl"] .tsl-tab__wrap.more-left::before { opacity: 1; }
 .tsl-tab[data-lines="grid"] tr > :first-child { border-inline-start-width: 1px; }
 .tsl-tab[data-lines="grid"] .tsl-tab__table tr:first-child > * { border-block-start-width: 1px; }
 .tsl-tab[data-lines="grid"] .tsl-tab__table thead + tbody tr:first-child > * { border-block-start-width: 0; }
+/* Rows apart: each row a strip of its own, softly filled, with room between them. */
+.tsl-tab[data-lines="apart"] { --tab-strip: color-mix(in srgb, currentColor 5%, transparent); }
+.tsl-tab[data-lines="apart"] .tsl-tab__table { border-spacing: 0 6px; }
+.tsl-tab[data-lines="apart"] .tsl-tab__table tbody tr > * { background-image: linear-gradient(var(--tab-strip), var(--tab-strip)); }
+/* The row is rounded, not its first and last cells: those may be out of sight (a column under another, or hidden on this screen). */
+.tsl-tab[data-lines="apart"] .tsl-tab__table tbody tr:not(.is-band) { clip-path: inset(0 round max(6px, var(--tab-radius))); }
+.tsl-tab[data-lines="apart"] .tsl-tab__table tbody tr:hover > * { --tab-strip: color-mix(in srgb, currentColor 8%, transparent); }
+.tsl-tab[data-lines="apart"] .tsl-tab__table tbody tr.is-band > * { background-image: none; }
+.tsl-tab[data-lines="apart"] .tsl-tab__box { border-radius: 0; }
 .tsl-tab[data-head="line"] .tsl-tab__table thead th { border-block-end: 2px solid var(--tab-accent); }
 .tsl-tab[data-head="filled"] .tsl-tab__table thead th { background-color: var(--tab-fill); color: var(--tab-on); }
 .tsl-tab[data-stripes] .tsl-tab__table tbody tr.is-odd > * { background-image: linear-gradient(var(--tab-soft), var(--tab-soft)); }
 
 .tsl-tab .tsl-tab__table tbody tr.is-band > * { background-image: linear-gradient(var(--tab-soft), var(--tab-soft)); font-weight: 700; }
+.tsl-tab .tsl-tab__table tbody tr.is-sum > * { font-weight: 700; border-block-end-width: 2px; }
 .tsl-tab .tsl-tab__table tfoot tr > * { border-block-start: 2px solid var(--tab-line); font-weight: 700; }
 
 /* Cells joined with others: their words are seen where the rows are not a grid any more. */
@@ -152,6 +179,10 @@ html[dir="rtl"] .tsl-tab__wrap.more-left::before { opacity: 1; }
 .tsl-tab .tsl-tab__table tbody:last-child tr:last-child .is-star,
 .tsl-tab .tsl-tab__table tfoot .is-star { border-block-end: 2px solid var(--tab-accent); }
 .tsl-tab__badge { display: block; margin-block-end: 2px; font-size: 0.78em; font-weight: 600; line-height: 1.3; }
+/* A row that stands out: a wash of the accent over its cells, a line at its start, and its words beside the name. */
+.tsl-tab .tsl-tab__table tr.is-featured > :not(.is-painted) { background-image: linear-gradient(color-mix(in srgb, var(--tab-accent) 11%, transparent), color-mix(in srgb, var(--tab-accent) 11%, transparent)); }
+.tsl-tab .tsl-tab__table tr.is-featured > :first-child { box-shadow: inset 3px 0 var(--tab-accent); }
+.tsl-tab__flag { display: inline-block; margin-inline-start: 0.45em; padding: 0.12em 0.55em; border-radius: 999px; background: var(--tab-accent); color: var(--tab-on); font-size: 0.72em; font-weight: 600; line-height: 1.35; letter-spacing: 0.01em; vertical-align: 0.12em; white-space: nowrap; }
 
 /* What a cell can have in it */
 .tsl-tab__label {
@@ -231,6 +262,14 @@ html[dir="rtl"] .tsl-tab__wrap.more-left::before { opacity: 1; }
 .tsl-tab__more[aria-expanded="true"]::before { transform: translateY(4px) rotate(225deg); }
 
 /* What visitors use */
+/* Groups as tabs: a row of buttons above the table, the one chosen filled with the accent. */
+.tsl-tab__tabs { display: flex; gap: 6px; margin-block-end: 12px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.tsl-tab__tabs::-webkit-scrollbar { display: none; }
+.tsl-tab .tsl-tab__tabbtn { flex: none; margin: 0; padding: 0.5em 1.05em; border: 1px solid var(--tab-line); border-radius: 999px; background: var(--tab-bg); color: inherit; font: inherit; font-size: 0.92em; font-weight: 500; line-height: 1.3; white-space: nowrap; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
+.tsl-tab .tsl-tab__tabbtn:hover { border-color: var(--tab-accent); }
+.tsl-tab .tsl-tab__tabbtn[aria-selected="true"] { border-color: var(--tab-fill); background: var(--tab-fill); color: var(--tab-on); }
+.tsl-tab .tsl-tab__tabbtn:focus-visible { outline: 2px solid var(--tab-accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .tsl-tab .tsl-tab__tabbtn { transition: none; } }
 .tsl-tab__tools { display: flex; flex-wrap: wrap; gap: 10px; margin-block-end: 12px; }
 .tsl-tab__tools[hidden] { display: none; }
 .tsl-tab__order { display: none; flex: 1 1 160px; }
@@ -271,6 +310,7 @@ html[dir="rtl"] .tsl-tab__wrap.more-left::before { opacity: 1; }
 /* Under a finger, 44px to press: the heading keeps its height, the room is around it. */
 @media (pointer: coarse) {
 	.tsl-tab .tsl-tab__sort { position: relative; }
+	.tsl-tab .tsl-tab__tabbtn { min-height: 44px; }
 	.tsl-tab .tsl-tab__sort::before { content: ""; position: absolute; inset: 50% -4px auto; height: 44px; transform: translateY(-50%); }
 }
 .tsl-tab__sort::after {
@@ -318,16 +358,7 @@ th[aria-sort="descending"] > .tsl-tab__sort::after { clip-path: polygon(0 30%, 1
 	.tsl-tab[data-scheme="device"] { --tab-bg: #17191e; --tab-solid: #17191e; --tab-ink: #e9ebef; color-scheme: dark; }
 }
 .tsl-tab[data-scheme] .tsl-tab__none { padding-inline: 14px; }
-
-/* Allergens: an icon each, and the key under the table */
-.tsl-tab .tsl-algs { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
-.tsl-tab .tsl-alg { display: inline-flex; align-items: center; }
-.tsl-tab .tsl-algs .tsl-alg__icon { width: 1.25em; height: 1.25em; margin: 0; stroke-width: 1.6; }
-.tsl-tab .tsl-alg--words { font-size: 0.9em; color: var(--tab-muted); }
-.tsl-tab .tsl-tab__legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 12px 0 0; font-size: 0.85em; color: var(--tab-muted); }
-.tsl-tab[data-scheme] .tsl-tab__legend { padding-inline: 14px; }
-.tsl-tab .tsl-tab__legend .tsl-alg__icon { width: 1.2em; height: 1.2em; margin-inline-end: 0.3em; stroke-width: 1.6; }
-.tsl-tab .tsl-tab__legend-title { font-weight: 600; }
+.tsl-tab[data-scheme] .tsl-tab__note { padding: 0 14px 12px; }
 
 /* "Did you mean…", when a search finds nothing */
 .tsl-tab .tsl-tab__none .tsl-tab__maybe { margin-inline-end: 8px; border-color: var(--tab-accent); color: inherit; }
@@ -380,6 +411,9 @@ th[aria-sort="descending"] > .tsl-tab__sort::after { clip-path: polygon(0 30%, 1
 .tsl-zoom .tsl-zoom__close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* Print */
+/* The note under the table: small, quiet, as wide as the table. */
+.tsl-tab__note { margin: 10px 0 0; font-size: 0.84em; line-height: 1.5; opacity: 0.72; }
+.tsl-tab__note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .tsl-tab__print { margin: 12px 0 0; }
 .tsl-tab__print[hidden] { display: none; }
 .tsl-tab .tsl-tab__print button {
@@ -408,6 +442,7 @@ th[aria-sort="descending"] > .tsl-tab__sort::after { clip-path: polygon(0 30%, 1
 
 @media print {
 	.tsl-tab__tools,
+	.tsl-tab__tabs,
 	.tsl-tab__pages,
 	.tsl-tab__print,
 	.tsl-tab__none,

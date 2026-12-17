@@ -21,3 +21,5 @@
 .tsl-here[data-rowhead] .tsl-tab__table tr:not(.is-band) > .is-painted:first-child { background: var(--cell); padding-inline-start: 14px; }
 .tsl-here[data-rowhead] .tsl-tab__table tr.is-odd > :first-child:not(.is-painted) { background: none; }
 .tsl-here .tsl-tab__table tbody tr.is-band > :first-child { padding: 14px; border-inline-width: 0; text-align: start; }
+/* A row that stands out keeps its line at the start: the name moves away from it. */
+.tsl-here[data-rowhead] .tsl-tab__table tr.is-featured > :first-child:not(.is-star, .is-painted) { padding-inline-start: 12px; background-image: linear-gradient(color-mix(in srgb, var(--tab-accent) 11%, transparent), color-mix(in srgb, var(--tab-accent) 11%, transparent)); }

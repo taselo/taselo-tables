@@ -29,6 +29,8 @@
 .tsl-here .tsl-tab__table tr > .is-fold.is-long::before { display: block; max-width: none; }
 .tsl-here .tsl-tab__table tr > .is-fold.is-long > span { display: block; text-align: start; }
 .tsl-here .tsl-tab__table :is(tbody, tfoot) tr > .is-star:not(.is-painted) { box-shadow: inset 4px 0 var(--tab-accent); }
+/* Totals, of a group and of the table, show their numbers at once: nothing to open. */
+.tsl-here .tsl-tab__table :is(tbody tr.is-sum, tfoot tr) > .is-fold:not(.is-empty) { grid-column: 1 / -1; order: 2; display: flex; justify-content: space-between; gap: 18px; padding-block: 5px; text-align: start; }
 /* The button, at the end of the row */
 .tsl-here .tsl-tab__table tr.is-folding { cursor: pointer; }
 .tsl-here .tsl-tab__table .tsl-tab__more { display: grid; }
@@ -37,3 +39,14 @@
 }
 /* Custom height: the headings stay at the top of the box. */
 .tsl-here.tsl-tab--high .tsl-tab__table thead { position: sticky; z-index: 2; inset-block-start: 0; background: var(--tab-solid); }
+/* Rows apart: each row a strip of its own. */
+.tsl-here[data-lines="apart"] .tsl-tab__table tbody { row-gap: 6px; }
+.tsl-here[data-lines="apart"] .tsl-tab__table tbody tr { border: 0; border-radius: max(6px, var(--tab-radius)); background-image: linear-gradient(var(--tab-strip), var(--tab-strip)); }
+.tsl-here[data-lines="apart"] .tsl-tab__table tbody tr.is-band { background-image: none; }
+
+/* Automatic width: rows that open, cards and lines take the whole width they have, not the width of their words. */
+.tsl-here.tsl-tab--fit { width: auto; }
+/* A row that stands out: a wash of the accent and a line at its start, open or closed. */
+.tsl-here .tsl-tab__table tbody tr.is-featured { background-image: linear-gradient(color-mix(in srgb, var(--tab-accent) 11%, transparent), color-mix(in srgb, var(--tab-accent) 11%, transparent)); box-shadow: inset 3px 0 var(--tab-accent); }
+.tsl-here .tsl-tab__table tbody tr.is-featured > * { background-image: none; }
+.tsl-here .tsl-tab__table tbody tr.is-featured > :first-child:not(.is-star) { box-shadow: none; }

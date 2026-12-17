@@ -30,7 +30,7 @@ final class Layouts {
 		static $all = null;
 		if ( null === $all ) {
 			$all = array();
-			foreach ( array( 'table', 'scroll', 'flip', 'cards', 'fold', 'pricing' ) as $key ) {
+			foreach ( array( 'table', 'scroll', 'flip', 'cards', 'list', 'timeline', 'fold', 'pricing' ) as $key ) {
 				$all[ $key ] = (array) require __DIR__ . '/../layouts/' . $key . '/layout.php';
 				$all[ $key ]['css'] ??= __DIR__ . '/../layouts/' . $key . '/' . $key . '.css';
 			}

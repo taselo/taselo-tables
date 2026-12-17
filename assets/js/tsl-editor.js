@@ -28,10 +28,9 @@
 	/* What a new table can start from ------------------------------------------------- */
 	const SAMPLES = [
 		{ name: t( 'Price list' ), cols: [ '', '', 'end', 'end', '' ], rows: [ [ t( 'Service' ), t( 'Time' ), t( 'Price' ), t( 'With colour' ), t( 'Notes' ) ], [ t( 'Cut and blow-dry' ), '45 min', '£38', '£72', t( 'Long hair from £44' ) ], [ t( 'Children’s cut' ), '30 min', '£18', '', t( 'Under 12' ) ], [ t( 'Colour, roots' ), '75 min', '£52', '', t( 'Patch test 48 hours before' ) ], [ t( 'Highlights, full head' ), '120 min', '£96', '', t( 'Toner included' ) ], [ t( 'Beard trim' ), '15 min', '£12', '', '' ] ] },
-		// A restaurant menu: courses to filter by, allergens as icons, on a phone the dish and its price, the rest opens.
-		{ name: t( 'Menu' ), cols: [ { fold: 'stay' }, { fold: 'open' }, { filter: true, fold: 'open' }, { allergens: true, filter: true, fold: 'open' }, { align: 'end', fold: 'stay' } ], data: { layout_phone: 'fold', layout_tablet: 'fold', search: true }, rows: [ [ t( 'Dish' ), t( 'Description' ), t( 'Course' ), t( 'Allergens' ), t( 'Price' ) ], [ 'Bruschetta', t( 'Toasted bread, tomatoes, basil, olive oil' ), t( 'Starters' ), 'gluten', '£6.50' ], [ 'Burrata', t( 'With cherry tomatoes and rocket' ), t( 'Starters' ), 'milk', '£9' ], [ 'Spaghetti carbonara', t( 'Egg, pecorino, guanciale, black pepper' ), t( 'Mains' ), 'gluten, eggs, milk', '£13' ], [ t( 'Grilled sea bass' ), t( 'Lemon, capers, green salad' ), t( 'Mains' ), 'fish', '£18' ], [ t( 'Mushroom risotto' ), t( 'Porcini, parmesan' ), t( 'Mains' ), 'milk, celery', '£14' ], [ 'Tiramisù', t( 'Mascarpone, coffee, cocoa' ), t( 'Desserts' ), 'gluten, eggs, milk', '£7' ], [ t( 'Lemon sorbet' ), t( 'Made here, without milk' ), t( 'Desserts' ), '', '£5' ] ] },
 		{ name: t( 'Size chart' ), cols: [ '', '', '', 'end', 'end' ], rows: [ [ t( 'UK size' ), t( 'US size' ), t( 'EU size' ), t( 'Inside diameter' ), t( 'Inside circumference' ) ], [ 'J', '5', '49', '15.7 mm', '49.3 mm' ], [ 'L', '6', '51.5', '16.5 mm', '51.9 mm' ], [ 'N', '7', '54', '17.3 mm', '54.4 mm' ], [ 'P', '8', '56.5', '18.2 mm', '57.0 mm' ], [ 'R', '9', '59', '19.0 mm', '59.5 mm' ] ] },
 		{ name: t( 'Opening hours' ), cols: [], rows: [ [ t( 'Day' ), t( 'Morning' ), t( 'Afternoon' ) ], [ t( 'Monday' ), t( 'Closed' ), t( 'Closed' ) ], [ t( 'Tuesday' ), '9:00–12:30', '14:00–18:00' ], [ t( 'Wednesday' ), '9:00–12:30', '14:00–18:00' ], [ t( 'Thursday' ), '9:00–12:30', '14:00–20:00' ], [ t( 'Friday' ), '9:00–12:30', '14:00–20:00' ], [ t( 'Saturday' ), '10:00–16:00', '' ] ] },
+		{ name: t( 'Events' ), cols: [ '', '', '', 'end' ], rows: [ [ t( 'Date' ), t( 'Event' ), t( 'Details' ), t( 'Price' ) ], [ t( '6 March 2027' ), t( 'Spring colour workshop' ), t( 'Two hours, every product included' ), '£25' ], [ t( '20 March 2027' ), t( 'Bridal hair open day' ), t( 'Try a style with our team' ), t( 'Free' ) ], [ t( '3 April 2027' ), t( 'Children’s haircut morning' ), t( 'Each child takes home a small certificate' ), '£12' ], [ t( '1 May 2027' ), t( 'Our tenth birthday' ), t( 'Cake, music and 10% off all day' ), t( 'Free' ) ] ] },
 		{ name: t( 'Product details' ), cols: [ '', '', '', '', 'end' ], rows: [ [ t( 'Model' ), t( 'Material' ), t( 'Lens width' ), t( 'Weight' ), t( 'Price' ) ], [ 'Aria', t( 'Acetate' ), '50 mm', '24 g', '£145' ], [ 'Brera', t( 'Titanium' ), '52 mm', '14 g', '£210' ], [ 'Como', t( 'Steel' ), '49 mm', '19 g', '£165' ], [ 'Duomo', t( 'Acetate' ), '54 mm', '27 g', '£155' ] ] },
 	];
 	const colsOf = ( sample ) => sample.rows[ 0 ].map( ( x, i ) => Object.assign( { align: '', width: 0 }, typeof sample.cols[ i ] === 'object' ? sample.cols[ i ] : { align: sample.cols[ i ] || '' } ) );
@@ -140,26 +139,50 @@
 	}
 	/** A file of cells, Excel or CSV: done( { rows, spans }, its name ). */
 	function pickFile( done ) {
-		const input = h( 'input', { type: 'file', accept: '.xlsx,.xlsm,.csv,.tsv,.txt,text/csv', hidden: true, onchange: async () => {
+		const input = h( 'input', { type: 'file', accept: '.xlsx,.xlsm,.csv,.tsv,.txt,text/csv', hidden: true, onchange: () => {
 			const file = input.files[ 0 ];
 			input.remove();
-			if ( ! file ) {
-				return;
-			}
-			try {
-				if ( /\.(xls|xlsb|ods|numbers)$/i.test( file.name ) ) {
-					toast( t( 'This kind of file cannot be read. Save it as .xlsx or .csv, then open that.' ) );
-				} else if ( /\.xls[xm]$/i.test( file.name ) ) {
-					await readExcel( file, done );
-				} else {
-					done( { rows: await readFile( file ) }, file.name.replace( /\.\w+$/, '' ) );
-				}
-			} catch ( e ) {
-				toast( t( 'This file could not be read.' ) );
+			if ( file ) {
+				readAny( file, done );
 			}
 		} } );
 		root.append( input );
 		input.click();
+	}
+	async function readAny( file, done ) {
+		try {
+			if ( /\.(xls|xlsb|ods|numbers)$/i.test( file.name ) ) {
+				toast( t( 'This kind of file cannot be read. Save it as .xlsx or .csv, then open that.' ) );
+			} else if ( /\.xls[xm]$/i.test( file.name ) ) {
+				await readExcel( file, done );
+			} else {
+				const rows = await readFile( file );
+				if ( rows.length && rows[ 0 ].length ) {
+					done( { rows }, file.name.replace( /\.\w+$/, '' ) );
+				} else {
+					toast( t( 'The file is empty.' ) );
+				}
+			}
+		} catch ( e ) {
+			toast( t( 'This file could not be read.' ) );
+		}
+	}
+	/** A file of cells at an address, read once by the site: Google Sheets, Dropbox, OneDrive, a .csv or .xlsx. */
+	function pickLink( done ) {
+		const input = h( 'input', { type: 'url', id: 'tsl-link-address', class: 'tsl-s-input', placeholder: 'https://docs.google.com/spreadsheets/d/…', autocomplete: 'off' } );
+		let file = null;
+		const box = ask( t( 'From a link' ), [
+			h( 'label', { class: 'tsl-s-label', for: 'tsl-link-address', text: t( 'Address of the sheet or file' ) } ),
+			input,
+			h( 'p', { class: 'tsl-s-help', text: t( 'A Google Sheet shared with Anyone with the link, a Dropbox or OneDrive file, or an Excel or CSV file.' ) } ),
+			h( 'p', { class: 'tsl-s-help', text: t( 'The table is a copy: it does not change when the sheet does.' ) } ),
+		], async () => {
+			const r = await api( { path: D.path + '/fetch', method: 'POST', data: { url: input.value.trim() } } );
+			const bytes = Uint8Array.from( atob( r.bytes ), ( c ) => c.charCodeAt( 0 ) );
+			file = new File( [ bytes ], r.name + '.' + r.kind, { type: 'xlsx' === r.kind ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/csv' } );
+		}, t( 'Open' ), true );
+		box.addEventListener( 'close', () => file && readAny( file, done ) );
+		input.focus();
 	}
 
 	/* The page of the tables ----------------------------------------------------------- */
@@ -204,6 +227,10 @@
 				h( 'div', { class: 'tsl-t-starts' },
 					start( h( 'span', { class: 'tsl-t-start__icon' }, icon( 'plus' ) ), t( 'Empty table' ), () => make( '/create', { name: t( 'New table' ), data: EMPTY() } ) ),
 					start( h( 'span', { class: 'tsl-t-start__icon' }, icon( 'import' ) ), t( 'From an Excel or CSV file' ), () => pickFile( ( file, name ) => make( '/create', { name, data: { rows: file.rows, spans: file.spans || [] } } ) ) ),
+					start( h( 'span', { class: 'tsl-t-start__icon' }, icon( 'link' ) ), t( 'From a link' ), () => {
+						box.close();
+						pickLink( ( file, name ) => make( '/create', { name, data: { rows: file.rows, spans: file.spans || [] } } ) );
+					} ),
 					D.import.some( ( x ) => x.tables.some( ( y ) => ! y.done ) ) ? start( h( 'span', { class: 'tsl-t-start__icon' }, icon( 'copy' ) ), t( 'From tables on this site' ), () => {
 						box.close();
 						askImport( D.import );
@@ -366,7 +393,7 @@
 				boxes.filter( ( x ) => x[ 2 ].checked ).forEach( ( [ key, x ] ) => ( ids[ key ] = ids[ key ] || [] ).push( x.id ) );
 				const r = Object.keys( ids ).length && await send( '/import', { ids, folder } );
 				if ( r ) {
-					toast( t( 'Tables copied: %d.', r.made ) + ( r.formulas ? ' ' + t( 'Cells with a formula, to write again as numbers: %d.', r.formulas ) : '' ) );
+					toast( t( 'Tables copied: %d.', r.made ) + ( r.formulas ? ' ' + t( 'Cells with a formula this plugin does not read, to write again: %d.', r.formulas ) : '' ) );
 				}
 			}, t( 'Copy' ) );
 		}
@@ -626,6 +653,8 @@
 					note.hidden = true;
 					post( { html } );
 					siteRows( r.rows );
+					S.sums = r.sums || {};
+					sums();
 				}
 			} catch ( e ) {
 				if ( mine === request ) {
@@ -663,12 +692,13 @@
 		const tall = stage.clientHeight - parseFloat( style.paddingTop ) * 2;
 		const width = S.device === 'computer' ? Math.max( WIDTH.computer, Math.floor( w ) ) : WIDTH[ S.device ];
 		const side = Math.min( width, Math.floor( w ) );
-		const scale = side / width;
 		const screen = stage.firstChild;
 		// As wide as the table, too: a table narrower than the page has no empty page beside it, nor above and below it.
 		const wide = S.size && S.size.wide && S.size.wide.length ? S.size.wide : null;
 		const [ left, across, top, high ] = wide && wide[ 1 ] < width ? wide : [ 0, width, 0, 0 ];
 		const narrow = across < width;
+		// Only the table is shown: it is made smaller only if it does not fit, so its words keep their real size.
+		const scale = narrow ? Math.min( 1, Math.floor( w ) / across ) : side / width;
 		// A pixel inside the scaled edges of what is shown: the white page never shows as a line beside it.
 		const shown = narrow && high ? Math.min( tall, Math.max( 1, Math.floor( high * scale ) - 1 ) ) : S.tall ? Math.min( tall, Math.floor( S.tall * scale ) - 1 ) : tall;
 		const seen = narrow ? Math.max( 1, Math.floor( across * scale ) - 1 ) : side;
@@ -763,6 +793,11 @@
 				const full = body.map( ( r ) => String( r[ c ] ?? '' ).trim() ).filter( Boolean );
 				return full.length > 0 && full.filter( ( x ) => PICTURE.test( x ) ).length * 2 >= full.length;
 			} ) ? '1' : '0';
+		},
+		// _groups: rows in groups, by a column or by titles merged across a whole row.
+		_groups: () => {
+			const wide = ( S.data.rows[ 0 ] || [] ).length;
+			return S.data.cols.some( ( x ) => x && x.group ) || ( S.data.spans || [] ).some( ( s ) => s[ 3 ] === wide && s[ 2 ] === 1 && wide > 1 ) ? '1' : '0';
 		},
 	};
 	// col.<key>: a setting of the column chosen in Data, for what an add-on adds to a column.
@@ -863,11 +898,13 @@
 		table: '<g><rect x="4" y="6" width="27" height="10" rx="2"/><rect x="34" y="6" width="27" height="10" rx="2"/><rect x="64" y="6" width="27" height="10" rx="2"/><g opacity=".45"><rect x="4" y="20" width="27" height="14" rx="2"/><rect x="34" y="20" width="27" height="14" rx="2"/><rect x="64" y="20" width="27" height="14" rx="2"/><rect x="4" y="38" width="27" height="14" rx="2"/><rect x="34" y="38" width="27" height="14" rx="2"/><rect x="64" y="38" width="27" height="14" rx="2"/></g></g>',
 		scroll: '<g><rect x="4" y="6" width="24" height="48" rx="2"/><rect x="32" y="6" width="30" height="48" rx="2" opacity=".45"/><rect x="66" y="6" width="30" height="48" rx="2" opacity=".2"/><path d="M42 30h32m-7-6 7 6-7 6" fill="none" stroke="currentColor" stroke-width="3"/></g>',
 		cards: '<g><rect x="20" y="4" width="56" height="15" rx="4"/><rect x="20" y="23" width="56" height="15" rx="4" opacity=".45"/><rect x="20" y="42" width="56" height="15" rx="4" opacity=".45"/></g>',
+		list: '<g><rect x="4" y="6" width="12" height="12" rx="3"/><rect x="20" y="7" width="44" height="5" rx="2"/><rect x="20" y="14" width="30" height="3" rx="1.5" opacity=".45"/><rect x="76" y="7" width="16" height="6" rx="2"/><rect x="4" y="24" width="12" height="12" rx="3" opacity=".45"/><rect x="20" y="25" width="38" height="5" rx="2" opacity=".45"/><rect x="20" y="32" width="26" height="3" rx="1.5" opacity=".25"/><rect x="76" y="25" width="16" height="6" rx="2" opacity=".45"/><rect x="4" y="42" width="12" height="12" rx="3" opacity=".45"/><rect x="20" y="43" width="42" height="5" rx="2" opacity=".45"/><rect x="20" y="50" width="22" height="3" rx="1.5" opacity=".25"/><rect x="76" y="43" width="16" height="6" rx="2" opacity=".45"/></g>',
 		fold: '<g><rect x="4" y="4" width="62" height="12" rx="3"/><path d="m78 8 5 5 5-5M78 46l5 5 5-5" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="19" width="88" height="20" rx="3" opacity=".25"/><rect x="4" y="42" width="62" height="12" rx="3" opacity=".5"/></g>',
+		timeline: '<g><rect x="47" y="2" width="2" height="56" rx="1" opacity=".45"/><circle cx="48" cy="10" r="4"/><rect x="10" y="6" width="30" height="4" rx="2" opacity=".6"/><rect x="16" y="12" width="24" height="3" rx="1.5" opacity=".35"/><circle cx="48" cy="30" r="4" opacity=".7"/><rect x="56" y="26" width="30" height="4" rx="2" opacity=".6"/><rect x="56" y="32" width="22" height="3" rx="1.5" opacity=".35"/><circle cx="48" cy="50" r="4" opacity=".5"/><rect x="10" y="46" width="30" height="4" rx="2" opacity=".45"/><rect x="18" y="52" width="22" height="3" rx="1.5" opacity=".25"/></g>',
 		pricing: '<g><rect x="4" y="11" width="26" height="42" rx="4" opacity=".45"/><rect x="34" y="4" width="28" height="52" rx="4"/><rect x="66" y="11" width="26" height="42" rx="4" opacity=".45"/></g>',
 	};
 	/** The settings of one layout: seen with it. */
-	const OWN = { card_photo: 'cards', keep: 'fold', star_first: 'pricing' };
+	const OWN = { card_photo: 'cards', keep: 'fold', star_first: 'pricing', time_sides: 'timeline' };
 	function drawing( key ) {
 		const box = h( 'span', { class: 'tsl-s-art' } );
 		const own = ( D.layouts.find( ( l ) => l.key === key ) || {} ).art;
@@ -882,6 +919,16 @@
 		.replace( /!\[([^\[\]]*)\]\([^)\s]*\)|\[\[([^\[\]]*)\]\([^)\s]*\)\]|\[([^\[\]]*)\]\([^)\s]*\)/g, ( m, a, b, c ) => c ?? b ?? a ?? '' )
 		.replace( /\{\{(?:[a-z]{3,6}\|)?([^{}|\n]+)\}\}/g, '$1' ).replace( /\*\*/g, '' ).replace( /\n/g, ' ' ).trim();
 	const isPrice = ( x ) => { const w = cellWords( x ); return w.length <= 24 && PRICE.test( w ); };
+	/* A date, a year or an hour, as Cells::is_when() reads it: the dates of Timeline. */
+	/* A date, a year or an hour, as Cells::is_when() reads it (the same pattern, from the site): the dates of Timeline. */
+	const WHEN = ( () => {
+		try {
+			return new RegExp( D.when || '(?!)', 'iu' );
+		} catch ( e ) {
+			return /(?!)/;
+		}
+	} )();
+	const isWhen = ( x ) => { const w = cellWords( x ).trim(); return !! w && w.length <= 40 && WHEN.test( w ); };
 	function usesOf( layout ) {
 		const all = rows();
 		const wideNow = all.length ? all[ 0 ].length : 0;
@@ -915,10 +962,21 @@
 		if ( layout === 'cards' ) {
 			return [ t( 'Title: %s', name > -1 ? named( name ) : none ), t( 'Picture: %s', photo > -1 ? named( photo ) : none ), t( 'Price: %s', price > -1 ? named( price ) : prices.length > 1 ? t( 'none, two columns of prices' ) : none ) ].join( ' · ' );
 		}
+		if ( layout === 'list' ) {
+			const lead = prices.filter( ( c ) => c !== name )[ 0 ] ?? -1;
+			return [ t( 'Name: %s', name > -1 ? named( name ) : none ), t( 'Picture: %s', photo > -1 ? named( photo ) : none ), t( 'At the end: %s', lead > -1 ? named( lead ) : none ) ].join( ' · ' );
+		}
 		if ( layout === 'fold' ) {
-			const opens = [ ...Array( wideNow ).keys() ].filter( ( c ) => ( S.data.cols[ c ] || {} ).fold ? S.data.cols[ c ].fold === 'open' : c >= ( S.data.keep || 2 ) );
-			const stay = [ ...Array( wideNow ).keys() ].filter( ( c ) => ! opens.includes( c ) );
+			const inSight = [ ...Array( wideNow ).keys() ].filter( ( c ) => ! ( c > 0 && ( S.data.cols[ c ] || {} ).under ) ); // "Columns that stay" counts the columns in sight
+			const opens = inSight.filter( ( c, at ) => ( S.data.cols[ c ] || {} ).fold ? S.data.cols[ c ].fold === 'open' : at >= ( S.data.keep || 2 ) );
+			const stay = inSight.filter( ( c ) => ! opens.includes( c ) );
 			return [ t( 'Stay: %s', stay.length ? names( stay ) : none ), t( 'Open: %s', opens.length ? names( opens ) : none ) ].join( ' · ' );
+		}
+		if ( layout === 'timeline' ) {
+			const when = kinds( isWhen )[ 0 ] ?? -1;
+			// The dates in the first column: the title is the column after them, as the site shows it.
+			const title = name > -1 && name === when ? ( name + 1 < wideNow && name + 1 !== photo ? name + 1 : -1 ) : name;
+			return [ t( 'Dates: %s', when > -1 ? named( when ) : none ), t( 'Title: %s', title > -1 ? named( title ) : none ), t( 'Picture: %s', photo > -1 ? named( photo ) : none ) ].join( ' · ' );
 		}
 		if ( layout === 'pricing' ) {
 			const plans = [ ...Array( wideNow ).keys() ].filter( ( c ) => ! S.data.rowhead || c > 0 );
@@ -1074,7 +1132,8 @@
 	}
 	/** The words of the drawings: the table's own, or a price list (plans for Pricing) while it is empty. */
 	function lookWords( layout ) {
-		const all = rows().map( ( r ) => r.map( ( x ) => bare( String( x ).replace( /!\[[^\]]*\]\([^)]*\)|\[([^\]]*)\]\([^)]*\)/g, '$1' ).replace( /[*_`#]/g, '' ) ) ) );
+		// A column shown under another one is not a column of its own in the drawings either.
+		const all = rows().map( ( r ) => r.filter( ( x, c ) => ! ( S.data.cols[ c ] || {} ).under ).map( ( x ) => bare( String( x ).replace( /!\[[^\]]*\]\([^)]*\)|\[([^\]]*)\]\([^)]*\)/g, '$1' ).replace( /[*_`#]/g, '' ) ) ) );
 		const filled = all.filter( ( r ) => r.some( ( x ) => x ) );
 		const own = filled.length > 1 && filled[ 0 ].filter( ( x ) => x ).length > 1;
 		const list = own ? filled : layout === 'pricing' ? D.sample.plans : D.sample.rows;
@@ -1102,6 +1161,19 @@
 				layout === 'cards' && v.card_photo === 'above' ? h( 'span', { class: 'tsl-t-mini__photo' } ) : null,
 				cell( 'b', name, 'tsl-t-mini__name' ),
 				pairs.map( ( [ k, x ] ) => h( 'span', { class: 'tsl-t-mini__pair' }, k ? cell( 'span', k ) : null, cell( 'span', x ) ) ) ) ) ) );
+			return box;
+		}
+		if ( layout === 'list' ) { // a line for each row: the name, a quieter line under it, the price at the end
+			const end = Math.max( 1, head.findIndex( ( x, c ) => c > 0 && body.filter( ( r ) => isPrice( r[ c ] || '' ) ).length * 2 >= body.length ) );
+			box.append( h( 'span', { class: 'tsl-t-mini__list' }, body.slice( 0, 3 ).map( ( r ) => h( 'span', { class: 'tsl-t-mini__item' },
+				h( 'span', { class: 'tsl-t-mini__words' }, cell( 'b', r[ 0 ] ), cell( 'span', r.filter( ( x, c ) => c > 0 && c !== end && x ).join( ' · ' ) ) ),
+				cell( 'b', r[ end ], 'tsl-t-mini__end' ) ) ) ) );
+			return box;
+		}
+		if ( layout === 'timeline' ) { // a dot on a line for each row: its first words, the rest under them
+			const one = v.time_sides === 'one';
+			box.append( h( 'span', { class: 'tsl-t-mini__time' + ( one ? ' is-one' : '' ) }, body.slice( 0, 3 ).map( ( r, i ) => h( 'span', { class: 'tsl-t-mini__moment' + ( ! one && i % 2 ? ' is-right' : '' ) },
+				cell( 'b', r[ 0 ] ), cell( 'span', r.slice( 1, 3 ).filter( Boolean ).join( ' · ' ) ) ) ) ) );
 			return box;
 		}
 		if ( layout === 'flip' ) { // the headings down the side, two rows beside them
@@ -1234,6 +1306,7 @@
 		box = ask( x.title || x.name, [ choices.length ? list : null, h( 'p', { class: 'tsl-s-help', text: choices.length ? x.help || '' : x.empty || x.help || '' } ) ] );
 		( list.querySelector( 'button:not([disabled])' ) || box.querySelector( 'button' ) )?.focus();
 	}
+	const fromLink = () => pickLink( ( file ) => replaceAll( file, t( 'The file is in the table: %s.', counted( file.rows.length, file.rows[ 0 ].length ) ) + ( file.cut ? ' ' + t( 'The rest was too long to fit.' ) : '' ) ) );
 	const fromFile = () => pickFile( ( file ) => replaceAll( file, t( 'The file is in the table: %s.', counted( file.rows.length, file.rows[ 0 ].length ) ) + ( file.cut ? ' ' + t( 'The rest was too long to fit.' ) : '' ) ) );
 	function toFile() {
 		const quote = ( x ) => ( /[",\n]/.test( x ) ? '"' + x.replace( /"/g, '""' ) + '"' : x );
@@ -1292,6 +1365,13 @@
 		watchers.push( () => ( badge.hidden = ! column().star || ! S.data.headings ) );
 		const foldBox = control( { key: 'col_fold', type: 'segmented', label: t( 'In Fold' ), choices: [ { value: '', label: t( 'Automatic' ) }, { value: 'stay', label: t( 'Stays' ) }, { value: 'open', label: t( 'Opens' ) } ] }, () => column().fold || '', give( 'fold' ) );
 		watchers.push( () => ( foldBox.hidden = ! Object.values( LAYOUT ).some( ( key ) => S.data[ key ] === 'fold' ) ) );
+		// A column under the one before it: not the first, which has none before it.
+		const under = control( { key: 'col_under', type: 'toggle', label: t( 'Under the column before' ), help: t( 'Smaller, under its words, on every screen: a detail under a name.' ) }, () => !! column().under, give( 'under' ) );
+		watchers.push( () => ( under.hidden = Math.min( S.cell[ 1 ], wide() - 1 ) === 0 ) );
+		// Words as labels: not for the names of the rows, which are always words of their own.
+		const labels = control( { key: 'col_labels', type: 'segmented', label: t( 'Words as labels' ), choices: [ { value: '', label: t( 'Automatic' ) }, { value: 'yes', label: t( 'Always' ) }, { value: 'no', label: t( 'Never' ) } ], help: t( 'A few words that come again, such as Adults and Children, each in a colour of its own.' ) }, () => column().labels || '', give( 'labels' ) );
+		// Nor for a column an add-on already colours by value: one way of colouring at a time.
+		watchers.push( () => ( labels.hidden = ( !! S.data.rowhead && Math.min( S.cell[ 1 ], wide() - 1 ) === 0 ) || !! column().tone ) );
 		const giveTotal = ( value ) => change( () => {
 			column().total = value;
 			// A total needs a last row to be in.
@@ -1319,6 +1399,34 @@
 			siteTitle.textContent = fromSite() ? D.sources[ S.data.source.type ].title || '' : '';
 			siteSays.textContent = siteNote();
 		} );
+		// The row of the cell chosen: it can stand out, with a few words beside its name.
+		const rowAt = () => Math.min( painting().r1, rows().length - 1 );
+		const rowOf = ( key ) => ( howOf( rowAt(), -1 ) || {} )[ key ] || '';
+		const giveRow = ( key ) => ( value ) => change( () => {
+			const r = rowAt();
+			const at = S.data.paint.findIndex( ( x ) => x[ 0 ] === r && x[ 1 ] === -1 );
+			const how = at < 0 ? {} : S.data.paint[ at ][ 2 ];
+			value ? ( how[ key ] = value ) : delete how[ key ];
+			if ( key === 'star' && ! value ) {
+				delete how.flag; // its words go with it
+			}
+			if ( at < 0 && Object.keys( how ).length ) {
+				S.data.paint.push( [ r, -1, how ] );
+			} else if ( at > -1 && ! Object.keys( how ).length ) {
+				S.data.paint.splice( at, 1 );
+			}
+		}, 'row.' + key + rowAt() );
+		const rowTitle = h( 'h3', {} );
+		const rowStar = control( { key: 'row_star', type: 'toggle', label: t( 'Make this row stand out' ), help: t( 'A bestseller, an offer, the plan you suggest: it is marked in every layout.' ) }, () => !! rowOf( 'star' ), giveRow( 'star' ) );
+		const rowFlag = control( { key: 'row_flag', type: 'text', label: t( 'Words beside it' ), help: t( 'For example: Bestseller, New, Today.' ) }, () => rowOf( 'flag' ), giveRow( 'flag' ) );
+		rowFlag.querySelector( 'input' ).maxLength = 30;
+		const rowBox = h( 'div', { class: 'tsl-s-plain' }, rowTitle, rowStar, rowFlag );
+		watchers.push( () => {
+			const r = rowAt();
+			rowTitle.textContent = t( 'Row %d', r + 1 );
+			rowBox.hidden = S.pick === 'col' || ( !! S.data.headings && r === 0 ) || rows().length < 2;
+			rowFlag.hidden = ! rowOf( 'star' );
+		} );
 		return [
 			siteBox,
 			h( 'div', { class: 'tsl-s-plain' }, what,
@@ -1327,16 +1435,19 @@
 				control( { key: 'cell_align', type: 'segmented', label: t( 'Place' ), choices: [ { value: '', label: t( 'Automatic' ) }, { value: 'start', label: t( 'Start' ) }, { value: 'center', label: t( 'Centre' ) }, { value: 'end', label: t( 'End' ) } ] }, () => paintOf( 'align' ), dye( 'align' ) ),
 				h( 'p', { class: 'tsl-s-help', text: t( 'Drag over the cells to choose several. Click a letter or a number for a whole column or row.' ) } )
 			),
+			rowBox,
 			h( 'div', { class: 'tsl-s-plain' }, title,
 				...columnParts( [
 					[ 0, control( { key: 'col_align', type: 'segmented', label: t( 'Place' ), choices: [ { value: '', label: t( 'Start' ) }, { value: 'center', label: t( 'Centre' ) }, { value: 'end', label: t( 'End' ) } ], help: t( 'Numbers and prices read better at the end.' ) }, () => column().align, give( 'align' ) ) ],
 					[ 0, control( { key: 'col_width', type: 'range', label: t( 'Width' ), min: 0, max: 600, unit: 'px', nullable: true }, () => column().width || null, give( 'width' ) ) ],
 					[ 0, control( { key: 'col_star', type: 'toggle', label: t( 'Make this column stand out' ) }, () => column().star, give( 'star' ) ) ],
+					[ 0, under, true ],
+					[ 0, labels ],
 					[ 0, badge, true ],
 					[ 1, screensBox() ],
 					[ 1, foldBox, true ],
 					[ 2, control( { key: 'col_total', type: 'segmented', label: t( 'In the last row' ), choices: [ { value: '', label: t( 'Nothing' ) }, { value: 'sum', label: t( 'Total' ) }, { value: 'average', label: t( 'Average' ) } ] }, () => column().total || '', giveTotal ) ],
-					[ 0, control( { key: 'col_allergens', type: 'toggle', label: t( 'Allergens in this column' ), help: t( 'Write gluten, milk, nuts or the numbers 1 to 14: they show as icons, with a key under the table.' ) }, () => !! column().allergens, give( 'allergens' ) ) ],
+					[ 2, control( { key: 'col_group', type: 'toggle', label: t( 'Group the rows by this column' ), help: t( 'Each value becomes a title with its rows under it, and the column hides.' ) }, () => !! column().group, ( value ) => change( () => S.data.cols.forEach( ( x, c ) => ( x.group = !! value && c === Math.min( S.cell[ 1 ], wide() - 1 ) ) ), 'col.group' ) ) ],
 					// What an add-on adds to a column: controls as the others, kept in the column, in the part its key says.
 					...( D.columnControls || [] ).map( ( c ) => {
 						const node = control( Object.assign( {}, c, { key: 'col_' + c.key } ), () => column()[ c.key ] ?? ( c.default ?? '' ), give( c.key ) );
@@ -1348,7 +1459,9 @@
 			),
 			P.groupBox( t( 'Spreadsheet' ), [
 				h( 'p', { class: 'tsl-s-help', text: t( 'Copy cells in Excel or Google Sheets and paste them in a cell: the table grows by itself.' ) } ),
+				h( 'p', { class: 'tsl-s-help', text: t( 'A cell that begins with = works out a number, as in Excel: =B2*C2, =SUM(B2:B9), =AVERAGE(B2:B9).' ) } ),
 				h( 'div', { class: 'tsl-t-pair' }, btn( t( 'Open a file' ), { title: t( 'Excel or CSV' ), onclick: fromFile }, 'import' ), btn( t( 'Save CSV' ), { onclick: toFile }, 'export' ) ),
+				btn( t( 'From a link' ), { title: t( 'Google Sheets, Dropbox, OneDrive' ), onclick: fromLink }, 'link' ),
 				h( 'div', { class: 'tsl-s-field' }, h( 'label', { class: 'tsl-s-label', for: 'tsl-t-sample', text: t( 'Start from an example' ) } ), sample, h( 'p', { class: 'tsl-s-help', text: t( 'It replaces what is in the table. Undo brings it back.' ) } ) ),
 				// What an add-on keeps of the table (its versions, for example): a list, and the one chosen is the table again.
 				...( D.pickers || [] ).map( ( x ) => btn( x.name, { onclick: () => askPicker( x ) }, x.icon || 'plus' ) ),
@@ -1548,7 +1661,7 @@
 		col ? set( -1, b.c1, value ) : set( b.r1, -1, value );
 	}
 	/** Rows (0) or columns (1) change place: the joined cells and the colours go with them. to( i ) is the new place, null if it is gone. */
-	function shift( axis, to, grow ) {
+	function shift( axis, to, grow, joined = -1, skip = [] ) {
 		const spans = [];
 		S.data.spans.forEach( ( x ) => {
 			const from = x[ axis ];
@@ -1569,11 +1682,78 @@
 			}
 		} );
 		S.data.spans = spans;
+		follow( axis, to, joined, skip );
 		S.data.paint = S.data.paint.map( ( x ) => {
 			const next = [ x[ 0 ], x[ 1 ], x[ 2 ] ];
 			next[ axis ] = x[ axis ] < 0 ? x[ axis ] : to( x[ axis ] );
 			return next;
 		} ).filter( ( x ) => x[ axis ] !== null );
+	}
+	/** A cell named in a formula, B12 or $B$12, and a range of them, B2:B9. */
+	const NAMED = /(?<![A-Za-z$])(\$?)([A-Za-z]{1,2})(\$?)(\d+)(?::(\$?)([A-Za-z]{1,2})(\$?)(\d+))?(?![A-Za-z(\d])/g;
+	const colOf = ( letters ) => [ ...letters.toUpperCase() ].reduce( ( n, l ) => n * 26 + l.charCodeAt( 0 ) - 64, 0 ) - 1;
+	const isFormula = ( cell ) => typeof cell === 'string' && /^\s*=./.test( cell ) && ! /^\s*=+\s*$/.test( cell );
+	/**
+	 * The cells each formula names, moved with their rows or columns as a spreadsheet does: a total over B2:B9 takes
+	 * in a row added in between and shrinks when one goes; a cell named alone that is deleted makes its formula
+	 * say it cannot be worked out.
+	 */
+	function follow( axis, to, joined, skip = [] ) {
+		rows().forEach( ( row, at ) => row.forEach( ( cell, c ) => {
+			if ( ! isFormula( cell ) ) {
+				return;
+			}
+			const join = skip.includes( at ) ? -1 : joined; // a duplicated row does not take in its own copy
+			row[ c ] = cell.replace( NAMED, ( all, d1, c1, d2, r1, d3, c2, d4, r2 ) => {
+				const a = [ colOf( c1 ), Number( r1 ) - 1 ];
+				const b = c2 === undefined ? a : [ colOf( c2 ), Number( r2 ) - 1 ];
+				const i = axis === 0 ? 1 : 0;
+				const lo = Math.min( a[ i ], b[ i ] );
+				const hi = Math.max( a[ i ], b[ i ] );
+				let kept = [];
+				if ( hi - lo <= 5000 ) {
+					for ( let p = lo; p <= hi; p++ ) {
+						const n = to( p );
+						if ( n !== null ) {
+							kept.push( n );
+						}
+					}
+				} else { // a long range: only its two ends, each moved to the nearest row that is still there
+					let p = lo;
+					let q = hi;
+					while ( p <= hi && to( p ) === null ) {
+						p++;
+					}
+					while ( q >= lo && to( q ) === null ) {
+						q--;
+					}
+					kept = p <= q ? [ to( p ), to( q ) ] : [];
+				}
+				if ( ! kept.length || ( c2 === undefined && to( a[ i ] ) === null ) ) {
+					return '#REF';
+				}
+				const low = Math.min( ...kept );
+				// A row added just under a list is in its total: a range ending just above it takes it in.
+				const top = Math.max( ...kept ) === join - 1 && lo < hi ? join : Math.max( ...kept );
+				const from = [ ...a ];
+				const end = [ ...b ];
+				// Each end keeps its own $ and letter: a range written upside down stays upside down.
+				from[ i ] = c2 === undefined ? kept[ 0 ] : a[ i ] <= b[ i ] ? low : top;
+				end[ i ] = a[ i ] <= b[ i ] ? top : low;
+				const name = ( at, dc, dr ) => dc + letter( at[ 0 ] ) + dr + ( at[ 1 ] + 1 );
+				return c2 === undefined ? name( from, d1, d2 ) : name( from, d1, d2 ) + ':' + name( end, d3, d4 );
+			} );
+		} ) );
+	}
+	/**
+	 * A row copied below its own: its formulas name the cells of the copy, as pasting one row lower does. The
+	 * rows under the copy already moved down with it, so only the cells named up to the copied row move.
+	 */
+	function lower( r ) {
+		rows()[ r ] = rows()[ r ].map( ( cell ) => ( isFormula( cell ) ? cell.replace( NAMED, ( all, d1, c1, d2, r1, d3, c2, d4, r2 ) => {
+			const one = ( dc, col, dr, row ) => dc + col + dr + ( ! dr && Number( row ) <= r ? Number( row ) + 1 : Number( row ) );
+			return c2 === undefined ? one( d1, c1, d2, r1 ) : one( d1, c1, d2, r1 ) + ':' + one( d3, c2, d4, r2 );
+		} ) : cell ) );
 	}
 	/** The words of joined cells are in the first: when that one goes, they pass to the next. */
 	function keepWords( axis, i ) {
@@ -1591,6 +1771,21 @@
 	const moved = ( from, to ) => ( i ) => ( i === from ? to : from < i && i <= to ? i - 1 : to <= i && i < from ? i + 1 : i );
 	/** The colours in the grid, as they will be. */
 	let dressed = '';
+	/** Under each formula in the grid, what it gives; a formula that cannot be worked out says so. */
+	function sums() {
+		const got = S.sums || {};
+		cells.forEach( ( row, r ) => row.forEach( ( el, c ) => {
+			const td = el.parentNode;
+			const is = /^\s*=./.test( ( S.data.rows[ r ] || [] )[ c ] || '' ) && ( r + ',' + c ) in got;
+			const said = is ? got[ r + ',' + c ] : '';
+			if ( is ) {
+				td.dataset.result = said ? '= ' + said : t( 'This formula cannot be worked out' );
+			} else {
+				delete td.dataset.result;
+			}
+			td.classList.toggle( 'is-wrong', is && ! said );
+		} ) );
+	}
 	function dress( all ) {
 		const sign = JSON.stringify( [ S.data.paint, S.data.cols, S.data.accent, S.data.foot, S.data.headings ] );
 		if ( ! all && sign === dressed ) {
@@ -1614,6 +1809,7 @@
 			const sum = S.data.foot && r === last && col.total;
 			sum ? ( el.dataset.hint = sum === 'sum' ? t( 'Total' ) : t( 'Average' ) ) : delete el.dataset.hint;
 		} ) );
+		sums();
 	}
 	function askStars( r, c ) {
 		let n = 5;
@@ -1673,7 +1869,7 @@
 		const input = h( 'input', { type: 'text', class: 'tsl-s-input tsl-t-code', id: 'tsl-t-code', maxlength: 600, value: /^\[.*\]$/s.test( was ) ? was : '', placeholder: '[add_to_cart id="12"]', spellcheck: 'false' } );
 		ask( t( 'Shortcode' ), [
 			h( 'div', { class: 'tsl-s-field' }, h( 'label', { class: 'tsl-s-label', for: 'tsl-t-code', text: t( 'Shortcode' ) } ), input,
-				h( 'p', { class: 'tsl-s-help', text: t( 'Of another plugin, for example the Buy button of a WooCommerce product. It takes the whole cell, and the preview shows what it makes.' ) } ) ),
+				h( 'p', { class: 'tsl-s-help', text: t( 'Of another plugin, such as the Buy button of a WooCommerce product. It fills the cell.' ) } ) ),
 		], () => {
 			const code = input.value.trim();
 			if ( /^\[[A-Za-z0-9_-]{2,60}[\s\S]*\]$/.test( code ) ) {
@@ -1884,7 +2080,7 @@
 	function addRow( at ) {
 		change( () => {
 			rows().splice( at, 0, Array( wide() ).fill( '' ) );
-			shift( 0, added( at ), true );
+			shift( 0, added( at ), true, at );
 		} );
 		focusCell( at, Math.min( S.cell[ 1 ], wide() - 1 ) );
 	}
@@ -1892,7 +2088,7 @@
 		change( () => {
 			rows().forEach( ( r ) => r.splice( at, 0, '' ) );
 			S.data.cols.splice( at, 0, blank() );
-			shift( 1, added( at ), true );
+			shift( 1, added( at ), true, at );
 		} );
 		focusCell( 0, at );
 	}
@@ -1925,7 +2121,8 @@
 			[ t( 'Duplicate' ), 'copy', () => {
 				change( () => {
 					rows().splice( r + 1, 0, [ ...rows()[ r ] ] );
-					shift( 0, added( r + 1 ), true );
+					shift( 0, added( r + 1 ), true, r + 1, [ r, r + 1 ] );
+					lower( r + 1 );
 					S.data.paint.filter( ( x ) => x[ 0 ] === r ).forEach( ( x ) => S.data.paint.push( [ r + 1, x[ 1 ], clone( x[ 2 ] ) ] ) );
 					S.data.spans.filter( ( x ) => x[ 0 ] === r && x[ 2 ] === 1 ).forEach( ( x ) => S.data.spans.push( [ r + 1, x[ 1 ], 1, x[ 3 ] ] ) );
 				} );

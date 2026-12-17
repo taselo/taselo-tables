@@ -28,7 +28,7 @@ It works without this step too. Put this folder in `wp-content/plugins/taselo-ta
 
 - `taselo-tables.php` – the plugin.
 - `includes/` – the PHP of the plugin: the panel, the cells, the block, the Elementor widget, the Divi module, the Bricks element and the copies from other table plugins (`includes/Import/`).
-- `layouts/` – the PHP and CSS of each layout: table, scroll, flip, cards, fold and pricing.
+- `layouts/` – the PHP and CSS of each layout: table, scroll, flip, cards, list, timeline, fold and pricing.
 - `blocks/` – the block (`block.json`).
 - `assets/js/` – the panel (`tsl-editor.js`), the reader of Excel files (`tsl-xlsx.js`, our own, it runs in the browser) and the table in the page (`tsl-tables.js`).
 - `assets/css/` – the styles.

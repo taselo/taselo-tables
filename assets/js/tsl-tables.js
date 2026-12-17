@@ -20,6 +20,12 @@
 		}
 	} )();
 	const plain = ( s ) => s.normalize( 'NFD' ).replace( /\p{M}/gu, '' ).toLowerCase();
+	/** What a cell says, without the second line another column puts under it (its own words are in that column). */
+	const said = ( c ) => {
+		const sub = c.querySelectorAll( '.tsl-tab__sub' );
+		const all = c.textContent;
+		return ( sub.length ? all.slice( 0, all.length - [ ...sub ].reduce( ( n, s ) => n + s.textContent.length, 0 ) ) : all ).trim();
+	};
 	const still = () => window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 
 	/** How many letters to change, add or take away to go from a to b; past most, it stops counting. */
@@ -174,13 +180,14 @@
 			this.wrap = tab.querySelector( '.tsl-tab__wrap' );
 			this.table = tab.querySelector( 'table' );
 			this.body = this.table.tBodies[ 0 ];
-			this.rows = [ ...this.body.rows ].map( ( tr, i ) => ( { tr, i, cells: [ ...tr.cells ].map( ( c ) => c.textContent.trim() ) } ) );
+			this.rows = [ ...this.body.rows ].map( ( tr, i ) => ( { tr, i, cells: [ ...tr.cells ].map( said ) } ) );
 			this.joined = [ ...this.body.querySelectorAll( '[rowspan]' ) ].map( ( cell ) => ( { cell, h: cell.rowSpan } ) );
 			this.col = -1;
 			this.way = 1;
 			this.page = 0;
 			this.per = Number( tab.dataset.per ) || 0;
 			this.tools();
+			this.groupTabs();
 			this.fold();
 			this.pictures();
 			this.galleries();
@@ -195,8 +202,104 @@
 			this.eye = new ResizeObserver( () => this.shade() );
 			this.eye.observe( this.box );
 			this.eye.observe( this.table );
-			if ( this.per ) {
+			if ( this.per || this.tabs ) {
+				this.quiet = true; // the first drawing is not news to say
 				this.draw();
+				this.quiet = false;
+			}
+		}
+
+		/**
+		 * Groups as tabs: a button for each title between the rows, above the table; the rows of one group show at
+		 * a time (rows before the first title, in none, show with every group). A search looks in every group.
+		 */
+		groupTabs() {
+			const { tab } = this;
+			// A table whose rows come a page at a time from the site (an add-on) has not got its groups here.
+			if ( ! tab.hasAttribute( 'data-tabs' ) || tab.hasAttribute( 'data-big' ) ) {
+				return;
+			}
+			let g = -1;
+			const names = [];
+			this.rows.forEach( ( r ) => {
+				if ( r.tr.classList.contains( 'is-band' ) ) {
+					names.push( r.tr.textContent.replace( /\s+/g, ' ' ).trim() );
+					r.band = true;
+					g++;
+				}
+				r.g = g;
+			} );
+			if ( names.length < 2 ) {
+				return;
+			}
+			const id = tab.id || 'tsl-tab-' + Math.random().toString( 36 ).slice( 2, 8 );
+			const bar = document.createElement( 'div' );
+			bar.className = 'tsl-tab__tabs';
+			bar.setAttribute( 'role', 'tablist' );
+			bar.setAttribute( 'aria-label', this.words.tabs || '' );
+			this.box.id = this.box.id || id + '-rows';
+			this.box.setAttribute( 'role', 'tabpanel' );
+			this.box.removeAttribute( 'aria-label' );
+			this.caption = ( this.box.getAttribute( 'aria-labelledby' ) || '' ).trim(); // the table's name stays, after its group
+			this.tabs = names.map( ( name, i ) => {
+				const b = document.createElement( 'button' );
+				b.type = 'button';
+				b.id = id + '-tab-' + i;
+				b.className = 'tsl-tab__tabbtn';
+				b.setAttribute( 'role', 'tab' );
+				b.setAttribute( 'aria-controls', this.box.id );
+				b.textContent = name;
+				b.addEventListener( 'click', () => this.showGroup( i ) );
+				b.addEventListener( 'keydown', ( e ) => {
+					const rtl = getComputedStyle( bar ).direction === 'rtl';
+					const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, Home: -Infinity, End: Infinity }[ e.key ];
+					if ( step === undefined ) {
+						return;
+					}
+					e.preventDefault();
+					const to = Math.abs( step ) === Infinity ? ( step < 0 ? 0 : names.length - 1 ) : ( i + step + names.length ) % names.length;
+					this.tabs[ to ].focus();
+					this.showGroup( to );
+				} );
+				bar.append( b );
+				return b;
+			} );
+			this.group = 0;
+			tab.classList.add( 'is-tabbed' );
+			this.wrap.before( bar );
+			this.markTabs();
+		}
+
+		showGroup( i ) {
+			if ( this.group === i && ! this.query ) {
+				return;
+			}
+			this.group = i;
+			this.page = 0;
+			// A search looks in every group: choosing a group ends it.
+			if ( this.query && this.search ) {
+				this.search.value = '';
+				this.query = '';
+				this.terms = null;
+			}
+			this.draw();
+		}
+
+		/** The tab chosen; none while a search looks in every group. */
+		markTabs() {
+			( this.tabs || [] ).forEach( ( b, i ) => {
+				const on = i === this.group && ! this.query;
+				b.setAttribute( 'aria-selected', String( on ) );
+				b.tabIndex = i === this.group ? 0 : -1;
+			} );
+			if ( this.tabs ) {
+				this.box.setAttribute( 'aria-labelledby', ( this.tabs[ this.group ].id + ' ' + ( this.caption || '' ) ).trim() );
+				// The widest the table has been: a group that needs more room keeps it for the others.
+				const w = Math.ceil( this.tab.offsetWidth );
+				if ( w > ( this.widest || 0 ) ) {
+					this.widest = w;
+					this.tab.style.minWidth = 'min(' + w + 'px, 100%)';
+				}
 			}
 		}
 
@@ -208,6 +311,9 @@
 		}
 
 		say( text ) {
+			if ( this.quiet ) {
+				return;
+			}
 			this.status = this.status || this.tab.querySelector( '.tsl-tab__hidden[role="status"]' );
 			if ( this.status ) {
 				this.status.textContent = text;
@@ -461,19 +567,23 @@
 		/** In the Fold layout a row opens: its button, or a touch anywhere on it. */
 		fold() {
 			const { table } = this;
-			// Only the rows not done yet: this runs again when rows are put in again.
-			[ ...table.querySelectorAll( ':is(tbody, tfoot) tr:not(.is-folding)' ) ].forEach( ( tr ) => {
+			// Only the rows not done yet: this runs again when rows are put in again. Totals have nothing to open.
+			[ ...table.querySelectorAll( 'tbody tr:not(.is-folding, .is-sum)' ) ].forEach( ( tr ) => {
 				if ( ! tr.querySelector( '.is-fold:not(.is-empty)' ) ) {
 					return;
 				}
-				const cells = [ ...tr.cells ].filter( ( c ) => ! c.classList.contains( 'is-fold' ) );
+				const cells = [ ...tr.cells ].filter( ( c ) => ! c.classList.contains( 'is-fold' ) && ! c.classList.contains( 'is-gone' ) );
 				const place = cells.find( ( c ) => ! /\bno-/.test( c.className ) ) || cells[ 0 ];
 				const name = tr.querySelector( 'th' ) || place;
 				const b = document.createElement( 'button' );
 				b.type = 'button';
 				b.className = 'tsl-tab__more';
 				b.setAttribute( 'aria-expanded', 'false' );
-				b.setAttribute( 'aria-label', ( this.words.more || '' ) + ( name.textContent.trim() ? ': ' + name.textContent.trim() : '' ) );
+				// The name alone: not its second line, which the open row reads anyway.
+				const bare = name.cloneNode( true );
+				bare.querySelectorAll( '.tsl-tab__sub, .tsl-tab__hidden' ).forEach( ( x ) => x.remove() );
+				const said = bare.textContent.replace( /\s+/g, ' ' ).trim();
+				b.setAttribute( 'aria-label', ( this.words.more || '' ) + ( said ? ': ' + said : '' ) );
 				place.append( b );
 				tr.classList.add( 'is-folding' );
 			} );
@@ -538,9 +648,46 @@
 					return dir * ( isNumber ? x - y : collator.compare( x, y ) ) || a.i - b.i;
 				} );
 			}
+			const at = this.spots();
 			this.rows = list;
 			this.body.append( ...list.map( ( r ) => r.tr ) );
-			this.draw();
+			this.draw( at );
+		}
+
+		/** Where the rows in sight are now, so that they slide to where they go (glide). Nothing when motion is not wanted. */
+		spots() {
+			if ( still() ) {
+				return null;
+			}
+			const at = new Map();
+			for ( const r of this.rows ) {
+				if ( ! r.tr.hidden && at.size < 120 ) {
+					at.set( r.tr, r.tr.getBoundingClientRect() );
+				}
+			}
+			return at;
+		}
+
+		/** The rows that were in sight slide from where they were to their new place, instead of jumping. */
+		glide( at ) {
+			( at || new Map() ).forEach( ( was, tr ) => {
+				if ( tr.hidden ) {
+					return;
+				}
+				// A slide still going (typing fast in the search) stops first: its row is measured where it truly is,
+				// and the new slide starts from where the eye saw it (was), so nothing jumps.
+				if ( tr.glider ) {
+					tr.glider.cancel();
+					tr.glider = null;
+				}
+				const now = tr.getBoundingClientRect();
+				const x = was.left - now.left;
+				const y = was.top - now.top;
+				if ( Math.abs( x ) > 1 || Math.abs( y ) > 1 ) {
+					tr.glider = tr.animate( { transform: [ `translate(${ x }px, ${ y }px)`, 'none' ] }, { duration: 340, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' } );
+					tr.glider.onfinish = () => ( tr.glider = null );
+				}
+			} );
 		}
 
 		/** The menus where something is chosen. */
@@ -557,19 +704,22 @@
 			}
 		}
 
-		draw() {
+		draw( at = this.spots() ) {
 			this.loosen();
 			const chosen = this.chosen();
 			const apart = !! this.query || this.col > -1 || chosen.length > 0 || ( this.keep || [] ).length > 0;
-			const list = apart ? this.rows.filter( ( r ) => ! r.tr.classList.contains( 'is-band' ) ) : this.rows;
+			let list = apart ? this.rows.filter( ( r ) => ! r.tr.matches( '.is-band, .is-sum' ) ) : this.rows;
+			// Groups as tabs: the rows of the group chosen, without its title (the tab says it).
+			if ( this.tabs && ! this.query ) {
+				list = list.filter( ( r ) => ! r.band && ( r.g === this.group || r.g < 0 ) );
+			}
 			const text = ( r ) => r.plain ??= plain( r.cells.join( ' ' ) );
 			// A row an add-on takes away for today (class tsl-gone) is not found, so pages count only what shows.
 			const found = list.filter( ( r ) => ! r.tr.classList.contains( 'tsl-gone' ) && ( ! this.terms || this.terms.every( ( t ) => text( r ).includes( t ) ) )
 				// A menu with more than one choice (an add-on can make it so): any of them.
 				&& chosen.every( ( x ) => {
 					const has = ( r.tr.getAttribute( 'data-f' + x.dataset.col ) || '' ).split( ' ' );
-					// Allergens: the rows without any of them.
-					return x.hasAttribute( 'data-without' ) ? picked( x ).every( ( v ) => ! has.includes( v ) ) : picked( x ).some( ( v ) => has.includes( v ) );
+					return picked( x ).some( ( v ) => has.includes( v ) );
 				} )
 				// The rules of an add-on (this.keep: functions of a row), all of them.
 				&& ( this.keep || [] ).every( ( keep ) => keep( r.tr ) ) );
@@ -585,10 +735,12 @@
 				if ( ! r.tr.hidden ) {
 					r.tr.classList.toggle( 'is-odd', n++ % 2 === 1 );
 					if ( was && ! calm && n < 80 ) {
-						r.tr.animate( { opacity: [ 0, 1 ] }, { duration: 200, easing: 'ease-out' } );
+						r.tr.animate( { opacity: [ 0, 1 ] }, { duration: 260, easing: 'ease-out' } );
 					}
 				}
 			} );
+			this.glide( at );
+			this.markTabs();
 			const fill = ( text, ...v ) => ( text || '' ).replace( /%(\d)\$d|%d/g, ( m, i ) => v[ i ? i - 1 : 0 ] );
 			if ( this.pages ) {
 				this.pages.hidden = pages < 2;
@@ -623,6 +775,7 @@
 				this.say( found.length ? fill( this.words.found, found.length ) : none.firstElementChild.textContent + ( near ? ' ' + maybe.textContent : '' ) );
 			}
 			this.shade();
+			setTimeout( () => this.shade(), 450 ); // again once rows that slide have their place
 		}
 
 		shade() {

@@ -49,7 +49,7 @@ final class Editor {
 				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
 			)
 		);
-		foreach ( array( 'preview', 'draft', 'discard', 'create', 'copy', 'rename', 'trash', 'styles', 'import', 'folder' ) as $name ) {
+		foreach ( array( 'preview', 'draft', 'discard', 'create', 'copy', 'rename', 'trash', 'styles', 'import', 'folder', 'fetch' ) as $name ) {
 			register_rest_route(
 				'taselo/v1',
 				'/tables/' . $name,
@@ -86,6 +86,12 @@ final class Editor {
 	public function preview( WP_REST_Request $request ): WP_REST_Response {
 		$clean = $this->plugin->clean( (array) $request->get_param( 'data' ) );
 		$out   = array( 'html' => $clean['rows'] ? '<tsl-tables class="tsl tsl-block-tables"><div class="tsl-body">' . $this->plugin->render_html( $clean, $clean ) . '</div></tsl-tables>' : '' );
+		// What each formula gives: the grid shows it under the formula.
+		$cells = (array) apply_filters( 'taselo_tables_render_cells', $clean );
+		$sums  = Formulas::results( (array) ( $cells['rows'] ?? $clean['rows'] ) );
+		if ( $sums ) {
+			$out['sums'] = $sums;
+		}
 		// Rows an add-on brings from elsewhere: the panel shows them in its cells too, as the add-on wants them there.
 		if ( ! empty( $clean['source'] ) ) {
 			$shown       = (array) apply_filters( 'taselo_tables_render_data', $clean );
@@ -184,6 +190,29 @@ final class Editor {
 			$wanted[ sanitize_key( (string) $key ) ] = array_map( 'strval', array_filter( (array) $ids, 'is_scalar' ) );
 		}
 		return $this->lists( $from->bring( $wanted, sanitize_key( (string) $request->get_param( 'folder' ) ) ) + array( 'import' => $from->tables() ) );
+	}
+
+	/**
+	 * A file of cells at an address, read once: a sheet of Google Sheets, a file on Dropbox, OneDrive or SharePoint,
+	 * an .xlsx or .csv on a site. The site fetches it (a browser may not read another site), and the panel reads it
+	 * as it reads a file that is opened. Nothing stays linked: the table is a copy.
+	 */
+	public function fetch( WP_REST_Request $request ): WP_REST_Response {
+		$url = trim( (string) $request->get_param( 'url' ) );
+		if ( ! preg_match( '~^https?://~i', $url ) || '' === esc_url_raw( $url, array( 'http', 'https' ) ) ) {
+			return $this->wrong( 'taselo_link', __( 'Paste the whole address, beginning with https://', 'taselo-tables' ), 400 );
+		}
+		$got = wp_safe_remote_get(
+			Link::file( $url ),
+			array(
+				'timeout'             => 15,
+				'redirection'         => 5,
+				'limit_response_size' => Link::MOST,
+				'headers'             => array( 'Accept' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, text/csv, text/plain;q=0.8, */*;q=0.5' ),
+			)
+		);
+		$read = Link::read( $got, $url );
+		return '' !== $read['error'] ? $this->wrong( 'taselo_link', $read['error'], 400 ) : new WP_REST_Response( $read );
 	}
 
 	/** Folders: a new one, another name, away with it, or a table in it. */
@@ -287,7 +316,7 @@ final class Editor {
 					'items' => array(
 						__( 'Tables and rows without limits', 'taselo-tables' ),
 						__( 'Write them like a spreadsheet; paste from Excel, or open an .xlsx or a CSV file', 'taselo-tables' ),
-						__( 'Six layouts, one for each screen: Table, Scroll, Flip, Cards, Fold and Pricing', 'taselo-tables' ),
+						__( 'Eight layouts, one for each screen: Table, Scroll, Flip, Cards, List, Timeline, Fold and Pricing', 'taselo-tables' ),
 						__( 'Joined cells, colours, labels, ticks, stars and a row of totals', 'taselo-tables' ),
 						__( 'Order, search, menus to filter, and pages', 'taselo-tables' ),
 						__( 'Pictures, links and buttons in the cells', 'taselo-tables' ),
@@ -329,6 +358,7 @@ final class Editor {
 			'layouts'    => $layouts,
 			'icons'      => Cells::ICONS,
 			'styleKeys'  => Plugin::style_keys(),
+			'when'       => Cells::when_pattern(), // the dates of Timeline, in the language of the site, as the page reads them
 			'yours'      => self::yours(), // the colours of the site, chosen in Settings, as a quick style
 			// The words of the quick styles' drawings while the table is still empty: a price list, and plans for Pricing.
 			'sample'     => array(

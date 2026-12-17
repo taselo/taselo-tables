@@ -4,7 +4,7 @@ Tags: table, responsive table, price list, size chart, tables
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,32 +14,40 @@ Every table on every screen. Write it like a spreadsheet, choose a layout for ea
 
 Taselo Tables makes tables that people can read on a phone. You write the table like a spreadsheet and choose a layout for the computer, one for the tablet and one for the phone. The preview is your real site, at the real width of each screen.
 
-For price lists, restaurant menus, size charts, opening hours and product details: an example of each is ready to change.
+For price lists, size charts, opening hours and product details: an example of each is ready to change.
 
 The first time, four steps take you from a new table to a page that shows it, and tick themselves as you go.
 
-**Six layouts, one for each screen**
+**Eight layouts, one for each screen**
 
 * **Table**: the table as you write it.
 * **Scroll**: it goes sideways under the finger, and its first column stays.
 * **Flip**: the headings go down the side and stay, and each row becomes a column.
 * **Cards**: each row becomes a card: the picture, the name and the price first, the rest under them.
+* **List**: each row is a line, as in booking apps: the picture, the name with the rest under it, the price at the end.
+* **Timeline**: each row is a moment on a line, its date beside the dot: events, courses, the story of the shop.
 * **Fold**: some columns stay, and a touch on a row opens the rest.
 * **Pricing**: each column becomes a plan. On a phone the plans are one under the other.
 
 There are no fields to fill in: each layout reads your columns by itself, and under its name the panel says what it took, such as the title, the picture and the price of each card. A column can also be hidden on a computer, a tablet or a phone.
 
-Each layout has three quick styles, drawn with the words of your own table: one click sets the lines, the colours and the corners, and you can change anything after. Eighteen in all, and My styles keeps yours. Your colours, in every layout, takes the colours of your site, chosen once in Settings for tables and galleries alike.
+Each layout has three quick styles, drawn with the words of your own table: one click sets the lines, the colours and the corners, and you can change anything after. Twenty-one in all, and My styles keeps yours. Your colours, in every layout, takes the colours of your site, chosen once in Settings for tables and galleries alike.
 
 **Write it like a spreadsheet**
 
 * Copy cells in Excel or Google Sheets and paste them.
+* Formulas as in Excel: =B2*C2, =SUM(B2:B9), =AVERAGE(B2:B9), ROUND, MIN, MAX.
 * Open an Excel (.xlsx) or CSV file, or save the table as CSV. The file is read in your browser.
+* Copy a table from a link: a sheet of Google Sheets, a file on Dropbox or OneDrive, an Excel or CSV file on a site.
 * Menus to filter the rows: by material, by size, by day, by any column you choose.
-* Allergens for restaurant menus: write them in a column, gluten, milk, nuts, or as their numbers from 1 to 14, and each shows as an icon, with a key under the table. Visitors leave dishes out: Without gluten.
+* Rows in groups: a row merged across the table is the title of the rows under it, or choose a column and each of its values becomes a title by itself: Cuts, Colour, Children. The groups can also be tabs above the table.
 * Folders, when the tables become many.
 * Drag rows and columns by their heading. Undo and redo.
 * Bold, links, buttons and pictures in the cells.
+* Cells that dress by themselves: an email, a telephone number and a web address can be clicked, units are quieter than their numbers, prices are firmer.
+* A column under another one, small: a note under the name of a service.
+* Words that come again, such as Adults and Children, become labels with a colour each.
+* A row can stand out, with a word beside it such as Bestseller; a note goes under the table.
 * Icons in the words: telephone, email, place, time, delivery, payment and more, in the colour of the text.
 * The shortcode of another plugin in a cell, for example the Buy button of a WooCommerce product.
 
@@ -78,7 +86,13 @@ The tables are real HTML tables, readable by screen readers and search engines, 
 
 == External services ==
 
-This plugin does not connect to any outside service. Tables, their pictures and the plugin's files are all served by your own site.
+Tables, their pictures and the plugin's files are all served by your own site: visitors' browsers never connect to an outside service because of this plugin.
+
+From a link (New table → From a link, or Data → From a link) is the only time the plugin connects to another site, and only when someone who edits tables chooses it. Your site then fetches, once, the address that person pastes, and nothing else is sent: no data about the site or its visitors. The address can be of any site; these ones are read as follows:
+
+* Google Sheets (docs.google.com): the sheet is fetched as an Excel file. [Terms](https://policies.google.com/terms), [privacy](https://policies.google.com/privacy).
+* Dropbox (dropbox.com): the shared file is fetched. [Terms](https://www.dropbox.com/terms), [privacy](https://www.dropbox.com/privacy).
+* Microsoft OneDrive and SharePoint (1drv.ms, onedrive.live.com, api.onedrive.com, sharepoint.com): the shared file is fetched. [Terms](https://www.microsoft.com/servicesagreement), [privacy](https://privacy.microsoft.com/privacystatement).
 
 The file assets/engine/tsl-lightbox.js is shared with Taselo Gallery, which uses it when both plugins are installed; Taselo Tables never loads it. The video and share addresses in it (YouTube, Vimeo, Dailymotion, TikTok and the share pages of social networks) are used only by a gallery, when a visitor plays a video or shares a photo.
 
@@ -98,7 +112,7 @@ No.
 
 = Can I copy my tables from another plugin? =
 
-Yes, from TablePress, Ninja Tables and wpDataTables (those of wpDataTables for administrators). Open Taselo → Tables: if one of them has tables on this site, the panel offers to copy them. Theirs are not touched. Tables that show a file, a database or a service from elsewhere cannot be copied. Formulas are copied as they are written, without being calculated.
+Yes, from TablePress, Ninja Tables and wpDataTables (those of wpDataTables for administrators). Open Taselo → Tables: if one of them has tables on this site, the panel offers to copy them. Theirs are not touched. Tables that show a file, a database or a service from elsewhere cannot be copied. Formulas are copied as they are and keep working: SUM, AVERAGE, MIN, MAX, ROUND and the sums between cells.
 
 = Which columns does each layout use? =
 
@@ -127,6 +141,22 @@ Our JavaScript and CSS files are minified one by one, under the same names, with
 7. Plans, side by side.
 
 == Changelog ==
+
+= 1.1.0 =
+* New: From a link. Paste the address of a sheet of Google Sheets, a file on Dropbox or OneDrive, or an Excel or CSV file, and the table is copied from it.
+* New: Groups as tabs. A button for each group above the table, such as Women, Men, Children: visitors see one group at a time.
+* New: Make this row stand out, with a few words beside its name (Bestseller, New, Today), in every layout.
+* New: Note under the table, such as Prices include VAT.
+* New: Formulas, as in Excel. A cell that begins with = works out a number: =B2*C2, =SUM(B2:B9), =AVERAGE(B2:B9), ROUND, MIN, MAX and more. The panel shows the result under each formula, and formulas follow the rows and columns you add, move or delete.
+* New layout, Timeline: each row is a moment on a line, with its date. On a computer the moments go both sides of the line, or one side; on a phone, one side. A new example, Events, starts one.
+* New layout, List: each row is a line, as in booking apps. The picture at the start, the name with the rest under it, the price at the end.
+* New: Under the column before. A column shows small under another one, such as a note under the name of a service.
+* New: Words as labels. A column of a few words that come again shows each in a colour of its own, by itself.
+* New: Rows apart, in Lines. Each row is a strip of its own; the quick styles Soft, Mint and Booking use it.
+* Cells dress by themselves: an email, a telephone number and a web address can be clicked, with their icon; units are quieter than their numbers; prices are firmer; an empty cell shows a dash.
+* Rows slide to their new place when they are ordered, searched or filtered.
+* New: Group the rows by this column. Each value becomes a title with its rows under it, in every layout.
+* In Fold, totals show their numbers at once.
 
 = 1.0.0 =
 * First version.

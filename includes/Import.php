@@ -92,7 +92,7 @@ final class Import {
 					$made[ $key ][ $table['id'] ] = $ours;
 					++$count;
 					foreach ( $data['rows'] as $row ) {
-						$sums += count( array_filter( $row, static fn( $cell ): bool => str_starts_with( (string) $cell, '=' ) ) );
+						$sums += count( array_filter( $row, static fn( $cell ): bool => Formulas::is( (string) $cell ) && ! Formulas::knows( (string) $cell ) ) ); // formulas kept; only those not read
 					}
 				}
 			}

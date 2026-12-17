@@ -1967,6 +1967,12 @@ body.tsl-theme-dark .tsl-editor {
 	.tsl-s-bar {
 		padding: 8px 12px;
 	}
+	/* The list of a plugin on a phone: its main button (New gallery, New table…) comes first, across the bar. */
+	.tsl-s-bar--home .tsl-s-actions > .tsl-s-btn--main {
+		order: -1;
+		flex: 1 0 100%;
+		justify-content: center;
+	}
 	/* On a phone the list comes up from the bottom. */
 	.tsl-editor .tsl-s-menu__more {
 		width: 44px;
@@ -2423,9 +2429,13 @@ body.tsl-theme-dark .tsl-editor {
 	}
 }
 
-/* The last line of a sentence is never one word alone. */
-.tsl-editor :is(p, h3, label, .tsl-s-help, .tsl-s-label) {
+/* The last line of a sentence is never one word alone. Help is one to three lines, where pretty may still leave one
+   word at the end (Chrome): there the lines are balanced. */
+.tsl-editor :is(p, h3, label, .tsl-s-label) {
 	text-wrap: pretty;
+}
+.tsl-editor .tsl-s-help {
+	text-wrap: balance;
 }
 /* A phone: the bar of WordPress goes away with the page, so the tabs stay at the very top, with nothing seen over them. */
 @media (max-width: 600px) {

@@ -72,3 +72,9 @@
 }
 [dir="rtl"] .tsl-here[data-photo="above"] .tsl-tab__slide svg { transform: scaleX(-1); }
 
+
+/* Automatic width: rows that open, cards and lines take the whole width they have, not the width of their words. */
+.tsl-here.tsl-tab--fit { width: auto; }
+/* A card that stands out: its border in the accent. */
+.tsl-here .tsl-tab__table tbody tr.is-featured { border-color: var(--tab-accent); box-shadow: 0 0 0 1px var(--tab-accent); }
+.tsl-here .tsl-tab__table tbody tr.is-featured > :first-child:not(.is-star) { box-shadow: none; }

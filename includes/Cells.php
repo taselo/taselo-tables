@@ -85,6 +85,10 @@ final class Cells {
 			// Another plugin's HTML: only the tags and attributes a table may hold.
 			return '<span class="tsl-tab__code">' . wp_kses( $made, Plugin::instance()->block()->allowed_html() ) . '</span>';
 		}
+		$tidy = self::tidy( $text );
+		if ( null !== $tidy ) {
+			return $tidy;
+		}
 		$lines = explode( "\n", $text );
 		if ( 1 === count( $lines ) || count( preg_grep( self::POINT, $lines ) ?: array() ) < 2 ) {
 			return self::inline( $text );
@@ -116,6 +120,74 @@ final class Cells {
 		}
 		$end();
 		return $out;
+	}
+
+	/**
+	 * A cell that is only an email, a telephone number, a web address or a number with its unit dresses by itself:
+	 * the first three can be clicked, with their icon; the unit is quieter than the number ("45 min").
+	 * Null when the cell is something else, or has marks of its own.
+	 */
+	public static function tidy( string $text ): ?string {
+		$text = trim( $text );
+		if ( '' === $text || mb_strlen( $text ) > 80 || str_contains( $text, "\n" ) || preg_match( '~[*\[\]{}:★☆✓✔✗✘✕<>]~u', $text ) && ! preg_match( '~^https?://~i', $text ) ) {
+			return null;
+		}
+		$link = static function ( string $url, string $words, string $icon, bool $away = false ): string {
+			return '<a class="tsl-tab__link" href="' . esc_url( $url, array( 'http', 'https', 'mailto', 'tel' ) ) . '"' . ( $away ? ' target="_blank" rel="noopener"' : '' ) . '>' . self::icon( $icon ) . '<span>' . str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), esc_html( $words ) ) . '</span></a>';
+		};
+		if ( is_email( $text ) ) {
+			// It may go to a new line only after the @, never in the middle of a word.
+			return self::breaks( $link( 'mailto:' . $text, $text, 'mail' ) );
+		}
+		// Hours from – to ("09.00 – 18.00"): on one line.
+		if ( preg_match( '~^\d{1,2}[.:]\d\d\s*[-–]\s*\d{1,2}[.:]\d\d$~u', $text ) ) {
+			return '<span class="tsl-tab__keep">' . esc_html( $text ) . '</span>';
+		}
+		if ( self::is_phone( $text ) ) {
+			return $link( 'tel:' . preg_replace( '~[^\d+]~', '', $text ), $text, 'phone' );
+		}
+		if ( preg_match( '~^(?:https?://|www\.)[^\s/]+\.[^\s]{2,}$~i', $text ) ) {
+			$url = preg_match( '~^www\.~i', $text ) ? 'https://' . $text : $text;
+			$out = ! str_starts_with( $url, home_url() );
+			return self::breaks( $link( $url, (string) preg_replace( '~^https?://(www\.)?|/$~i', '', $text ), 'globe', $out ) );
+		}
+		// A number and its unit: "45 min", "120cm", "2,5 kg", "18 %", "21 °C", "100 m²". Not "2XL" nor "4K": a unit in capitals
+		// needs a space. Not "1st" nor "20 Jan": an order or a date.
+		if ( preg_match( '~^([-−+]?\d[\d.,\x27 ]*?)(\s?)(%|°[CF]?|\p{Ll}[\p{Ll}.]{0,5}[²³]?|(?<=\s)\p{L}[\p{L}.]{0,5}[²³]?)$~u', $text, $m ) && ! self::is_price( $text )
+			&& ! preg_match( '~^(st|nd|rd|th|jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun)\.?$~i', $m[3] ) ) {
+			// Letters always one space from the number, that never breaks: "80cm" and "88 cm" look the same. % and ° as written.
+			$gap = preg_match( '~^\p{L}~u', $m[3] ) ? '&nbsp;' : esc_html( $m[2] );
+			return '<span class="tsl-tab__num">' . esc_html( $m[1] ) . '</span>' . $gap . '<span class="tsl-tab__unit">' . esc_html( $m[3] ) . '</span>';
+		}
+		return null;
+	}
+
+	/** An email or an address goes to a new line only after its @ or its "www.", never in the middle of a word. */
+	private static function breaks( string $html ): string {
+		$at = (int) strrpos( $html, '<span>' ); // the words shown, not the address
+		return substr( $html, 0, $at ) . preg_replace( '~^(<span>[^<@]*@|<span>www\.)~i', '$1<wbr>', substr( $html, $at ) );
+	}
+
+	/**
+	 * A telephone number: it begins with +, 0 or a bracket, has 7 to 15 digits (9 at least with a country code), and
+	 * spaces, dashes or brackets between its groups; a number all in one piece only with + in front. Not a product code
+	 * ("0012345678"), an ISBN ("0-306-40615-2"), a share ("+1 250 000"), hours ("09.00 - 18.00") nor a date.
+	 */
+	private static function is_phone( string $text ): bool {
+		if ( ! preg_match( '~^(?:\+|0|\(\+?)[\d\s().\-]{6,22}$~', $text ) || preg_match( '~\d[.:]\d\d\s*[-–]|^\d{1,2}[.-]\d{1,2}[.-]\d{2,4}$~', $text ) ) {
+			return false;
+		}
+		$digits = preg_match_all( '~\d~', $text );
+		$world  = (bool) preg_match( '~^\(?\+~', $text );
+		if ( $digits < ( $world ? 9 : 7 ) || $digits > 15 ) {
+			return false;
+		}
+		$groups = preg_split( '~[\s.\-()]+~', trim( $text, '+( ' ), -1, PREG_SPLIT_NO_EMPTY );
+		if ( 1 === count( $groups ) ) {
+			return $world && $digits >= 10; // +442079460958
+		}
+		// Groups apart by spaces, dashes or brackets (dots alone are a number), and the last of two digits at least.
+		return (bool) preg_match( '~[\s\-()]~', ltrim( $text, '(+' ) ) && strlen( (string) end( $groups ) ) >= 2;
 	}
 
 	private static function stars( string $run ): string {
@@ -226,6 +298,58 @@ final class Cells {
 	}
 
 	/**
+	 * Whether a cell says when: a year (1998), a day (2027-03-01, 1/3/2027, 1 March, 14–16 March, 3 de mayo, Sat 14
+	 * June), an hour (10:00, 10.30, 9 am, Sat 10:00) or a span of them (9.00 – 17.00, Mon – Fri). For Timeline, which
+	 * puts it beside the line.
+	 */
+	public static function is_when( string $text ): bool {
+		$text = trim( self::plain( $text ) );
+		return '' !== $text && mb_strlen( $text ) <= 40 && 1 === preg_match( '~' . str_replace( '~', '\\~', self::when_pattern() ) . '~iu', $text );
+	}
+
+	/**
+	 * The pattern of is_when(), in words that PHP and JavaScript read alike: the panel uses the same one, with the
+	 * names of the months and days in the language of the site.
+	 */
+	public static function when_pattern(): string {
+		static $made = null;
+		if ( null !== $made ) {
+			return $made;
+		}
+		global $wp_locale;
+		// Whole names of months and days, or their short forms: "Mar" and "March" say when, "Mario" does not.
+		$names = array( 'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'jan', 'feb', 'mar', 'apr', 'jun', 'jul', 'aug', 'sep', 'sept', 'oct', 'nov', 'dec', 'mon', 'tue', 'tues', 'wed', 'thu', 'thur', 'thurs', 'fri', 'sat', 'sun' );
+		if ( $wp_locale ) {
+			foreach ( array( $wp_locale->month ?? array(), $wp_locale->month_abbrev ?? array(), $wp_locale->weekday ?? array(), $wp_locale->weekday_abbrev ?? array() ) as $list ) {
+				foreach ( (array) $list as $name ) {
+					$name = rtrim( mb_strtolower( trim( (string) $name ) ), '.' );
+					if ( mb_strlen( $name ) > 1 ) {
+						$names[] = $name;
+					}
+				}
+			}
+		}
+		$names = array_values( array_unique( $names ) );
+		usort( $names, static fn( string $a, string $b ): int => mb_strlen( $b ) <=> mb_strlen( $a ) ); // the longest first
+		$name = '(?:' . implode( '|', array_map( static fn( string $w ): string => (string) preg_replace( '~[.*+?^${}()|[\]\\/]~', '\\\\$0', $w ), $names ) /* escaped alike in PHP and JS */ ) . ')\.?(?!\p{L})';
+		$hour = '\d{1,2}(?:[:.h]\d{2})?\s?(?:am|pm)|\d{1,2}[:h]\d{2}|\d{1,2}h(?!\p{L})';
+		// A day without its month name: 2027-03-01, 2027/03/01, 1/3/2027 (a whole year), 1.3.2027 or 14.3.
+		$day  = '\d{4}[-/]\d{1,2}(?:[-/]\d{1,2})?|\d{1,2}/\d{1,2}/\d{2,4}|\d{1,2}\.\d{1,2}\.(?:\d{2,4})?';
+		// A day with its month name: 1 March, 1st of March 2027, 14. März, 3 de mayo, March 2027, March 14th, 2027.
+		$dated = '\d{1,2}(?:st|nd|rd|th|\.)?\s*(?:(?:of|de|di|du)\s+)?' . $name . '(?:\s*(?:de\s+)?\d{2,4})?|' . $name . '\s*\d{1,4}(?:st|nd|rd|th)?(?:,?\s*\d{4})?';
+		$one   = '(?:(?:' . $name . ',?\s*)?(?:' . $day . '|' . $dated . '|' . $hour . ')|(?:18|19|20)\d{2}|' . $name . ')';
+		$to    = '\s*(?:[-–—]|to|until|till|bis|à|a|al|au)\s*';
+		// A span: two of them, or two numbers before one month (14–16 March), or before am/pm (9–5, 10–2 pm).
+		$span  = '\d{1,2}' . $to . '\d{1,2}(?:st|nd|rd|th|\.)?\s*(?:(?:of|de|di)\s+)?' . $name . '(?:\s*\d{2,4})?';
+		// Hours with dots are hours in a span (9.00 – 17.00) or with am/pm: a lone 10.30 could be a price.
+		$dots  = '\d{1,2}\.\d{2}';
+		// Two bare numbers say hours only with days before them (Mon–Fri 9–5) or am/pm after (10–2 pm): 2–4 alone is not.
+		$days  = '(?:' . $name . '(?:' . $to . $name . ')?,?\s*)';
+		$made  = '^(?:' . $days . '?' . $one . '(?:' . $to . $one . ')?|' . $span . '|' . $days . '?' . $dots . $to . $dots . '|' . $days . '\d{1,2}' . $to . '\d{1,2}(?:\s?(?:am|pm))?|\d{1,2}' . $to . '\d{1,2}\s?(?:am|pm))$';
+		return $made;
+	}
+
+	/**
 	 * What a cell says, for the menus that filter: one thing, or one for each line or label.
 	 *
 	 * @return string[]
@@ -293,64 +417,93 @@ final class Cells {
 		return trim( html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 	}
 
+	/**
+	 * The number a cell says, and how it is written: "£1,250.50" is 1250.5 with "£" before it, two places, "." as the
+	 * point and groups of thousands. Null for a cell with no number, or a time or a date.
+	 *
+	 * @return array{value: float, before: string, after: string, places: int, mark: string, groups: bool}|null
+	 */
+	public static function amount( string $cell ): ?array {
+		global $wp_locale;
+		$point = $wp_locale->number_format['decimal_point'] ?? '.';
+		$cell  = self::plain( $cell );
+		// A time or a date is not a number to add.
+		if ( preg_match( '~\d\s*[:/]\s*\d|\d[.-]\d+[.-]\d~', $cell ) && ! preg_match( '~^\D*\d{1,3}([.,]\d{3})+(?!\d)~', $cell ) ) {
+			return null;
+		}
+		if ( ! preg_match( "~^([^\d\p{L}]*?(?:\p{Lu}{1,3}\s?)?)([-−]?)([^\d\p{L}\s]?)(\d[\d.,'   ]*)(.*)$~u", $cell, $m ) ) {
+			return null;
+		}
+		$n      = rtrim( $m[4], " .,'  " );
+		$tail   = substr( $m[4], strlen( $n ) ) . $m[5];
+		$n      = (string) preg_replace( "~['   ]~u", '', $n );
+		$dot    = strrpos( $n, '.' );
+		$comma  = strrpos( $n, ',' );
+		$here   = '';
+		$groups = false;
+		if ( false !== $dot && false !== $comma ) {
+			$here   = $dot > $comma ? '.' : ',';
+			$groups = true;
+		} elseif ( false !== $dot || false !== $comma ) {
+			$one    = false !== $dot ? '.' : ',';
+			$threes = (bool) preg_match( '~^\d{1,3}(\\' . $one . '\d{3})+$~', $n );
+			if ( substr_count( $n, $one ) > 1 || ( $threes && $one !== $point ) ) {
+				$groups = true;
+			} else {
+				$here = $one;
+			}
+		}
+		$places = '' !== $here ? strlen( $n ) - strrpos( $n, $here ) - 1 : 0;
+		$n      = str_replace( '' !== $here ? ( '.' === $here ? ',' : '.' ) : array( '.', ',' ), '', $n );
+		return array(
+			'value'  => ( '' !== $m[2] ? -1 : 1 ) * (float) str_replace( ',', '.', $n ),
+			'before' => $m[1] . $m[3],
+			'after'  => rtrim( $tail ),
+			'places' => $places,
+			'mark'   => '' !== $here ? $here : '',
+			'groups' => $groups,
+		);
+	}
+
+	/**
+	 * A number written as the cells it comes from are: their sign before and their unit after when they all have the
+	 * same, as many places as they have (or as the number needs, up to four), their point and their groups.
+	 *
+	 * @param float   $value The number.
+	 * @param array[] $from  What Cells::amount() says of each cell it comes from.
+	 */
+	public static function write( float $value, array $from, int $places = -1 ): string {
+		global $wp_locale;
+		$mark   = $wp_locale->number_format['decimal_point'] ?? '.';
+		$groups = abs( $value ) >= 10000;
+		$most   = 0;
+		foreach ( $from as $one ) {
+			$mark    = '' !== $one['mark'] ? $one['mark'] : $mark;
+			$groups  = $groups || $one['groups'];
+			$most    = max( $most, $one['places'] );
+		}
+		$places = min( 4, $places >= 0 ? $places : $most );
+		$same   = static function ( string $key ) use ( $from ): string {
+			$list = array_values( array_unique( array_filter( array_column( $from, $key ), static fn( string $x ): bool => '' !== $x ) ) );
+			return 1 === count( $list ) ? $list[0] : '';
+		};
+		$number = number_format( abs( $value ), $places, $mark, $groups ? ( ',' === $mark ? '.' : ',' ) : '' );
+		return ( round( $value, $places ) < 0 ? '−' : '' ) . $same( 'before' ) . $number . $same( 'after' );
+	}
+
 	/** The sum or the average of a column, written as its cells are: "£96", "45 min". Nothing if it has no numbers. */
 	public static function total( array $cells, string $how ): string {
-		global $wp_locale;
-		$point  = $wp_locale->number_format['decimal_point'] ?? '.';
-		$values = array();
-		$before = array();
-		$after  = array();
-		$mark   = $point;
-		$places = 0;
-		$groups = false;
-		foreach ( $cells as $cell ) {
-			$cell = self::plain( (string) $cell );
-			// A time or a date is not a number to add.
-			if ( preg_match( '~\d\s*[:/]\s*\d|\d[.-]\d+[.-]\d~', $cell ) && ! preg_match( '~^\D*\d{1,3}([.,]\d{3})+(?!\d)~', $cell ) ) {
-				continue;
-			}
-			if ( ! preg_match( "~^([^\d\p{L}]*?(?:\p{Lu}{1,3}\s?)?)([-−]?)([^\d\p{L}\s]?)(\d[\d.,'   ]*)(.*)$~u", $cell, $m ) ) {
-				continue;
-			}
-			$n      = rtrim( $m[4], " .,'  " );
-			$tail   = substr( $m[4], strlen( $n ) ) . $m[5];
-			$n      = (string) preg_replace( "~['   ]~u", '', $n );
-			$dot    = strrpos( $n, '.' );
-			$comma  = strrpos( $n, ',' );
-			$here   = '';
-			if ( false !== $dot && false !== $comma ) {
-				$here   = $dot > $comma ? '.' : ',';
-				$groups = true;
-			} elseif ( false !== $dot || false !== $comma ) {
-				$one    = false !== $dot ? '.' : ',';
-				$threes = (bool) preg_match( '~^\d{1,3}(\\' . $one . '\d{3})+$~', $n );
-				if ( substr_count( $n, $one ) > 1 || ( $threes && $one !== $point ) ) {
-					$groups = true;
-				} else {
-					$here = $one;
-				}
-			}
-			if ( '' !== $here ) {
-				$mark   = $here;
-				$places = max( $places, strlen( $n ) - strrpos( $n, $here ) - 1 );
-			}
-			$n        = str_replace( '' !== $here ? ( '.' === $here ? ',' : '.' ) : array( '.', ',' ), '', $n );
-			$values[] = ( '' !== $m[2] ? -1 : 1 ) * (float) str_replace( ',', '.', $n );
-			$before[] = $m[1] . $m[3];
-			$after[]  = rtrim( $tail );
-		}
-		if ( ! $values ) {
+		$from = array_values( array_filter( array_map( static fn( $cell ): ?array => self::amount( (string) $cell ), $cells ) ) );
+		if ( ! $from ) {
 			return '';
 		}
-		$sum = array_sum( $values );
+		$sum    = array_sum( array_column( $from, 'value' ) );
+		$places = max( array_column( $from, 'places' ) );
 		if ( 'average' === $how ) {
-			$sum   /= count( $values );
+			$sum   /= count( $from );
 			$places = floor( $sum ) === $sum ? $places : max( $places, 1 );
 		}
-		$places = min( 4, $places );
-		$same   = static fn( array $list ): string => 1 === count( array_unique( $list ) ) ? $list[0] : '';
-		$number = number_format( abs( $sum ), $places, $mark, $groups || abs( $sum ) >= 10000 ? ( ',' === $mark ? '.' : ',' ) : '' );
-		return ( $sum < 0 ? '−' : '' ) . $same( $before ) . $number . $same( $after );
+		return self::write( $sum, $from, $places );
 	}
 
 	/** A cell as it is kept. */

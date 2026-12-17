@@ -124,6 +124,9 @@
 .tsl-t-grid td.is-foot { border-block-start: 2px solid var(--tsl-line-strong); }
 .tsl-t-grid td.is-foot .tsl-t-cell { font-weight: 600; }
 .tsl-t-cell[data-hint]:empty::before { content: attr(data-hint); color: var(--tsl-muted); font-weight: 400; }
+/* A formula: what it gives, small, under it; in red when it cannot be worked out. */
+.tsl-t-grid td[data-result]::after { content: attr(data-result); display: block; padding: 0 10px 6px; color: var(--tsl-blue); font-size: 11.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.tsl-t-grid td.is-wrong[data-result]::after { color: #e5484d; }
 .tsl-t-stars { margin: 14px 0 0; color: #f59e0b; font-size: 26px; line-height: 1; text-align: center; }
 .tsl-t-hues { display: flex; flex-wrap: wrap; gap: 8px; }
 .tsl-editor .tsl-t-hues button { width: 32px; height: 32px; padding: 0; border: 2px solid var(--tsl-card); border-radius: 50%; background: var(--l); cursor: pointer; }
@@ -159,6 +162,13 @@
 @media (max-width: 860px) {
 	.tsl-t-tools,
 	.tsl-t-back { padding: 8px 10px; }
+}
+@media (max-width: 600px) {
+	/* On a phone the buttons of the cells stay on one line that slides sideways: the table keeps the room. */
+	.tsl-t-tools { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+	.tsl-t-tools::-webkit-scrollbar { display: none; }
+	.tsl-t-tools > * { flex: none; }
+	.tsl-t-tools > .tsl-t-seen { order: -1; margin-inline: 0 4px; } /* Preview first, always in sight */
 }
 @media (max-width: 480px) {
 	.tsl-t-pair { grid-template-columns: 1fr; }
@@ -251,6 +261,11 @@
 .tsl-t-mini[data-lines="grid"] .tsl-t-mini__head .tsl-t-mini__row > :not(:last-child, i) { border-right: 1px solid var(--m-line); }
 .tsl-t-mini[data-lines="grid"] .tsl-t-mini__table { border: 1px solid var(--m-line); }
 .tsl-t-mini[data-lines="none"] .tsl-t-mini__table > .tsl-t-mini__row > :not(i) { border-bottom: 0; }
+.tsl-t-mini[data-lines="apart"] .tsl-t-mini__table { gap: 2px; }
+.tsl-t-mini[data-lines="apart"] .tsl-t-mini__table > .tsl-t-mini__row:not(.tsl-t-mini__head) { border-radius: max(2px, var(--m-r)); background: color-mix(in srgb, var(--m-ink) 6%, transparent); }
+.tsl-t-mini[data-lines="apart"] .tsl-t-mini__table > .tsl-t-mini__row > :not(i) { border-bottom: 0; }
+.tsl-t-mini[data-lines="apart"] .tsl-t-mini__list { gap: 2px; }
+.tsl-t-mini[data-lines="apart"] .tsl-t-mini__item { border: 0 !important; border-radius: max(2px, var(--m-r)); background: color-mix(in srgb, var(--m-ink) 6%, transparent); }
 .tsl-t-mini[data-stripes] .tsl-t-mini__table > .tsl-t-mini__row:nth-child(odd) { background: color-mix(in srgb, var(--m-ink) 6%, transparent); }
 .tsl-t-mini[data-head="line"] .tsl-t-mini__head > * > * { border-bottom: 1.5px solid var(--m-accent); }
 .tsl-t-mini[data-head="filled"] .tsl-t-mini__head { background: var(--m-accent); color: #fff; }
@@ -282,6 +297,26 @@
 .tsl-t-mini[data-layout="pricing"] .tsl-t-mini__pair { justify-content: center; text-align: center; }
 .tsl-t-mini[data-layout="pricing"] .tsl-t-mini__name { text-align: center; }
 .tsl-t-mini[data-layout="pricing"] .is-star { padding-block: 4px; border: 1.5px solid var(--m-accent); }
+.tsl-t-mini__list { display: flex; flex-direction: column; width: 100%; overflow: hidden; border-radius: var(--m-r); }
+.tsl-t-mini__item { display: flex; align-items: flex-start; gap: 4px; padding: var(--m-pad); padding-block: 4px; }
+.tsl-t-mini__item:not(:last-child) { border-bottom: 1px solid var(--m-line); }
+.tsl-t-mini[data-lines="none"] .tsl-t-mini__item { border-bottom: 0; }
+.tsl-t-mini__item:first-child { box-shadow: inset 0 1.5px var(--m-accent); }
+.tsl-t-mini__words { display: grid; flex: 1; min-width: 0; }
+.tsl-t-mini__words > span { opacity: .6; }
+.tsl-t-mini__end { flex: none; }
+/* Timeline: a line in the middle (or at the start), a dot and a few words for each row. */
+.tsl-t-mini__time { position: relative; display: flex; flex-direction: column; gap: 3px; width: 100%; padding-block: 2px; }
+.tsl-t-mini__time::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(50% - 0.5px); width: 1px; background: var(--m-accent); opacity: .5; }
+.tsl-t-mini__moment { position: relative; display: grid; width: 50%; box-sizing: border-box; padding-inline-end: 7px; text-align: end; }
+.tsl-t-mini__moment.is-right { margin-inline-start: 50%; padding-inline: 7px 0; text-align: start; }
+.tsl-t-mini__moment::before { content: ""; position: absolute; inset-block-start: 3px; inset-inline-end: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--m-accent); }
+.tsl-t-mini__moment.is-right::before { inset-inline: -2.5px auto; }
+.tsl-t-mini__moment > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tsl-t-mini__moment > span { overflow: hidden; opacity: .6; text-overflow: ellipsis; white-space: nowrap; }
+.tsl-t-mini__time.is-one::before { inset-inline-start: 2px; }
+.tsl-t-mini__time.is-one .tsl-t-mini__moment { width: auto; margin: 0; padding-inline: 9px 0; text-align: start; }
+.tsl-t-mini__time.is-one .tsl-t-mini__moment::before { inset-inline: 0 auto; }
 .tsl-t-mini__photo { height: 14px; padding: 0 !important; background: color-mix(in srgb, var(--m-ink) 22%, transparent); }
 /* Under the layout: what it takes from the table, apart from the options under it. */
 .tsl-editor .tsl-t-uses { margin: 12px 0 18px; }

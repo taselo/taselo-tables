@@ -32,3 +32,5 @@
 /* A title as wide as the table stands between the columns, read from the top down. */
 .tsl-here .tsl-tab__table tbody tr.is-band { min-width: 0; }
 .tsl-here .tsl-tab__table tbody tr.is-band > * { grid-row: 1 / -1; writing-mode: vertical-rl; white-space: nowrap; }
+/* A row that stands out (here a column): a line on top of it, over its wash. */
+.tsl-here .tsl-tab__table tbody tr.is-featured > :first-child { box-shadow: inset 0 3px var(--tab-accent); }

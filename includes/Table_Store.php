@@ -359,11 +359,13 @@ final class Table_Store extends Framework\Store {
 	/** The facts of a table, for the lists. */
 	private function note( string $id, array $data, bool $draft ): void {
 		$rows = (array) ( $data['rows'] ?? array() );
+		// The drawing shows what a formula gives, not the formula, with the shared values of the site first.
+		$seen = Formulas::corner( (array) ( ( (array) apply_filters( 'taselo_tables_render_cells', array( 'rows' => $rows ) + $data ) )['rows'] ?? $rows ), 6, 4 );
 		$all  = (array) get_option( self::INFO, array() );
 		$all[ $id ] = array(
 			'rows'  => count( $rows ),
 			'cols'  => count( (array) ( $rows[0] ?? array() ) ),
-			'peek'  => array_map( static fn( $row ) => array_map( static fn( $cell ) => mb_substr( Cells::plain( (string) $cell ), 0, 24 ), array_slice( (array) $row, 0, 4 ) ), array_slice( $rows, 0, 6 ) ),
+			'peek'  => array_map( static fn( $row ) => array_map( static fn( $cell ) => mb_substr( Cells::plain( (string) $cell ), 0, 24 ), (array) $row ), $seen ),
 			'look'  => array_diff_key( $data, array( 'rows' => 1, 'cols' => 1, 'spans' => 1, 'paint' => 1 ) ),
 			'draft' => $draft,
 			'live'  => null !== $this->meta( $id, self::LIVE ),
