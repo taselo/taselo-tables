@@ -16,6 +16,8 @@ Taselo Tables is a table builder for tables that people can read on a phone. You
 
 For price lists, size charts and size guides, opening hours and product details: an example of each is ready to change.
 
+https://www.youtube.com/watch?v=a6GyDvEfqM4
+
 The first time, four steps take you from a new table to a page that shows it, and tick themselves as you go.
 
 **Eight layouts, one for each screen**
@@ -109,6 +111,8 @@ YouTube: [terms](https://www.youtube.com/t/terms), [privacy](https://policies.go
 1. Install and activate the plugin.
 2. Open Taselo → Tables and create a table.
 3. Choose Publish, then add the Taselo Tables block to a page.
+
+https://www.youtube.com/watch?v=4Hm9wW_3YR0
 
 == Frequently Asked Questions ==
 
