@@ -19,8 +19,15 @@
 .tsl-here .tsl-tab__table tbody tr > td.is-long { display: block; margin-block-start: 4px; }
 .tsl-here .tsl-tab__table tbody tr > td .tsl-tab__label { font-size: 0.95em; }
 /* The price at the end, firm, on the line of the name. */
-.tsl-here .tsl-tab__table :is(tbody, tfoot) tr:has(> td.is-lead:not(.is-empty)) { padding-inline-end: 7em; }
-.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > td.is-lead { position: absolute; inset-block-start: 14px; inset-inline-end: 4px; max-width: 6.6em; color: inherit; font-size: 1.06em; font-weight: 700; line-height: 1.35; text-align: end !important; }
+/* Its room is kept beside the name only, so the line under it has the whole width (on a phone too). */
+.tsl-here .tsl-tab__table tfoot tr:has(> td.is-lead:not(.is-empty)) { padding-inline-end: 7em; }
+.tsl-here .tsl-tab__table tbody tr:has(> td.is-lead:not(.is-empty)):not(:has(> th:not(.is-empty))) { padding-inline-end: 7em; } /* no name: the whole row */
+.tsl-here .tsl-tab__table tbody tr:has(> td.is-lead:not(.is-empty)) > th::before { content: ""; float: inline-end; width: 7em; height: 1.35em; }
+/* Just as wide and as tall as the price: its own words, out of sight and unheard. */
+@supports (content: "a" / "") {
+	.tsl-here .tsl-tab__table tbody tr:has(> td.is-lead:not(.is-empty)) > th[data-lead]::before { content: attr(data-lead) / ""; width: auto; height: auto; max-width: 6.6em; margin-inline-start: 0.8em; color: transparent; font-weight: 700; text-wrap: balance; pointer-events: none; user-select: none; }
+}
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > td.is-lead { position: absolute; inset-block-start: 14px; inset-inline-end: 4px; max-width: 6.6em; color: inherit; text-wrap: balance; font-size: 1.06em; font-weight: 700; line-height: 1.35; text-align: end !important; }
 .tsl-here .tsl-tab__table :is(tbody, tfoot) tr > td.is-lead > span { font-weight: inherit; }
 /* The picture at the start: a small square, the words beside it. */
 .tsl-here .tsl-tab__table tbody tr:has(> td.is-photo:not(.is-empty)) { padding-inline-start: 78px; }
@@ -49,7 +56,6 @@
 .tsl-here .tsl-tab__table tbody tr > td.is-price:not(.is-lead) > span { font-weight: 400; }
 /* Rows apart: each line a strip of its own. */
 .tsl-here[data-lines="apart"] .tsl-tab__table tbody tr:not(.is-band) { margin-block-end: 6px; padding-inline: 14px; border: 0; border-radius: max(8px, var(--tab-radius)); background-image: linear-gradient(var(--tab-strip), var(--tab-strip)); }
-.tsl-here[data-lines="apart"] .tsl-tab__table tbody tr:not(.is-band):has(> td.is-lead:not(.is-empty)) { padding-inline-end: 7em; }
 .tsl-here[data-lines="apart"] .tsl-tab__table tbody tr > td.is-lead { inset-inline-end: 14px; }
 .tsl-here[data-lines="apart"] .tsl-tab__table tbody tr > td.is-photo { inset-inline-start: 12px; }
 .tsl-here[data-lines="apart"] .tsl-tab__table tbody tr:not(.is-band):has(> td.is-photo:not(.is-empty)) { padding-inline-start: 86px; }

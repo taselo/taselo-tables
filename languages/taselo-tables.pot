@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: taselo-tables 1.1.0\n"
+"Project-Id-Version: taselo-tables 1.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/taselo-tables\n"
-"POT-Creation-Date: 2026-12-17 13:44+0100\n"
+"POT-Creation-Date: 2026-12-17 14:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -126,7 +126,7 @@ msgstr ""
 msgid "Lightbox"
 msgstr ""
 
-#: framework/Block.php:160 framework/Hub.php:368 includes/Plugin.php:784
+#: framework/Block.php:160 framework/Hub.php:368 includes/Plugin.php:786
 #: includes/Texts.php:218
 msgid "Close"
 msgstr ""
@@ -139,11 +139,11 @@ msgstr ""
 msgid "The photos could not be loaded. Try again."
 msgstr ""
 
-#: framework/Block.php:163 includes/Plugin.php:811
+#: framework/Block.php:163 includes/Plugin.php:813
 msgid "Previous"
 msgstr ""
 
-#: framework/Block.php:164 includes/Plugin.php:811
+#: framework/Block.php:164 includes/Plugin.php:813
 msgid "Next"
 msgstr ""
 
@@ -502,7 +502,7 @@ msgid "The colours of your site, chosen in Settings"
 msgstr ""
 
 #: includes/Elementor_Widget.php:59 includes/Elementor_Widget.php:63
-#: includes/Plugin.php:807 layouts/table/layout.php:7
+#: includes/Plugin.php:809 layouts/table/layout.php:7
 msgid "Table"
 msgstr ""
 
@@ -916,7 +916,7 @@ msgstr ""
 msgid "A field above the table keeps only the rows with the words. Accents and small typos do not matter."
 msgstr ""
 
-#: includes/Plugin.php:116 includes/Plugin.php:753
+#: includes/Plugin.php:116 includes/Plugin.php:755
 msgid "Search the table"
 msgstr ""
 
@@ -1049,68 +1049,68 @@ msgid "This table is not published yet. Open it in Taselo Tables and choose Publ
 msgstr ""
 
 #. translators: %d: the number of a column.
-#: includes/Plugin.php:757
+#: includes/Plugin.php:759
 #, php-format
 msgid "Column %d"
 msgstr ""
 
 #. translators: %s: the heading of a column. The menu shows every row.
-#: includes/Plugin.php:759
+#: includes/Plugin.php:761
 #, php-format
 msgid "%s: all"
 msgstr ""
 
-#: includes/Plugin.php:768
+#: includes/Plugin.php:770
 msgid "Order by"
 msgstr ""
 
 #. translators: 1: first row shown, 2: last row shown, 3: how many rows there are.
-#: includes/Plugin.php:778
+#: includes/Plugin.php:780
 #, php-format
 msgid "%1$d–%2$d of %3$d"
 msgstr ""
 
-#: includes/Plugin.php:779 includes/Texts.php:52
+#: includes/Plugin.php:781 includes/Texts.php:52
 msgid "Details"
 msgstr ""
 
 #. translators: %d: how many rows were found.
-#: includes/Plugin.php:781
+#: includes/Plugin.php:783
 #, php-format
 msgid "Rows found: %d"
 msgstr ""
 
 #. translators: %s: a word of the table, near the one searched.
-#: includes/Plugin.php:783
+#: includes/Plugin.php:785
 #, php-format
 msgid "Did you mean %s?"
 msgstr ""
 
-#: includes/Plugin.php:785
+#: includes/Plugin.php:787
 msgid "See it large"
 msgstr ""
 
-#: includes/Plugin.php:786
+#: includes/Plugin.php:788
 msgid "Previous photo"
 msgstr ""
 
-#: includes/Plugin.php:787
+#: includes/Plugin.php:789
 msgid "Next photo"
 msgstr ""
 
-#: includes/Plugin.php:788
+#: includes/Plugin.php:790
 msgid "Groups"
 msgstr ""
 
-#: includes/Plugin.php:809
+#: includes/Plugin.php:811
 msgid "Nothing found."
 msgstr ""
 
-#: includes/Plugin.php:809
+#: includes/Plugin.php:811
 msgid "Show everything"
 msgstr ""
 
-#: includes/Plugin.php:810
+#: includes/Plugin.php:812
 msgid "Print"
 msgstr ""
 

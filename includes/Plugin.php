@@ -729,7 +729,9 @@ final class Plugin extends Framework\Plugin {
 					$heard  = '' !== ( $words[ $s ] ?? '' ) ? '<span class="tsl-tab__hidden">' . esc_html( str_replace( array( '[', ']' ), '', $words[ $s ] ) ) . ': </span>' : '';
 					$under .= '<span class="tsl-tab__sub">' . $heard . $say( $s ) . '</span>';
 				}
-				$html .= $open( $is ? 'th scope="row" role="rowheader"' : 'td role="cell"' . ( '' !== ( $words[ $c ] ?? '' ) ? ' data-label="' . esc_attr( str_replace( array( '[', ']' ), '', $words[ $c ] ) ) . '"' : '' ) . ( '' !== $row ? ' data-row="' . esc_attr( str_replace( array( '[', ']' ), '', $row ) ) . '"' : '' ), $r, $c, $cell )
+				// The name keeps the words of the price beside it, out of sight, so it leaves them just their room (List).
+				$room  = $is && $lead > -1 && $lead !== $c ? Cells::plain( $text( $r, $lead ) ) : '';
+				$html .= $open( $is ? 'th scope="row" role="rowheader"' . ( '' !== $room ? ' data-lead="' . esc_attr( str_replace( array( '[', ']' ), '', $room ) ) . '"' : '' ) : 'td role="cell"' . ( '' !== ( $words[ $c ] ?? '' ) ? ' data-label="' . esc_attr( str_replace( array( '[', ']' ), '', $words[ $c ] ) ) . '"' : '' ) . ( '' !== $row ? ' data-row="' . esc_attr( str_replace( array( '[', ']' ), '', $row ) ) . '"' : '' ), $r, $c, $cell )
 					// A price that is not the first one says what it is, where its heading is not beside it (List).
 					. '<span' . ( ! $is && $c !== $lead && '' !== ( $words[ $c ] ?? '' ) && Cells::is_price( $cell ) ? ' data-label="' . esc_attr( str_replace( array( '[', ']' ), '', $words[ $c ] ) ) . '"' : '' ) . '>' . $say( $c ) . $under . '</span>' . ( $is ? '</th>' : '</td>' );
 			}

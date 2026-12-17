@@ -4,7 +4,7 @@ Tags: table, responsive table, price list, size chart, tables
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -141,6 +141,9 @@ Our JavaScript and CSS files are minified one by one, under the same names, with
 7. Plans, side by side.
 
 == Changelog ==
+
+= 1.1.1 =
+* Better: List on a phone. The name leaves the price just the room it needs, and the line under it has the whole width, so names and details no longer go to a new line too early.
 
 = 1.1.0 =
 * New: From a link. Paste the address of a sheet of Google Sheets, a file on Dropbox or OneDrive, or an Excel or CSV file, and the table is copied from it.
