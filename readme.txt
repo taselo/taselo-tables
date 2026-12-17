@@ -1,6 +1,6 @@
 === Taselo Tables – Responsive Tables, Price Lists & Size Charts ===
 Contributors: taselo
-Tags: table, responsive table, price list, size chart, tables
+Tags: table, responsive table, price list, size chart, table builder
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
@@ -12,9 +12,9 @@ Every table on every screen. Write it like a spreadsheet, choose a layout for ea
 
 == Description ==
 
-Taselo Tables makes tables that people can read on a phone. You write the table like a spreadsheet and choose a layout for the computer, one for the tablet and one for the phone. The preview is your real site, at the real width of each screen.
+Taselo Tables is a table builder for tables that people can read on a phone. You write the table like a spreadsheet and choose a layout for the computer, one for the tablet and one for the phone. The preview is your real site, at the real width of each screen.
 
-For price lists, size charts, opening hours and product details: an example of each is ready to change.
+For price lists, size charts and size guides, opening hours and product details: an example of each is ready to change.
 
 The first time, four steps take you from a new table to a page that shows it, and tick themselves as you go.
 
@@ -83,6 +83,12 @@ Each layout has three quick styles, drawn with the words of your own table: one 
 A block, a widget for Elementor and a shortcode that works everywhere else. The tables of TablePress, Ninja Tables and wpDataTables, and the Table blocks of WordPress, can be copied here.
 
 The tables are real HTML tables, readable by screen readers and search engines, also in Cards. Nothing is loaded from other sites.
+
+**More from Taselo**
+
+Taselo makes small plugins for small businesses. Each one does one job well, with the same simple panel, and they work well together. Your site's colours, chosen once in Settings, go to your tables and your galleries alike.
+
+* [Taselo Gallery](https://wordpress.org/plugins/taselo-gallery/) – photo and video galleries with no gaps, in nine layouts, with a fast lightbox.
 
 == External services ==
 
