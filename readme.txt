@@ -133,11 +133,11 @@ Our JavaScript and CSS files are minified one by one, under the same names, with
 == Screenshots ==
 
 1. The same table on a computer and on a phone.
-2. The first time, four steps from a new table to a page that shows it.
-3. Write the cells like a spreadsheet.
+2. Eight layouts: here a list with pictures and a timeline of events.
+3. Write the cells like a spreadsheet, with sums and other formulas.
 4. A layout for each screen, what it takes from your table, and a quick style to start from, with the real result beside it.
-5. On a phone: cards, plans and a price list.
-6. A menu above the table leaves only the rows your visitors want.
+5. On a phone: a timeline, plans and a price list.
+6. Tabs for each group of rows, and a row that stands out.
 7. Plans, side by side.
 
 == Changelog ==
