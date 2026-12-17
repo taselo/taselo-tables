@@ -55,6 +55,8 @@ Each layout has three quick styles, drawn with the words of your own table: one 
 * Icons in the words: telephone, email, place, time, delivery, payment and more, in the colour of the text.
 * The shortcode of another plugin in a cell, for example the Buy button of a WooCommerce product.
 
+https://www.youtube.com/watch?v=MaBeWhmkVmE
+
 **For your visitors**
 
 * Order the rows by a column: numbers, prices and dates are ordered as such.
