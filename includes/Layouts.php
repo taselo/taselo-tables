@@ -6,6 +6,8 @@
  *   <key>.css    its rules, written on .tsl-here: the table on the screen where it is chosen
  *
  * A layout may have other rules on one screen: 'css' => array( 'phone' => file, '' => file for the others ).
+ * A layout may say which one it becomes where it is wider than its place: 'narrow' => key. The page then puts
+ * .is-narrow on the table (tsl-tables.js: reshape) and the rules of that layout are used.
  *
  * A table has one layout for each screen, so the rules of each layout are made for the three screens here.
  *
@@ -25,7 +27,7 @@ final class Layouts {
 		'phone'    => '(max-width:600px)',
 	);
 
-	/** @return array<string, array{label: string, text: string, css: string|array<string, string>}> */
+	/** @return array<string, array{label: string, text: string, css: string|array<string, string>, narrow?: string}> */
 	public static function all(): array {
 		static $all = null;
 		if ( null === $all ) {
@@ -55,6 +57,18 @@ final class Layouts {
 				$file = (string) ( $files[ $screen ] ?? $files[''] ?? $files[0] ?? '' );
 				$css  = $rules[ $file ] ??= self::read( $file );
 				$out .= '' !== $css ? '@media ' . $query . '{' . str_replace( '.tsl-here', '.tsl-tab[data-' . $screen . '="' . $key . '"]', $css ) . '}' : '';
+			}
+		}
+		// Too wide for its place: the rules of the layout it becomes, after all the others.
+		foreach ( self::all() as $key => $layout ) {
+			$to = (string) ( $layout['narrow'] ?? '' );
+			if ( '' === $to || $to === $key || ! isset( self::all()[ $to ] ) ) {
+				continue;
+			}
+			$files = (array) self::all()[ $to ]['css'];
+			foreach ( self::SCREENS as $screen => $query ) {
+				$css  = self::read( (string) ( $files[ $screen ] ?? $files[''] ?? $files[0] ?? '' ) );
+				$out .= '' !== $css ? '@media ' . $query . '{' . str_replace( '.tsl-here', '.tsl-tab[data-' . $screen . '="' . $key . '"].is-narrow', $css ) . '}' : '';
 			}
 		}
 		return $out;

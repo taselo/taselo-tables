@@ -199,7 +199,15 @@
 				this.galleries();
 			} );
 			this.box.addEventListener( 'scroll', () => this.shade(), { passive: true } );
-			this.eye = new ResizeObserver( () => this.shade() );
+			this.reshape();
+			// In the next frame: a table that turns into cards changes its size, which this observer would see again at once.
+			this.eye = new ResizeObserver( () => {
+				cancelAnimationFrame( this.frame );
+				this.frame = requestAnimationFrame( () => {
+					this.reshape();
+					this.shade();
+				} );
+			} );
 			this.eye.observe( this.box );
 			this.eye.observe( this.table );
 			if ( this.per || this.tabs ) {
@@ -304,6 +312,7 @@
 		}
 
 		disconnectedCallback() {
+			cancelAnimationFrame( this.frame );
 			if ( this.eye ) {
 				this.eye.disconnect();
 			}
@@ -776,6 +785,34 @@
 			}
 			this.shade();
 			setTimeout( () => this.shade(), 450 ); // again once rows that slide have their place
+		}
+
+		/**
+		 * Table, wider than its place on this screen, is seen as cards there (Layouts: 'narrow'); as a table again once
+		 * its place is as wide as it was. Each screen measures anew: its columns may not be the same.
+		 */
+		reshape() {
+			const { tab, box, table } = this;
+			const screen = matchMedia( '(max-width:600px)' ).matches ? 'phone' : matchMedia( '(max-width:1024px)' ).matches ? 'tablet' : 'computer';
+			if ( screen !== this.screen ) {
+				this.screen = screen;
+				tab.classList.remove( 'is-narrow' );
+			}
+			if ( ! ( tab.dataset.narrow || '' ).split( ' ' ).includes( tab.getAttribute( 'data-' + screen ) ) ) {
+				tab.classList.remove( 'is-narrow' );
+				return;
+			}
+			if ( tab.classList.contains( 'is-narrow' ) ) {
+				if ( box.clientWidth < this.need ) {
+					return;
+				}
+				tab.classList.remove( 'is-narrow' );
+			}
+			const need = Math.max( table.offsetWidth, box.scrollWidth );
+			if ( need - box.clientWidth > 2 ) {
+				this.need = need;
+				tab.classList.add( 'is-narrow' );
+			}
 		}
 
 		shade() {

@@ -4,7 +4,7 @@ Tags: table, responsive table, price list, size chart, table builder
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.4
+Stable tag: 1.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -158,6 +158,9 @@ Our JavaScript and CSS files are minified one by one, under the same names, with
 12. Search and filters: visitors keep only the rows they need.
 
 == Changelog ==
+
+= 1.1.5 =
+* Changed: A new table has one layout for every screen. Table stays a table where it fits, and turns into cards by itself where it is wider than its place, on a phone or in a narrow column of the page. It turns back into a table when there is room again. For a table that slides sideways, choose Scroll. "A different layout on each screen" is still there: with it on, each screen shows exactly the layout you chose, and tables saved with it look as before.
 
 = 1.1.4 =
 * New: 3 days after a table is first on your site, a small box at the top of the list of tables asks one thing at a time: a review, then our news by email, then one other free Taselo plugin that may help. Later puts it away for 30 days, the cross for good. Nothing is sent from your site.

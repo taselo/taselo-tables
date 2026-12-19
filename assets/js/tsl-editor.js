@@ -732,7 +732,9 @@
 		const size = S.size;
 		let say = '';
 		if ( size && size.view && size.view === layoutNow() ) {
-			if ( size.view === 'table' && size.over > 2 ) {
+			if ( size.view === 'table' && size.narrow ) {
+				say = t( 'Too wide for this screen, so here it shows as cards.' );
+			} else if ( size.view === 'table' && size.over > 2 ) {
 				say = t( 'On this screen the table is cut: it is wider than the page.' );
 			} else if ( size.view === 'table' && S.device !== 'computer' && size.squeezed > 2.4 ) {
 				say = t( 'On this screen the columns are very narrow.' );
@@ -750,7 +752,8 @@
 				S.data[ LAYOUT[ S.device ] ] = key;
 			} );
 			const use = ( key ) => btn( t( 'Use %s', options.layout.choices.find( ( o ) => o.value === key ).label ), { onclick: () => ( S.device === 'computer' || perScreen() ? setLayout( key ) : here( key ) ) } );
-			check.replaceChildren( h( 'span', { text: say } ), ...( say && size.view === 'table' ? [ use( 'scroll' ), use( 'cards' ) ] : [] ) );
+			// Seen as cards already: the way out is a table that slides. Cut or squeezed: that, or cards.
+			check.replaceChildren( h( 'span', { text: say } ), ...( say && size.view === 'table' ? ( size.narrow ? [ use( 'scroll' ) ] : [ use( 'scroll' ), use( 'cards' ) ] ) : [] ) );
 		}
 	}
 

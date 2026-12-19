@@ -81,9 +81,9 @@ final class Plugin extends Framework\Plugin {
 			'taselo_tables_options',
 			array(
 			array( 'key' => 'layout', 'type' => 'select', 'label' => __( 'Layout', 'taselo-tables' ), 'panel' => $layout, 'choices' => $layouts, 'default' => 'table' ),
-			array( 'key' => 'per_screen', 'type' => 'toggle', 'label' => __( 'A different layout on each screen', 'taselo-tables' ), 'panel' => $layout, 'default' => true ), // a new table: Table, and Cards on a phone, where a wide Table would be cut
+			array( 'key' => 'per_screen', 'type' => 'toggle', 'label' => __( 'A different layout on each screen', 'taselo-tables' ), 'panel' => $layout, 'default' => false ), // a new table: one layout everywhere; Table turns into cards by itself where it does not fit (Layouts: 'narrow'); on, each screen shows exactly its own
 			array( 'key' => 'layout_tablet', 'type' => 'select', 'label' => __( 'On a tablet', 'taselo-tables' ), 'panel' => $layout, 'choices' => $layouts, 'default' => 'table' ),
-			array( 'key' => 'layout_phone', 'type' => 'select', 'label' => __( 'On a phone', 'taselo-tables' ), 'panel' => $layout, 'choices' => $layouts, 'default' => 'cards' ),
+			array( 'key' => 'layout_phone', 'type' => 'select', 'label' => __( 'On a phone', 'taselo-tables' ), 'panel' => $layout, 'choices' => $layouts, 'default' => 'table' ),
 			array( 'key' => 'card_photo', 'type' => 'segmented', 'label' => __( 'Pictures', 'taselo-tables' ), 'panel' => $layout, 'choices' => array( 'beside' => __( 'Beside the name', 'taselo-tables' ), 'above' => __( 'Above', 'taselo-tables' ) ), 'default' => 'beside', 'show_if' => array( 'all', array( $with( 'cards' ), array( '_pictures', array( '!0' ) ) ) ), 'help' => __( 'For a column of pictures.', 'taselo-tables' ) ),
 			array( 'key' => 'keep', 'type' => 'range', 'label' => __( 'Columns that stay', 'taselo-tables' ), 'panel' => $layout, 'min' => 1, 'max' => 4, 'default' => 2, 'show_if' => $with( 'fold' ), 'help' => __( 'The others open. In Data you can choose for each column.', 'taselo-tables' ) ),
 			array( 'key' => 'time_sides', 'type' => 'segmented', 'label' => __( 'Moments', 'taselo-tables' ), 'panel' => $layout, 'choices' => array( 'both' => __( 'Both sides', 'taselo-tables' ), 'one' => __( 'One side', 'taselo-tables' ) ), 'default' => 'both', 'show_if' => $with( 'timeline' ), 'help' => __( 'On a phone, always on one side.', 'taselo-tables' ) ),
@@ -400,7 +400,7 @@ final class Plugin extends Framework\Plugin {
 
 	/**
 	 * The layout of each screen (Framework\Screens): one for every screen, fitting itself to each, unless the table
-	 * has "A different layout on each screen". A new table has it on: Table, and Cards on a phone. A table saved
+	 * has "A different layout on each screen". A new table has it off: Table everywhere, cards where it does not fit. A table saved
 	 * before the switch keeps its layouts. A layout given by the shortcode or the block, alone, is for every screen.
 	 *
 	 * @param array $data The table as it was saved, when $opts were resolved from it.
@@ -820,7 +820,10 @@ final class Plugin extends Framework\Plugin {
 		$parts = (array) apply_filters( 'taselo_tables_parts', array( 'above' => '', 'below' => '' ), array_merge( $data, array( 'rows' => $rows ) ), $opts, $top, $bot );
 		$above = is_string( $parts['above'] ?? null ) ? $parts['above'] : '';
 		$below = is_string( $parts['below'] ?? null ) ? $parts['below'] : '';
-		$html = '<div class="tsl-tab' . $narrow . $tallest . '" id="' . $id . '" data-computer="' . esc_attr( $opts['layout'] ) . '" data-tablet="' . esc_attr( $opts['layout_tablet'] ) . '" data-phone="' . esc_attr( $opts['layout_phone'] ) . '" data-lines="' . esc_attr( $opts['lines'] ) . '" data-head="' . esc_attr( $opts['head'] ) . '" data-density="' . esc_attr( $opts['density'] ) . '"'
+		// The layouts here that become another where they do not fit (Layouts: 'narrow'), for tsl-tables.js. Only with
+		// one layout for every screen: with a layout for each, each screen shows the one chosen for it.
+		$reshape = ! empty( $opts['per_screen'] ) ? '' : implode( ' ', array_filter( array_unique( $used ), static fn( string $k ): bool => '' !== (string) ( Layouts::all()[ $k ]['narrow'] ?? '' ) ) );
+		$html    = '<div class="tsl-tab' . $narrow . $tallest . '" id="' . $id . '" data-computer="' . esc_attr( $opts['layout'] ) . '" data-tablet="' . esc_attr( $opts['layout_tablet'] ) . '" data-phone="' . esc_attr( $opts['layout_phone'] ) . '" data-lines="' . esc_attr( $opts['lines'] ) . '" data-head="' . esc_attr( $opts['head'] ) . '" data-density="' . esc_attr( $opts['density'] ) . '"' . ( '' !== $reshape ? ' data-narrow="' . esc_attr( $reshape ) . '"' : '' )
 			. ( $opts['stripes'] ? ' data-stripes=""' : '' ) . ( $opts['sticky'] && $head ? ' data-sticky=""' : '' ) . ( ! empty( $opts['firstcol'] ) ? ' data-firstcol=""' : '' ) . ( $name > -1 ? ' data-rowhead=""' : '' ) . ( $photo > -1 || $price > -1 ? ' data-top="" data-photo="' . esc_attr( $opts['card_photo'] ) . '"' : '' ) . ( $opts['star_first'] ? ' data-first=""' : '' ) . ( 'one' === ( $opts['time_sides'] ?? '' ) ? ' data-sides="one"' : '' ) . ( $sorts ? ' data-sort=""' : '' ) . ( $opts['per_page'] ? ' data-per="' . (int) $opts['per_page'] . '"' : '' ) . ( ! empty( $opts['tabs'] ) ? ' data-tabs=""' : '' )
 			. ( 'site' !== $scheme ? ' data-scheme="' . esc_attr( $scheme ) . '"' : '' ) . ( '' !== $bg ? ' data-ground=""' : '' ) . ( $opts['zoom'] ? ' data-zoom=""' : '' )
 			. $more . ' data-words="' . esc_attr( (string) wp_json_encode( $texts ) ) . '" style="' . esc_attr( $style ) . '">'

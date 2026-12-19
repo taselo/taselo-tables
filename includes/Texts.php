@@ -177,6 +177,7 @@ final class Texts {
 			'Preview' => __( 'Preview', 'taselo-tables' ),
 			'The preview could not be loaded.' => __( 'The preview could not be loaded.', 'taselo-tables' ),
 			'On this screen the table is cut: it is wider than the page.' => __( 'On this screen the table is cut: it is wider than the page.', 'taselo-tables' ),
+			'Too wide for this screen, so here it shows as cards.' => __( 'Too wide for this screen, so here it shows as cards.', 'taselo-tables' ),
 			'On this screen the columns are very narrow.' => __( 'On this screen the columns are very narrow.', 'taselo-tables' ),
 			'Cards read well with headings: turn on “The first row is the headings”.' => __( 'Cards read well with headings: turn on “The first row is the headings”.', 'taselo-tables' ),
 			/* translators: %s: a name or words. */

@@ -2,9 +2,10 @@
  * Inside the preview of the panel: shows the table it is sent, and tells the panel how tall it is and
  * whether it fits the screen.
  *
- *   panel → frame  { html }    frame → panel  { ready } { size: { tall, over, squeezed, view, wide } } { undo } { redo }
+ *   panel → frame  { html }    frame → panel  { ready } { size: { tall, over, squeezed, view, narrow, wide } } { undo } { redo }
  *
  * wide: where the table is seen on the page, [ left, width, top, height ], or [] when it takes all its width.
+ * narrow: Table is wider than this screen, so it is seen as cards (tsl-tables.js: reshape).
  */
 ( function () {
 	'use strict';
@@ -20,7 +21,7 @@
 		const tab = box.querySelector( '.tsl-tab' );
 		const tall = Math.ceil( box.getBoundingClientRect().height );
 		if ( ! tab ) {
-			send( { size: { tall, over: 0, squeezed: 0, view: '', wide: [] } } );
+			send( { size: { tall, over: 0, squeezed: 0, view: '', narrow: false, wide: [] } } );
 			return;
 		}
 		const w = window.innerWidth;
@@ -41,7 +42,7 @@
 		table.style.width = 'max-content';
 		const most = table.offsetWidth;
 		table.style.width = '';
-		send( { size: { tall, over: Math.round( Math.max( table.offsetWidth, inner.scrollWidth ) - inner.clientWidth ), squeezed: most / Math.max( 1, inner.clientWidth ), view, wide } } );
+		send( { size: { tall, over: Math.round( Math.max( table.offsetWidth, inner.scrollWidth ) - inner.clientWidth ), squeezed: most / Math.max( 1, inner.clientWidth ), view, narrow: tab.classList.contains( 'is-narrow' ), wide } } );
 	}
 	let timer = 0;
 	const soon = () => {
