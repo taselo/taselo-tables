@@ -439,12 +439,14 @@
 			const waiting = D.import.filter( ( x ) => x.key !== 'pages' && x.tables.some( ( y ) => ! y.done && ! y.note ) && ! store.get( 'taseloTablesNoImport-' + x.key + D.user ) );
 			const none = words.length ? t( 'No table has these words.' ) : folder ? t( 'This folder is empty.' ) : t( 'No tables yet' );
 			inner.replaceChildren( ...[
+				words.length || folder ? null : P.askCard( D.ask ),
 				waiting.length ? h( 'div', { class: 'tsl-s-import-note tsl-t-note' }, h( 'p', { text: t( 'Tables of other plugins on this site: %s.', waiting.map( ( x ) => x.label ).join( ', ' ) ) } ), btn( t( 'Copy them here' ), { onclick: () => askImport( waiting ) } ), iconBtn( t( 'Not now' ), 'close', { onclick: () => {
 					waiting.forEach( ( x ) => store.set( 'taseloTablesNoImport-' + x.key + D.user, '1' ) );
 					draw();
 				} } ) ) : null,
 				folders.length ? folderBar( words.length > 0 ) : null,
 				list.length ? h( 'ul', { class: 'tsl-s-tiles is-l' }, list.map( tile ) ) : h( 'div', { class: 'tsl-s-empty' }, h( 'h2', { text: none } ), words.length || folder ? null : h( 'p', { text: t( 'Prices, sizes, hours: write them like a spreadsheet, and they read well on a phone.' ) } ), words.length ? null : btn( t( 'New table' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: add }, 'plus' ) ),
+				words.length || folder || ! list.length ? null : P.askLine( D.ask ),
 			].filter( Boolean ) );
 		}
 		root.classList.add( 'is-home' );

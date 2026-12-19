@@ -46,6 +46,7 @@ final class Plugin extends Framework\Plugin {
 				'name'     => __( 'Name of this table', 'taselo-tables' ),
 			),
 			'hub'            => fn() => ( new Editor( $this ) )->summary(),
+			'review'         => 'https://wordpress.org/support/plugin/taselo-tables/reviews/#new-post', // On WordPress.org since 17 Dec 2026: asked in the Hub and in the panel (Asks).
 			'editor'         => true,
 			'strict'         => true,
 			'rest'           => false, // Its own routes: see Editor.

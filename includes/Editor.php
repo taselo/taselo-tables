@@ -340,6 +340,7 @@ final class Editor {
 		foreach ( Layouts::all() as $key => $layout ) {
 			$layouts[] = array( 'key' => $key, 'label' => $layout['label'], 'text' => $layout['text'], 'family' => (string) ( $layout['family'] ?? '' ), 'art' => (string) ( $layout['art'] ?? '' ), 'looks' => Plugin::looks_of( $layout ) ); // art: its drawing, for a layout of an add-on
 		}
+		$tables  = $this->tables();
 		$data = array(
 			'collection' => $collection,
 			'name'       => '' !== $collection ? $store->name( $collection ) : '',
@@ -348,7 +349,9 @@ final class Editor {
 			'rev'        => '' !== $collection ? $store->rev( $collection ) : 0,
 			'draft'      => (bool) ( $info['draft'] ?? false ),
 			'live'       => (bool) ( $info['live'] ?? false ),
-			'tables'     => $this->tables(),
+			'tables'     => $tables,
+			// The review and the news, at the top of the list once a table is on the site.
+			'ask'        => $home ? Framework\Asks::data( $this->plugin, (bool) array_filter( array_column( $tables, 'live' ) ) ) : null,
 			'trash'      => $store->buried(),
 			'folders'    => $store->folders(),
 			'import'     => $home ? ( new Import( $this->plugin ) )->tables() : array(),

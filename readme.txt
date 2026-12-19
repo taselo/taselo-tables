@@ -4,7 +4,7 @@ Tags: table, responsive table, price list, size chart, table builder
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -158,6 +158,10 @@ Our JavaScript and CSS files are minified one by one, under the same names, with
 12. Search and filters: visitors keep only the rows they need.
 
 == Changelog ==
+
+= 1.1.4 =
+* New: 3 days after a table is first on your site, a small box at the top of the list of tables asks one thing at a time: a review, then our news by email, then one other free Taselo plugin that may help. Later puts it away for 30 days, the cross for good. Nothing is sent from your site.
+* The Taselo hub now shows our news by email.
 
 = 1.1.3 =
 * Changed: A new table starts with Table on a computer and a tablet, and Cards on a phone, so a wide table reads well on a phone from the start. One layout for every screen is a switch away.
