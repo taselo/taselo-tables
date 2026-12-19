@@ -164,6 +164,8 @@ Our JavaScript and CSS files are minified one by one, under the same names, with
 * Fixed: "On this screen the table is cut", on a tablet or a phone: Use Scroll and Use Cards change only that screen, not the computer.
 * Fixed: List and Timeline on a phone: a price with its heading ("With colour £72") no longer goes past the edge of the screen.
 * Better: A layout given in the shortcode, such as layout="cards", is for every screen.
+* Fixed: On a classic theme, a table in a block keeps all its style.
+* Fixed: With other Taselo plugins on the site, Tables always uses the most complete copy of the shared files.
 
 = 1.1.2 =
 * Changed: One layout for every screen. The layout you choose is the same on a computer, a tablet and a phone, and fits each screen by itself. For a different layout on each screen, turn on "A different layout on each screen" under Layout. Tables saved with a layout per screen keep their layouts.
