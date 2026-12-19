@@ -4,7 +4,7 @@ Tags: table, responsive table, price list, size chart, table builder
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.5
+Stable tag: 1.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,11 +16,11 @@ Taselo Tables is a table builder for tables that people can read on a phone. You
 
 For price lists, size charts and size guides, opening hours and product details: an example of each is ready to change.
 
-https://www.youtube.com/watch?v=a6GyDvEfqM4
+https://www.youtube.com/watch?v=sadrd4ZV4kw
 
 The first time, four steps take you from a new table to a page that shows it, and tick themselves as you go.
 
-https://www.youtube.com/watch?v=4Hm9wW_3YR0
+https://www.youtube.com/watch?v=UVeKEePx-KU
 
 **Eight layouts, on every screen**
 
@@ -55,7 +55,7 @@ Each layout has three quick styles, drawn with the words of your own table: one 
 * Icons in the words: telephone, email, place, time, delivery, payment and more, in the colour of the text.
 * The shortcode of another plugin in a cell, for example the Buy button of a WooCommerce product.
 
-https://www.youtube.com/watch?v=MaBeWhmkVmE
+https://www.youtube.com/watch?v=OSoY-a83BnU
 
 **For your visitors**
 
@@ -158,6 +158,10 @@ Our JavaScript and CSS files are minified one by one, under the same names, with
 12. Search and filters: visitors keep only the rows they need.
 
 == Changelog ==
+
+= 1.1.6 =
+* Fixed: On a computer, a table with the Table layout turned into cards as soon as a visitor typed in its search, and stayed cards until the page was reloaded. It now stays a table while it fits, and turns back into a table as soon as it fits again (after a search, a tab or a wider window).
+* The Taselo menu in WordPress shows each plugin by its plain name, with a small tile of its colour.
 
 = 1.1.5 =
 * Changed: A new table has one layout for every screen. Table stays a table where it fits, and turns into cards by itself where it is wider than its place, on a phone or in a narrow column of the page. It turns back into a table when there is room again. For a table that slides sideways, choose Scroll. "A different layout on each screen" is still there: with it on, each screen shows exactly the layout you chose, and tables saved with it look as before.

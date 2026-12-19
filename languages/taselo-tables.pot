@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: taselo-tables 1.1.5\n"
+"Project-Id-Version: taselo-tables 1.1.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/taselo-tables\n"
-"POT-Creation-Date: 2026-12-19 18:22+0100\n"
+"POT-Creation-Date: 2026-12-19 21:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,60 +18,60 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: framework/Admin_Page.php:68 framework/Hub.php:272 framework/Options.php:51
+#: framework/Admin_Page.php:80 framework/Hub.php:272 framework/Options.php:51
 #: includes/Texts.php:128
 msgid "Settings"
 msgstr ""
 
-#: framework/Admin_Page.php:106
+#: framework/Admin_Page.php:118
 msgid "Unsaved changes"
 msgstr ""
 
-#: framework/Admin_Page.php:107
+#: framework/Admin_Page.php:119
 msgid "All changes saved"
 msgstr ""
 
-#: framework/Admin_Page.php:108 framework/Hub.php:125 includes/Texts.php:390
+#: framework/Admin_Page.php:120 framework/Hub.php:125 includes/Texts.php:390
 msgid "Copied"
 msgstr ""
 
-#: framework/Admin_Page.php:109
+#: framework/Admin_Page.php:121
 msgid "Remove image"
 msgstr ""
 
-#: framework/Admin_Page.php:110
+#: framework/Admin_Page.php:122
 msgid "Drag to reorder, or use the arrow keys"
 msgstr ""
 
-#: framework/Admin_Page.php:114
+#: framework/Admin_Page.php:126
 msgid "Theme: automatic (follows your computer)"
 msgstr ""
 
-#: framework/Admin_Page.php:115
+#: framework/Admin_Page.php:127
 msgid "Theme: dark"
 msgstr ""
 
-#: framework/Admin_Page.php:116
+#: framework/Admin_Page.php:128
 msgid "Theme: light"
 msgstr ""
 
-#: framework/Admin_Page.php:171
+#: framework/Admin_Page.php:183
 msgid "Taselo help"
 msgstr ""
 
-#: framework/Admin_Page.php:172
+#: framework/Admin_Page.php:184
 msgid "Docs"
 msgstr ""
 
-#: framework/Admin_Page.php:173
+#: framework/Admin_Page.php:185
 msgid "Support"
 msgstr ""
 
-#: framework/Admin_Page.php:174
+#: framework/Admin_Page.php:186
 msgid "Change panel theme"
 msgstr ""
 
-#: framework/Admin_Page.php:214
+#: framework/Admin_Page.php:226
 msgid "Turn on JavaScript to use this panel."
 msgstr ""
 

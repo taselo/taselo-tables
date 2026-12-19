@@ -302,9 +302,10 @@
 			} );
 			if ( this.tabs ) {
 				this.box.setAttribute( 'aria-labelledby', ( this.tabs[ this.group ].id + ' ' + ( this.caption || '' ) ).trim() );
-				// The widest the table has been: a group that needs more room keeps it for the others.
+				// The widest the table has been: a group that needs more room keeps it for the others. Not the cards:
+				// they take the whole place, which the table would then keep.
 				const w = Math.ceil( this.tab.offsetWidth );
-				if ( w > ( this.widest || 0 ) ) {
+				if ( ! this.tab.classList.contains( 'is-narrow' ) && w > ( this.widest || 0 ) ) {
 					this.widest = w;
 					this.tab.style.minWidth = 'min(' + w + 'px, 100%)';
 				}
@@ -748,6 +749,8 @@
 					}
 				}
 			} );
+			// Other rows may need another width: table or cards is decided again before they slide to their place.
+			this.reshape();
 			this.glide( at );
 			this.markTabs();
 			const fill = ( text, ...v ) => ( text || '' ).replace( /%(\d)\$d|%d/g, ( m, i ) => v[ i ? i - 1 : 0 ] );
@@ -788,29 +791,18 @@
 		}
 
 		/**
-		 * Table, wider than its place on this screen, is seen as cards there (Layouts: 'narrow'); as a table again once
-		 * its place is as wide as it was. Each screen measures anew: its columns may not be the same.
+		 * Table, wider than its place on this screen, is seen as cards there (Layouts: 'narrow'); as a table again as
+		 * soon as it fits. Measured anew each time, always as a table: the cards go for a moment (nothing is drawn in
+		 * between), so the answer does not depend on what is seen now, and a search or a tab that makes the rows narrower
+		 * brings the table back. Only the table counts, not what sticks out of its box: a row still sliding into its new
+		 * place (search, order) goes past the edge for a moment, and that is not a table too wide.
 		 */
 		reshape() {
 			const { tab, box, table } = this;
 			const screen = matchMedia( '(max-width:600px)' ).matches ? 'phone' : matchMedia( '(max-width:1024px)' ).matches ? 'tablet' : 'computer';
-			if ( screen !== this.screen ) {
-				this.screen = screen;
-				tab.classList.remove( 'is-narrow' );
-			}
-			if ( ! ( tab.dataset.narrow || '' ).split( ' ' ).includes( tab.getAttribute( 'data-' + screen ) ) ) {
-				tab.classList.remove( 'is-narrow' );
-				return;
-			}
-			if ( tab.classList.contains( 'is-narrow' ) ) {
-				if ( box.clientWidth < this.need ) {
-					return;
-				}
-				tab.classList.remove( 'is-narrow' );
-			}
-			const need = Math.max( table.offsetWidth, box.scrollWidth );
-			if ( need - box.clientWidth > 2 ) {
-				this.need = need;
+			const can = ( tab.dataset.narrow || '' ).split( ' ' ).includes( tab.getAttribute( 'data-' + screen ) );
+			tab.classList.remove( 'is-narrow' );
+			if ( can && table.offsetWidth - box.clientWidth > 2 ) {
 				tab.classList.add( 'is-narrow' );
 			}
 		}
