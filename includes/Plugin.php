@@ -406,10 +406,11 @@ final class Plugin extends Framework\Plugin {
 	 * @param array $data The table as it was saved, when $opts were resolved from it.
 	 */
 	public static function one_layout( array $opts, array $data = array() ): array {
-		if ( ! array_key_exists( 'per_screen', $data ) && array_key_exists( 'layout', $data ) ) {
+		$asked = array_filter( (array) ( $opts['_attributes'] ?? array() ), static fn( $v ): bool => null !== $v && '' !== $v );
+		// Saved before the switch: its own layouts, unless the shortcode or the block says per_screen itself.
+		if ( ! array_key_exists( 'per_screen', $data ) && array_key_exists( 'layout', $data ) && ! isset( $asked['per_screen'] ) ) {
 			$opts['per_screen'] = Framework\Screens::differ( $data );
 		}
-		$asked = array_filter( (array) ( $opts['_attributes'] ?? array() ), static fn( $v ): bool => null !== $v && '' !== $v );
 		if ( isset( $asked['layout'] ) && ! isset( $asked['layout_tablet'] ) && ! isset( $asked['layout_phone'] ) && ! isset( $asked['per_screen'] ) ) {
 			$opts['per_screen'] = false;
 		}
@@ -790,7 +791,10 @@ final class Plugin extends Framework\Plugin {
 			$tools .= '<div class="tsl-tab__order"><select class="tsl-tab__field" aria-label="' . esc_attr__( 'Order by', 'taselo-tables' ) . '"><option value="">' . esc_html__( 'Order by', 'taselo-tables' ) . '</option>';
 			foreach ( $words as $c => $word ) {
 				if ( '' !== $word ) {
-					$tools .= '<option value="' . $c . ',1">' . esc_html( $word ) . ' ↑</option><option value="' . $c . ',-1">' . esc_html( $word ) . ' ↓</option>';
+					/* translators: %s: the heading of a column. */
+					$tools .= '<option value="' . $c . ',1">' . esc_html( sprintf( __( '%s, ascending', 'taselo-tables' ), $word ) ) . '</option>'
+						/* translators: %s: the heading of a column. */
+						. '<option value="' . $c . ',-1">' . esc_html( sprintf( __( '%s, descending', 'taselo-tables' ), $word ) ) . '</option>';
 				}
 			}
 			$tools .= '</select></div>';
@@ -829,7 +833,7 @@ final class Plugin extends Framework\Plugin {
 			. $more . ' data-words="' . esc_attr( (string) wp_json_encode( $texts ) ) . '" style="' . esc_attr( $style ) . '">'
 			. $above
 			. ( '' !== $tools ? '<div class="tsl-tab__tools" hidden>' . $tools . '</div><span class="tsl-tab__hidden" role="status"></span>' : '' )
-			. '<div class="tsl-tab__wrap"><div class="tsl-tab__box" role="region" ' . ( '' !== $opts['caption'] ? 'aria-labelledby="' . $id . '-c"' : 'aria-label="' . esc_attr__( 'Table', 'taselo-tables' ) . '"' ) . '>' . $out . '</div></div>'
+			. '<div class="tsl-tab__wrap"><div class="tsl-tab__box" role="region" ' . ( '' !== $opts['caption'] ? 'aria-labelledby="' . $id . '-c"' : 'aria-label="' . esc_attr( '' !== trim( (string) ( $opts['_name'] ?? '' ) ) ? (string) $opts['_name'] : __( 'Table', 'taselo-tables' ) ) . '"' ) . '>' . $out . '</div></div>'
 			. ( '' !== trim( (string) ( $opts['note'] ?? '' ) ) ? '<p class="tsl-tab__note">' . str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), Cells::html( (string) $opts['note'] ) ) . '</p>' : '' )
 			. '<p class="tsl-tab__none" hidden><span>' . esc_html__( 'Nothing found.', 'taselo-tables' ) . '</span> <button type="button">' . esc_html__( 'Show everything', 'taselo-tables' ) . '</button></p>'
 			. ( $opts['print'] ? '<p class="tsl-tab__print" hidden><button type="button">' . esc_html__( 'Print', 'taselo-tables' ) . '</button></p>' : '' )

@@ -583,8 +583,8 @@
 		function screens( o ) {
 			const NAMES = { computer: t( 'Computer' ), tablet: t( 'Tablet' ), phone: t( 'Phone' ) };
 			const id = 'tsl-s-each-' + ++uid;
-			const box = h( 'input', { type: 'checkbox', role: 'switch', class: 'tsl-switch', id, onchange: ( e ) => o.turn( e.target.checked ) } );
-			const help = h( 'p', { class: 'tsl-s-help' } );
+			const box = h( 'input', { type: 'checkbox', role: 'switch', class: 'tsl-switch', id, 'aria-describedby': id + '-help', onchange: ( e ) => o.turn( e.target.checked ) } );
+			const help = h( 'p', { class: 'tsl-s-help', id: id + '-help' } );
 			const rows = h( 'div', { class: 'tsl-s-screens', role: 'group', 'aria-label': t( 'The layout of each screen' ) }, Object.keys( NAMES ).map( ( key ) => {
 				const art = h( 'span', { class: 'tsl-s-screens__art' } );
 				const name = h( 'span', { class: 'tsl-s-screens__layout' } );

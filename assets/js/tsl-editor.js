@@ -223,7 +223,7 @@
 		function add() {
 			const start = ( cover, name, fn ) => h( 'button', { type: 'button', class: 'tsl-t-start', onclick: fn }, cover, h( 'b', { text: name } ) );
 			const box = ask( t( 'New table' ), [
-				h( 'p', { class: 'tsl-s-help', text: t( 'Start empty, or from an example to change.' ) } ),
+				h( 'p', { class: 'tsl-s-help', text: t( 'Start empty, from an example, or from a file of yours.' ) } ),
 				h( 'div', { class: 'tsl-t-starts' },
 					start( h( 'span', { class: 'tsl-t-start__icon' }, icon( 'plus' ) ), t( 'Empty table' ), () => make( '/create', { name: t( 'New table' ), data: EMPTY() } ) ),
 					start( h( 'span', { class: 'tsl-t-start__icon' }, icon( 'import' ) ), t( 'From an Excel or CSV file' ), () => pickFile( ( file, name ) => make( '/create', { name, data: { rows: file.rows, spans: file.spans || [] } } ) ) ),
@@ -583,12 +583,17 @@
 			e.returnValue = '';
 		}
 	} );
-	const statusText = h( 'span', { class: 'tsl-s-status' } );
+	const statusText = h( 'span', { class: 'tsl-s-status', tabindex: '-1' } );
 	let onStatus = () => {}; // the first steps, once they are there: Publish ticks itself
 	const publishBtn = btn( t( 'Publish' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: async () => {
 		publishBtn.disabled = true;
-		if ( await flush( { publish: true } ) ) {
+		const done = await flush( { publish: true } );
+		if ( done ) {
 			speak( t( 'Published' ) );
+		}
+		// The button is off once published: the keyboard stays here, on what it says, not at the top of the page.
+		if ( document.activeElement === document.body || ! document.activeElement ) {
+			( publishBtn.disabled ? statusText : publishBtn ).focus( { preventScroll: true } );
 		}
 	} } );
 	function status( state ) {
@@ -723,9 +728,14 @@
 	const perScreen = () => !! S.data.per_screen;
 	const layoutNow = () => S.data[ perScreen() ? LAYOUT[ S.device ] : 'layout' ];
 	const setLayout = ( key ) => change( () => ( perScreen() ? [ LAYOUT[ S.device ] ] : Object.values( LAYOUT ) ).forEach( ( k ) => ( S.data[ k ] = key ) ) );
+	// Off, the computer's layout for all; on, every screen starts from it, or from what it had before it was turned off
+	// a moment ago (a switch pressed by mistake loses nothing).
+	let keptScreens = null;
 	const turnScreens = ( on ) => change( () => {
+		const before = on ? keptScreens : null;
+		keptScreens = on ? null : { layout: S.data.layout, layout_tablet: S.data.layout_tablet, layout_phone: S.data.layout_phone };
 		S.data.per_screen = on;
-		Object.values( LAYOUT ).forEach( ( k ) => ( S.data[ k ] = S.data.layout ) ); // on, every screen starts from it; off, the computer's for all
+		Object.values( LAYOUT ).forEach( ( k ) => ( S.data[ k ] = before && before.layout === S.data.layout ? before[ k ] : S.data.layout ) );
 	} );
 	/** What would not read well on this screen, with the way out. */
 	function drawCheck() {
@@ -1050,7 +1060,8 @@
 			uses.hidden = ! said;
 			if ( uses.dataset.said !== said ) {
 				uses.dataset.said = said;
-				uses.replaceChildren( h( 'b', { text: t( 'From your table:' ) } ), ' ' + said );
+				// Each "Title: Service" on one line, so a name never goes alone to the next line.
+				uses.replaceChildren( h( 'b', { text: t( 'From your table:' ) } ), ' ', ...said.split( ' · ' ).flatMap( ( one, i ) => [ i ? ' · ' : '', h( 'span', { class: 'tsl-t-uses__one', text: one } ) ] ) );
 			}
 		} );
 		const own = Object.entries( OWN ).map( ( [ key, layout ] ) => {
@@ -2628,7 +2639,8 @@
 	const panel = h( 'div', { class: 'tsl-s-panel', id: 'tsl-s-panel', role: 'tabpanel', tabindex: '0' } );
 
 	/* Find a setting */
-	const places = D.options.map( ( c ) => ( { key: Object.values( LAYOUT ).includes( c.key ) || c.key === 'per_screen' ? 'layout' : c.key, label: c.label, panel: c.panel, words: plain( [ c.label, c.panel, c.help ].join( ' ' ) ), tab: tabOf( c ), device: Object.keys( LAYOUT ).find( ( d ) => LAYOUT[ d ] === c.key ) } ) );
+	// The layout of a tablet and of a phone: with the words of their rows, and only while each screen has its own.
+	const places = D.options.map( ( c ) => ( { key: Object.values( LAYOUT ).includes( c.key ) ? 'layout' : c.key, label: { layout_tablet: t( 'Tablet' ), layout_phone: t( 'Phone' ) }[ c.key ] || c.label, panel: c.panel, words: plain( [ c.label, c.panel, c.help ].join( ' ' ) ), tab: tabOf( c ), device: Object.keys( LAYOUT ).find( ( d ) => LAYOUT[ d ] === c.key ) } ) );
 	let results = [];
 	let chosen = 0;
 	const foundList = h( 'ul', { role: 'listbox', id: 'tsl-s-found', 'aria-label': t( 'Settings found' ) } );
@@ -2645,7 +2657,7 @@
 	};
 	function drawFound( text ) {
 		const words = plain( text ).split( /\s+/ ).filter( Boolean );
-		results = places.filter( ( p ) => words.every( ( w ) => p.words.includes( w ) ) ).slice( 0, 12 );
+		results = places.filter( ( p ) => ( ! p.device || 'computer' === p.device || perScreen() ) && words.every( ( w ) => p.words.includes( w ) ) ).slice( 0, 12 );
 		foundList.replaceChildren( ...results.map( ( p, i ) => h( 'li', { role: 'option', id: 'tsl-s-found-' + i, 'aria-selected': 'false', onclick: () => take( i ), onpointermove: () => chosen !== i && point( i ) }, h( 'b', { text: p.label } ), h( 'small', { text: [ ...new Set( [ TABS.find( ( x ) => x[ 0 ] === p.tab )[ 1 ], p.panel ] ) ].join( ' · ' ) } ) ) ) );
 		foundList.hidden = ! results.length;
 		foundNone.hidden = !! results.length;
@@ -2800,6 +2812,7 @@
 			h( 'p', { class: 'tsl-s-help' }, t( 'The first steps stay at the top of the options, and tick themselves as you go.' ) + ' ', h( 'a', { href: 'https://taselo.com/docs/tables', target: '_blank', rel: 'noopener', text: t( 'Read the guide' ) } ) ),
 		], null, t( 'Start: write the table' ) );
 		box.classList.add( 'tsl-s-ask--welcome' );
+		box.querySelector( '[type="submit"]' ).focus(); // the first thing to do, not the cross: no ring where nothing was pressed
 		box.addEventListener( 'close', () => focusCell( 0, 0 ) );
 	}
 	/** In Use it: the guide, and the steps again for who hid them. */

@@ -83,7 +83,7 @@ final class Texts {
 			'Tables' => __( 'Tables', 'taselo-tables' ),
 			'Search tables' => __( 'Search tables', 'taselo-tables' ),
 			'New table' => __( 'New table', 'taselo-tables' ),
-			'Start empty, or from an example to change.' => __( 'Start empty, or from an example to change.', 'taselo-tables' ),
+			'Start empty, from an example, or from a file of yours.' => __( 'Start empty, from an example, or from a file of yours.', 'taselo-tables' ),
 			'Empty table' => __( 'Empty table', 'taselo-tables' ),
 			'From an Excel or CSV file' => __( 'From an Excel or CSV file', 'taselo-tables' ),
 			'From tables on this site' => __( 'From tables on this site', 'taselo-tables' ),

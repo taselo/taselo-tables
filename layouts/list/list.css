@@ -68,3 +68,8 @@
 /* A row that stands out: a wash of the accent and a line at its start, on the whole line. */
 .tsl-here .tsl-tab__table tbody tr.is-featured { padding-inline-start: 12px; background-image: linear-gradient(color-mix(in srgb, var(--tab-accent) 11%, transparent), color-mix(in srgb, var(--tab-accent) 11%, transparent)); box-shadow: inset 3px 0 var(--tab-accent); }
 .tsl-here .tsl-tab__table tbody tr.is-featured > * { background-image: none; box-shadow: none; }
+/* No headings to click here: the menu "Order by" puts the rows in order. */
+.tsl-here .tsl-tab__order { display: flex; }
+/* Readable: the unit and a label are not quieter again inside a quiet line. */
+.tsl-here .tsl-tab__table tbody tr > td .tsl-tab__unit { color: inherit; }
+.tsl-here .tsl-tab__table tbody tr > td:has(.tsl-tab__label) { color: inherit; }

@@ -47,3 +47,8 @@
 .tsl-here .tsl-tab__table tbody tr.is-featured::after { content: ""; position: absolute; z-index: -1; inset-block: 0 0; inset-inline: 36px 0; border-radius: max(10px, var(--tab-radius)); background: color-mix(in srgb, var(--tab-accent) 11%, transparent); }
 .tsl-here .tsl-tab__table tbody tr.is-featured::before { inset-block-start: calc(14px + 0.3em); }
 .tsl-here .tsl-tab__table tbody tr.is-featured > * { box-shadow: none !important; }
+/* No headings to click here: the menu "Order by" puts the rows in order. */
+.tsl-here .tsl-tab__order { display: flex; }
+/* Readable: the unit and a label are not quieter again inside a quiet line. */
+.tsl-here .tsl-tab__table tbody tr > td .tsl-tab__unit { color: inherit; }
+.tsl-here .tsl-tab__table tbody tr > td:has(.tsl-tab__label) { color: inherit; }

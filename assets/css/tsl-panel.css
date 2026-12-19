@@ -2549,7 +2549,7 @@ body.tsl-theme-dark .tsl-editor {
 	transition: border-color 0.15s, background-color 0.15s;
 }
 .tsl-editor .tsl-s-screens__row:hover { border-color: var(--tsl-faint); }
-.tsl-editor .tsl-s-screens__row.is-here { border-color: var(--tsl-blue); }
+.tsl-editor .tsl-s-screens__row.is-here { border-color: var(--tsl-faint); background: var(--tsl-soft); } /* the screen shown: not a ring, which is for the keyboard */
 .tsl-s-screens__screen { display: flex; align-items: center; gap: 8px; color: var(--tsl-muted); font-size: 13px; font-weight: 600; }
 .tsl-s-screens__row.is-here .tsl-s-screens__screen { color: var(--tsl-text); }
 .tsl-editor .tsl-s-screens__screen svg { width: 18px; height: 18px; flex: none; }
@@ -2558,3 +2558,7 @@ body.tsl-theme-dark .tsl-editor {
 .tsl-s-screens__layout { min-width: 0; font-weight: 700; }
 .tsl-editor .tsl-s-screens__row > svg:last-child { width: 16px; height: 16px; color: var(--tsl-muted); transform: rotate(-90deg); }
 @container (max-width: 330px) { .tsl-editor .tsl-s-screens__row { grid-template-columns: auto 44px 1fr 16px; gap: 8px; } .tsl-s-screens__screen > span { font-size: 12px; } }
+/* The words under the name of a layout: never one word alone on the last line. */
+.tsl-s-layout-now__family { text-wrap: pretty; }
+/* Under a finger: room to press. */
+@media (pointer: coarse) { .tsl-s-seg button { min-height: 40px; } }

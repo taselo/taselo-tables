@@ -23,7 +23,7 @@
 /* What opens */
 .tsl-here .tsl-tab__table :is(tbody, tfoot) tr.is-open > .is-fold:not(.is-empty) { grid-column: 1 / -1; order: 2; display: flex; justify-content: space-between; gap: 18px; padding-block: 5px; text-align: start; }
 .tsl-here .tsl-tab__table tr.is-open { padding-block-end: 10px; }
-.tsl-here .tsl-tab__table tr > .is-fold[data-label]::before { content: attr(data-label); flex: 0 1 auto; max-width: 45%; color: var(--tab-muted); font-weight: 400; }
+.tsl-here .tsl-tab__table tr > .is-fold[data-label]::before { content: attr(data-label); content: attr(data-label) / ""; flex: 0 1 auto; max-width: 45%; color: var(--tab-muted); font-weight: 400; }
 .tsl-here .tsl-tab__table tr > .is-fold[data-label] > span { min-width: 0; text-align: end; overflow-wrap: anywhere; }
 .tsl-here .tsl-tab__table :is(tbody, tfoot) tr.is-open > .is-fold.is-long { display: block; }
 .tsl-here .tsl-tab__table tr > .is-fold.is-long::before { display: block; max-width: none; }

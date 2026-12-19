@@ -337,7 +337,7 @@ final class Block {
 			'open' => '<tsl-' . esc_attr( $short ) . ' ' . ( $wrapper ?: 'class="tsl tsl-block-' . esc_attr( $short ) . '"' ) . '>',
 			'data' => (string) wp_json_encode( $inline, JSON_HEX_TAG | JSON_HEX_AMP ),
 			'rest' => '<div class="tsl-body">'
-				. $this->plugin->render_html( $envelope['data'], $opts + array( '_collection' => $id, '_attributes' => $attributes ) )
+				. $this->plugin->render_html( $envelope['data'], $opts + array( '_collection' => $id, '_attributes' => $attributes, '_name' => (string) ( $envelope['name'] ?? '' ) ) )
 				. '</div>'
 				. (string) apply_filters( 'taselo_' . $short . '_edit_button', '', $id ) // for who can change it, on the page itself
 				. '</tsl-' . esc_attr( $short ) . '>',

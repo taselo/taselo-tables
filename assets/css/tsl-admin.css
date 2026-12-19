@@ -817,3 +817,5 @@ body[class*="tsl-theme-"] :is(#wpbody-content, .tsl-admin) > :is(.notice, .updat
 .tsl-colours__art > i:nth-child(even) { text-align: end; }
 .tsl-admin .tsl-colours__from { font-style: italic; }
 .tsl-colours__back { justify-self: start; }
+/* Switches do not slide for who asks for less motion. */
+@media (prefers-reduced-motion: reduce) { .tsl-admin .tsl-switch, .tsl-admin .tsl-switch::before { transition: none; } }

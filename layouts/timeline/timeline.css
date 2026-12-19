@@ -66,3 +66,8 @@
 /* Each moment starts beside the end of the one before, on the other side: no empty half between them. */
 .tsl-here:not([data-sides="one"]) .tsl-tab__table tbody tr:not(.is-band, [hidden]) ~ tr:not(.is-band, [hidden]) { margin-block-start: -32px; }
 .tsl-here:not([data-sides="one"]) .tsl-tab__table tbody tr.is-band + tr { margin-block-start: 0; }
+/* No headings to click here: the menu "Order by" puts the rows in order. */
+.tsl-here .tsl-tab__order { display: flex; }
+/* Readable: the unit and a label are not quieter again inside a quiet line. */
+.tsl-here .tsl-tab__table tbody tr > td .tsl-tab__unit { color: inherit; }
+.tsl-here .tsl-tab__table tbody tr > td:has(.tsl-tab__label) { color: inherit; }

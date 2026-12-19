@@ -4,7 +4,7 @@ Tags: table, responsive table, price list, size chart, table builder
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.6
+Stable tag: 1.1.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -158,6 +158,19 @@ Our JavaScript and CSS files are minified one by one, under the same names, with
 12. Search and filters: visitors keep only the rows they need.
 
 == Changelog ==
+
+= 1.1.7 =
+* Better: A table that slides sideways shows a soft shade on each side where there is more to see, left and right.
+* Better: List and Timeline have an "Order by" menu, and its choices read in words, such as "Service, ascending".
+* Fixed: With headings that stay on top, a table keeps the height you chose.
+* Fixed: Fold: the Details button sits apart from the name, so the name reads in full.
+* Fixed: The keyboard no longer stops on sort buttons that are hidden, and a click no longer leaves a ring around a button.
+* Fixed: Menus and fields look the same in every browser; on a phone they are large enough that the page does not zoom in.
+* Fixed: Colours in List and Timeline are easier to read, and screen readers no longer read the name of a column twice in Cards and Fold.
+* Fixed: Screen readers say the name of the table.
+* Fixed: per_screen="0" in a shortcode now wins over layouts saved per screen before 1.1.2.
+* Panel: "Find a setting" finds the switch for a different layout on each screen; turning it off and on again keeps the layouts you chose for each screen.
+* Panel: After Publish the keyboard stays where it was, and buttons are larger on a touch screen.
 
 = 1.1.6 =
 * Fixed: On a computer, a table with the Table layout turned into cards as soon as a visitor typed in its search, and stayed cards until the page was reloaded. It now stays a table while it fits, and turns back into a table as soon as it fits again (after a search, a tab or a wider window).

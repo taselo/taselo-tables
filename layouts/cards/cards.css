@@ -12,7 +12,7 @@
 .tsl-here .tsl-tab__table :is(tbody, tfoot) tr > th { border-block-end: 2px solid var(--tab-accent); background: var(--tab-soft) !important; font-size: 1.06em; }
 .tsl-here .tsl-tab__table :is(tbody, tfoot) td { display: flex; justify-content: space-between; gap: 18px; }
 .tsl-here .tsl-tab__table :is(tbody, tfoot) td + td { border-block-start: 1px solid var(--tab-line); }
-.tsl-here .tsl-tab__table :is(tbody, tfoot) td[data-label]::before { content: attr(data-label); flex: 0 1 auto; max-width: 45%; color: var(--tab-muted); }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) td[data-label]::before { content: attr(data-label); content: attr(data-label) / ""; flex: 0 1 auto; max-width: 45%; color: var(--tab-muted); }
 .tsl-here .tsl-tab__table :is(tbody, tfoot) td[data-label] > span { min-width: 0; text-align: end; overflow-wrap: anywhere; }
 .tsl-here .tsl-tab__table :is(tbody, tfoot) td.is-long { display: block; }
 .tsl-here .tsl-tab__table :is(tbody, tfoot) td.is-long::before { display: block; max-width: none; margin-block-end: 2px; }

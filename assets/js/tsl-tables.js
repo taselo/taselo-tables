@@ -368,6 +368,7 @@
 					this.draw();
 				} );
 			}
+			this.sorts = [];
 			if ( tab.hasAttribute( 'data-sort' ) && heads.length ) {
 				heads.forEach( ( th, c ) => {
 					if ( ! th.textContent.trim() || th.querySelector( 'a' ) ) {
@@ -379,6 +380,7 @@
 					b.append( ...[ ...th.childNodes ].filter( ( n ) => ! ( n.classList && n.classList.contains( 'tsl-tab__badge' ) ) ) );
 					b.addEventListener( 'click', () => this.sort( c, this.col !== c ? 1 : -this.way ) );
 					th.append( b );
+					this.sorts.push( b );
 				} );
 				this.select = tab.querySelector( '.tsl-tab__order select' );
 				if ( this.select ) {
@@ -583,7 +585,9 @@
 					return;
 				}
 				const cells = [ ...tr.cells ].filter( ( c ) => ! c.classList.contains( 'is-fold' ) && ! c.classList.contains( 'is-gone' ) );
-				const place = cells.find( ( c ) => ! /\bno-/.test( c.className ) ) || cells[ 0 ];
+				// In a cell after the name, never in it: in the name, a screen reader would read the name twice in every cell.
+				const seen = cells.filter( ( c ) => ! /\bno-/.test( c.className ) );
+				const place = [ ...seen ].reverse().find( ( c ) => c.tagName === 'TD' ) || seen[ 0 ] || cells[ 0 ];
 				const name = tr.querySelector( 'th' ) || place;
 				const b = document.createElement( 'button' );
 				b.type = 'button';
@@ -812,7 +816,14 @@
 			const over = box.scrollWidth - box.clientWidth;
 			const at = Math.abs( box.scrollLeft );
 			const rtl = getComputedStyle( box ).direction === 'rtl';
+			// A shade on each side where there is more: at the end before it is seen, at the start once it has gone past.
 			wrap.classList.toggle( rtl ? 'more-left' : 'more-right', over > 1 && at < over - 1 );
+			wrap.classList.toggle( rtl ? 'more-right' : 'more-left', over > 1 && at > 1 );
+			// Layouts with no headings in sight (Cards, List…): their order buttons are out of the way of the keyboard too;
+			// the menu "Order by" does it there.
+			const head = this.table.tHead;
+			const away = !! head && getComputedStyle( head ).clipPath !== 'none';
+			( this.sorts || [] ).forEach( ( b ) => ( b.tabIndex = away ? -1 : 0 ) );
 			box.classList.toggle( 'is-fit', over <= 1 && this.table.offsetWidth <= box.clientWidth + 1 );
 			over > 1 ? box.setAttribute( 'tabindex', '0' ) : box.removeAttribute( 'tabindex' );
 		}
