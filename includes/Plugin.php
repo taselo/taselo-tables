@@ -80,9 +80,9 @@ final class Plugin extends Framework\Plugin {
 			'taselo_tables_options',
 			array(
 			array( 'key' => 'layout', 'type' => 'select', 'label' => __( 'Layout', 'taselo-tables' ), 'panel' => $layout, 'choices' => $layouts, 'default' => 'table' ),
-			array( 'key' => 'per_screen', 'type' => 'toggle', 'label' => __( 'A different layout on each screen', 'taselo-tables' ), 'panel' => $layout, 'default' => false ),
+			array( 'key' => 'per_screen', 'type' => 'toggle', 'label' => __( 'A different layout on each screen', 'taselo-tables' ), 'panel' => $layout, 'default' => true ), // a new table: Table, and Cards on a phone, where a wide Table would be cut
 			array( 'key' => 'layout_tablet', 'type' => 'select', 'label' => __( 'On a tablet', 'taselo-tables' ), 'panel' => $layout, 'choices' => $layouts, 'default' => 'table' ),
-			array( 'key' => 'layout_phone', 'type' => 'select', 'label' => __( 'On a phone', 'taselo-tables' ), 'panel' => $layout, 'choices' => $layouts, 'default' => 'table' ),
+			array( 'key' => 'layout_phone', 'type' => 'select', 'label' => __( 'On a phone', 'taselo-tables' ), 'panel' => $layout, 'choices' => $layouts, 'default' => 'cards' ),
 			array( 'key' => 'card_photo', 'type' => 'segmented', 'label' => __( 'Pictures', 'taselo-tables' ), 'panel' => $layout, 'choices' => array( 'beside' => __( 'Beside the name', 'taselo-tables' ), 'above' => __( 'Above', 'taselo-tables' ) ), 'default' => 'beside', 'show_if' => array( 'all', array( $with( 'cards' ), array( '_pictures', array( '!0' ) ) ) ), 'help' => __( 'For a column of pictures.', 'taselo-tables' ) ),
 			array( 'key' => 'keep', 'type' => 'range', 'label' => __( 'Columns that stay', 'taselo-tables' ), 'panel' => $layout, 'min' => 1, 'max' => 4, 'default' => 2, 'show_if' => $with( 'fold' ), 'help' => __( 'The others open. In Data you can choose for each column.', 'taselo-tables' ) ),
 			array( 'key' => 'time_sides', 'type' => 'segmented', 'label' => __( 'Moments', 'taselo-tables' ), 'panel' => $layout, 'choices' => array( 'both' => __( 'Both sides', 'taselo-tables' ), 'one' => __( 'One side', 'taselo-tables' ) ), 'default' => 'both', 'show_if' => $with( 'timeline' ), 'help' => __( 'On a phone, always on one side.', 'taselo-tables' ) ),
@@ -399,13 +399,18 @@ final class Plugin extends Framework\Plugin {
 
 	/**
 	 * The layout of each screen (Framework\Screens): one for every screen, fitting itself to each, unless the table
-	 * has "A different layout on each screen". A table saved before, with different layouts, keeps them.
+	 * has "A different layout on each screen". A new table has it on: Table, and Cards on a phone. A table saved
+	 * before the switch keeps its layouts. A layout given by the shortcode or the block, alone, is for every screen.
 	 *
 	 * @param array $data The table as it was saved, when $opts were resolved from it.
 	 */
 	public static function one_layout( array $opts, array $data = array() ): array {
-		if ( ! array_key_exists( 'per_screen', $data ) && Framework\Screens::differ( $data ) ) {
-			$opts['per_screen'] = true;
+		if ( ! array_key_exists( 'per_screen', $data ) && array_key_exists( 'layout', $data ) ) {
+			$opts['per_screen'] = Framework\Screens::differ( $data );
+		}
+		$asked = array_filter( (array) ( $opts['_attributes'] ?? array() ), static fn( $v ): bool => null !== $v && '' !== $v );
+		if ( isset( $asked['layout'] ) && ! isset( $asked['layout_tablet'] ) && ! isset( $asked['layout_phone'] ) && ! isset( $asked['per_screen'] ) ) {
+			$opts['per_screen'] = false;
 		}
 		return Framework\Screens::apply( $opts, Layouts::all(), 'table' );
 	}

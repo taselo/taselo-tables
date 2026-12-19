@@ -34,10 +34,13 @@ final class Screens {
 		return count( $shown ) > 1;
 	}
 
-	/** The data of an item as it comes (before Options::resolve): from before the switch, it keeps its layouts. */
+	/**
+	 * The data of an item as it comes (before Options::resolve): saved before the switch, it keeps its layouts (on
+	 * when they differ, off when they are one). A new item, with no layout yet, takes the plugin's defaults.
+	 */
 	public static function before( array $data ): array {
-		if ( ! array_key_exists( 'per_screen', $data ) && self::differ( $data ) ) {
-			$data['per_screen'] = true;
+		if ( ! array_key_exists( 'per_screen', $data ) && array_key_exists( 'layout', $data ) ) {
+			$data['per_screen'] = self::differ( $data );
 		}
 		return $data;
 	}

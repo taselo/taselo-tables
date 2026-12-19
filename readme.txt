@@ -4,7 +4,7 @@ Tags: table, responsive table, price list, size chart, table builder
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -158,6 +158,12 @@ Our JavaScript and CSS files are minified one by one, under the same names, with
 12. Search and filters: visitors keep only the rows they need.
 
 == Changelog ==
+
+= 1.1.3 =
+* Changed: A new table starts with Table on a computer and a tablet, and Cards on a phone, so a wide table reads well on a phone from the start. One layout for every screen is a switch away.
+* Fixed: "On this screen the table is cut", on a tablet or a phone: Use Scroll and Use Cards change only that screen, not the computer.
+* Fixed: List and Timeline on a phone: a price with its heading ("With colour £72") no longer goes past the edge of the screen.
+* Better: A layout given in the shortcode, such as layout="cards", is for every screen.
 
 = 1.1.2 =
 * Changed: One layout for every screen. The layout you choose is the same on a computer, a tablet and a phone, and fits each screen by itself. For a different layout on each screen, turn on "A different layout on each screen" under Layout. Tables saved with a layout per screen keep their layouts.

@@ -54,6 +54,9 @@
 /* A short value keeps its dot with it, so a line never begins with a dot. Prices that are not the first are as quiet as the rest. */
 .tsl-here .tsl-tab__table tbody tr > td.is-short { white-space: nowrap; }
 .tsl-here .tsl-tab__table tbody tr > td.is-price:not(.is-lead) > span { font-weight: 400; }
+/* A price with its heading ("With colour £72") may break between the words, never off the screen. */
+.tsl-here .tsl-tab__table tbody tr > td.is-short.is-price:not(.is-lead):has(> span[data-label]) { white-space: normal; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > * { overflow-wrap: break-word; }
 /* Rows apart: each line a strip of its own. */
 .tsl-here[data-lines="apart"] .tsl-tab__table tbody tr:not(.is-band) { margin-block-end: 6px; padding-inline: 14px; border: 0; border-radius: max(8px, var(--tab-radius)); background-image: linear-gradient(var(--tab-strip), var(--tab-strip)); }
 .tsl-here[data-lines="apart"] .tsl-tab__table tbody tr > td.is-lead { inset-inline-end: 14px; }

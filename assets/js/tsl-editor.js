@@ -741,7 +741,13 @@
 		check.hidden = ! say || S.grid;
 		if ( check.dataset.say !== say ) {
 			check.dataset.say = say;
-			const use = ( key ) => btn( t( 'Use %s', options.layout.choices.find( ( o ) => o.value === key ).label ), { onclick: () => setLayout( key ) } );
+			// On a tablet or a phone, for this screen only: the switch turns on, the other screens keep theirs.
+			const here = ( key ) => change( () => {
+				S.data.per_screen = true;
+				Object.values( LAYOUT ).forEach( ( k ) => ( S.data[ k ] = S.data.layout ) );
+				S.data[ LAYOUT[ S.device ] ] = key;
+			} );
+			const use = ( key ) => btn( t( 'Use %s', options.layout.choices.find( ( o ) => o.value === key ).label ), { onclick: () => ( S.device === 'computer' || perScreen() ? setLayout( key ) : here( key ) ) } );
 			check.replaceChildren( h( 'span', { text: say } ), ...( say && size.view === 'table' ? [ use( 'scroll' ), use( 'cards' ) ] : [] ) );
 		}
 	}

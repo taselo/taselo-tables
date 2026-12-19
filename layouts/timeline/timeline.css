@@ -25,6 +25,7 @@
 .tsl-here .tsl-tab__table tbody tr > td.is-price { color: inherit; font-weight: 600; }
 .tsl-here .tsl-tab__table tbody tr > td:not(.is-when, .is-photo, .is-empty, .is-gone, .is-long):not(th.is-when + td):has(~ td:not(.is-when, .is-photo, .is-empty, .is-gone, .is-long))::after { content: "·" / ""; margin-inline: 0.45em; color: var(--tab-muted); font-weight: 400; }
 .tsl-here .tsl-tab__table tbody tr > td.is-short { white-space: nowrap; }
+.tsl-here .tsl-tab__table tbody tr > td.is-short.is-price:not(.is-lead):has(> span[data-label]) { white-space: normal; } /* a price with its heading may break between the words */
 .tsl-here .tsl-tab__table tbody tr > td.is-long { flex-basis: 100%; margin-block-start: 2px; }
 /* The picture, under the words. */
 .tsl-here .tsl-tab__table tbody tr > td.is-photo { order: 5; flex-basis: 100%; margin-block-start: 10px; }

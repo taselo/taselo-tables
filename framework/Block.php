@@ -193,7 +193,16 @@ final class Block {
 	public function view( array $attributes = array(), string $wrapper = '' ): string {
 		// Escaped as it is returned (shortcode, block, templates): the HTML through wp_kses() with the tags and attributes
 		// it is made of, as show() does; the data as WordPress makes an inline script.
-		$parts   = $this->parts( $attributes, $wrapper );
+		// The style sheets it needs after the head of the page (a classic theme) are enqueued, not put in its HTML,
+		// where wp_kses() would take them away while WordPress counts them as printed.
+		$outer = $this->plugin->keeping_late_styles();
+		if ( ! $outer ) {
+			$this->plugin->keep_late_styles();
+		}
+		$parts = $this->parts( $attributes, $wrapper );
+		if ( ! $outer ) {
+			$this->plugin->enqueue_late_styles();
+		}
 		$allowed = $this->allowed_html();
 		if ( ! isset( $parts['data'] ) ) {
 			return wp_kses( $parts['html'], $allowed );
