@@ -4,12 +4,12 @@
 
 # Taselo Tables
 
-Tables that people can read on a phone. Write the table like a spreadsheet, choose a layout, and see the real result: the same layout fits the computer, the tablet and the phone by itself, or choose a different one for each screen.
+Tables that people can read on a phone. Write the table like a spreadsheet, choose a layout, and see the real result: the same layout fits the computer, the tablet and the phone by itself, and Table turns into cards where it does not fit. Or choose a different one for each screen.
 
 | | |
 |---|---|
-| ![The same table, in the same layout, on a computer and on a phone.](.github/screenshot-1.jpg) | ![The first time, four steps from a new table to a page that shows it.](.github/screenshot-2.jpg) |
-| The same table, in the same layout, on a computer and on a phone. | Four steps from a new table to a page. |
+| ![The same table, in the same layout, on a computer and on a phone.](.github/screenshot-1.jpg) | ![Eight layouts: here a list with pictures and a timeline of events.](.github/screenshot-2.jpg) |
+| The same table, in the same layout, on a computer and on a phone. | Eight layouts: a list and a timeline. |
 | ![The cells, written like a spreadsheet.](.github/screenshot-3.jpg) | ![The layout, what it takes from the table, and a quick style.](.github/screenshot-4.jpg) |
 | Write the cells like a spreadsheet. | The layout and a quick style. |
 
@@ -27,7 +27,7 @@ npx esbuild@0.28.2 $(find . -name '*.css') --minify-whitespace --target=esnext -
 It works without this step too. Put this folder in `wp-content/plugins/taselo-tables` and it works.
 
 - `taselo-tables.php` – the plugin.
-- `includes/` – the PHP of the plugin: the panel, the cells, the block, the Elementor widget, the Divi module, the Bricks element and the copies from other table plugins (`includes/Import/`).
+- `includes/` – the PHP of the plugin: the panel, the cells, the block, the Elementor widget and the copies from other table plugins (`includes/Import/`).
 - `layouts/` – the PHP and CSS of each layout: table, scroll, flip, cards, list, timeline, fold and pricing.
 - `blocks/` – the block (`block.json`).
 - `assets/js/` – the panel (`tsl-editor.js`), the reader of Excel files (`tsl-xlsx.js`, our own, it runs in the browser) and the table in the page (`tsl-tables.js`).

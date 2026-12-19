@@ -35,7 +35,7 @@ https://www.youtube.com/watch?v=4Hm9wW_3YR0
 
 There are no fields to fill in: each layout reads your columns by itself, and under its name the panel says what it took, such as the title, the picture and the price of each card. A column can also be hidden on a computer, a tablet or a phone.
 
-Each layout has three quick styles, drawn with the words of your own table: one click sets the lines, the colours and the corners, and you can change anything after. Twenty-one in all, and My styles keeps yours. Your colours, in every layout, takes the colours of your site, chosen once in Settings for tables and galleries alike.
+Each layout has three quick styles, drawn with the words of your own table: one click sets the lines, the colours and the corners, and you can change anything after. Twenty-four in all, and My styles keeps yours. Your colours, in every layout, takes the colours of your site, chosen once in Settings for tables and galleries alike.
 
 **Write it like a spreadsheet**
 
@@ -169,7 +169,7 @@ Our JavaScript and CSS files are minified one by one, under the same names, with
 = 1.1.3 =
 * Changed: A new table starts with Table on a computer and a tablet, and Cards on a phone, so a wide table reads well on a phone from the start. One layout for every screen is a switch away.
 * Fixed: "On this screen the table is cut", on a tablet or a phone: Use Scroll and Use Cards change only that screen, not the computer.
-* Fixed: List and Timeline on a phone: a price with its heading ("With colour £72") no longer goes past the edge of the screen.
+* Fixed: List and Timeline on a phone: a price with its heading, such as With colour, no longer goes past the edge of the screen.
 * Better: A layout given in the shortcode, such as layout="cards", is for every screen.
 * Fixed: On a classic theme, a table in a block keeps all its style.
 * Fixed: With other Taselo plugins on the site, Tables always uses the most complete copy of the shared files.
