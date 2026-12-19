@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: taselo-tables 1.1.1\n"
+"Project-Id-Version: taselo-tables 1.1.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/taselo-tables\n"
-"POT-Creation-Date: 2026-12-17 14:18+0100\n"
+"POT-Creation-Date: 2026-12-19 14:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -31,7 +31,7 @@ msgstr ""
 msgid "All changes saved"
 msgstr ""
 
-#: framework/Admin_Page.php:108 framework/Hub.php:124 includes/Texts.php:385
+#: framework/Admin_Page.php:108 framework/Hub.php:124 includes/Texts.php:389
 msgid "Copied"
 msgstr ""
 
@@ -111,7 +111,7 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
-#: framework/Block.php:132 includes/Plugin.php:100 includes/Plugin.php:103
+#: framework/Block.php:132 includes/Plugin.php:101 includes/Plugin.php:104
 #: includes/Texts.php:192
 msgid "Automatic"
 msgstr ""
@@ -126,8 +126,8 @@ msgstr ""
 msgid "Lightbox"
 msgstr ""
 
-#: framework/Block.php:160 framework/Hub.php:368 includes/Plugin.php:786
-#: includes/Texts.php:218
+#: framework/Block.php:160 framework/Hub.php:368 includes/Plugin.php:800
+#: includes/Texts.php:222
 msgid "Close"
 msgstr ""
 
@@ -139,11 +139,11 @@ msgstr ""
 msgid "The photos could not be loaded. Try again."
 msgstr ""
 
-#: framework/Block.php:163 includes/Plugin.php:813
+#: framework/Block.php:163 includes/Plugin.php:827
 msgid "Previous"
 msgstr ""
 
-#: framework/Block.php:164 includes/Plugin.php:813
+#: framework/Block.php:164 includes/Plugin.php:827
 msgid "Next"
 msgstr ""
 
@@ -189,7 +189,7 @@ msgstr ""
 
 #. translators: 1: number of this photo, 2: how many photos there are.
 #. translators: %1$d: a number, %2$d: a number.
-#: framework/Block.php:176 includes/Texts.php:413
+#: framework/Block.php:176 includes/Texts.php:417
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
@@ -369,7 +369,7 @@ msgstr[1] ""
 msgid "Look at them"
 msgstr ""
 
-#: includes/Editor.php:314 includes/Texts.php:250
+#: includes/Editor.php:314 includes/Texts.php:254
 msgid "What it does"
 msgstr ""
 
@@ -382,7 +382,7 @@ msgid "Write them like a spreadsheet; paste from Excel, or open an .xlsx or a CS
 msgstr ""
 
 #: includes/Editor.php:319
-msgid "Eight layouts, one for each screen: Table, Scroll, Flip, Cards, List, Timeline, Fold and Pricing"
+msgid "Eight layouts for every screen: Table, Scroll, Flip, Cards, List, Timeline, Fold and Pricing"
 msgstr ""
 
 #: includes/Editor.php:320
@@ -502,7 +502,7 @@ msgid "The colours of your site, chosen in Settings"
 msgstr ""
 
 #: includes/Elementor_Widget.php:59 includes/Elementor_Widget.php:63
-#: includes/Plugin.php:809 layouts/table/layout.php:7
+#: includes/Plugin.php:823 layouts/table/layout.php:7
 msgid "Table"
 msgstr ""
 
@@ -558,7 +558,7 @@ msgstr ""
 msgid "The address answered %d. Try again later."
 msgstr ""
 
-#: includes/Link.php:73 includes/Texts.php:298
+#: includes/Link.php:73 includes/Texts.php:302
 msgid "The file is empty."
 msgstr ""
 
@@ -579,7 +579,7 @@ msgid "Table from a link"
 msgstr ""
 
 #: includes/Plugin.php:36
-msgid "Every table on every screen: write it like a spreadsheet and choose a layout for each screen."
+msgid "Every table on every screen: write it like a spreadsheet and choose a layout that fits every screen."
 msgstr ""
 
 #: includes/Plugin.php:44 includes/Texts.php:83
@@ -604,7 +604,7 @@ msgstr ""
 msgid "As in the table: %s"
 msgstr ""
 
-#: includes/Plugin.php:72 includes/Texts.php:215
+#: includes/Plugin.php:72 includes/Plugin.php:82 includes/Texts.php:215
 msgid "Layout"
 msgstr ""
 
@@ -620,497 +620,497 @@ msgstr ""
 msgid "What visitors can do"
 msgstr ""
 
-#: includes/Plugin.php:82
-msgid "On a computer"
-msgstr ""
-
-#: includes/Plugin.php:83
-msgid "On a tablet"
+#: includes/Plugin.php:83 includes/Texts.php:218
+msgid "A different layout on each screen"
 msgstr ""
 
 #: includes/Plugin.php:84
+msgid "On a tablet"
+msgstr ""
+
+#: includes/Plugin.php:85
 msgid "On a phone"
 msgstr ""
 
-#: includes/Plugin.php:85
+#: includes/Plugin.php:86
 msgid "Above"
 msgstr ""
 
-#: includes/Plugin.php:85
+#: includes/Plugin.php:86
 msgid "Beside the name"
 msgstr ""
 
-#: includes/Plugin.php:85
+#: includes/Plugin.php:86
 msgid "For a column of pictures."
 msgstr ""
 
-#: includes/Plugin.php:85
+#: includes/Plugin.php:86
 msgid "Pictures"
 msgstr ""
 
-#: includes/Plugin.php:86
+#: includes/Plugin.php:87
 msgid "Columns that stay"
 msgstr ""
 
-#: includes/Plugin.php:86
+#: includes/Plugin.php:87
 msgid "The others open. In Data you can choose for each column."
 msgstr ""
 
-#: includes/Plugin.php:87
+#: includes/Plugin.php:88
 msgid "Both sides"
 msgstr ""
 
-#: includes/Plugin.php:87
+#: includes/Plugin.php:88
 msgid "Moments"
 msgstr ""
 
-#: includes/Plugin.php:87
+#: includes/Plugin.php:88
 msgid "On a phone, always on one side."
 msgstr ""
 
-#: includes/Plugin.php:87
+#: includes/Plugin.php:88
 msgid "One side"
 msgstr ""
 
-#: includes/Plugin.php:88
+#: includes/Plugin.php:89
 msgid "On a phone, the plan that stands out first"
 msgstr ""
 
-#: includes/Plugin.php:90
+#: includes/Plugin.php:91
 msgid "Between rows"
 msgstr ""
 
-#: includes/Plugin.php:90
+#: includes/Plugin.php:91
 msgid "Every cell"
 msgstr ""
 
-#: includes/Plugin.php:90
+#: includes/Plugin.php:91
 msgid "Lines"
 msgstr ""
 
-#: includes/Plugin.php:90
+#: includes/Plugin.php:91
 msgid "None"
 msgstr ""
 
-#: includes/Plugin.php:90
+#: includes/Plugin.php:91
 msgid "Rows apart"
 msgstr ""
 
-#: includes/Plugin.php:90
+#: includes/Plugin.php:91
 msgid "Rows apart: each row is a strip of its own, with room between them."
 msgstr ""
 
-#: includes/Plugin.php:91
+#: includes/Plugin.php:92
 msgid "Filled"
 msgstr ""
 
-#: includes/Plugin.php:91
+#: includes/Plugin.php:92
 msgid "Headings"
 msgstr ""
 
-#: includes/Plugin.php:91 includes/Plugin.php:168
+#: includes/Plugin.php:92 includes/Plugin.php:169
 msgid "Line"
 msgstr ""
 
-#: includes/Plugin.php:91
+#: includes/Plugin.php:92
 msgid "Plain"
 msgstr ""
 
-#: includes/Plugin.php:92
+#: includes/Plugin.php:93
 msgid "Compact"
 msgstr ""
 
-#: includes/Plugin.php:92
+#: includes/Plugin.php:93
 msgid "Normal"
 msgstr ""
 
-#: includes/Plugin.php:92
+#: includes/Plugin.php:93
 msgid "Room in the cells"
 msgstr ""
 
-#: includes/Plugin.php:92
+#: includes/Plugin.php:93
 msgid "Roomy"
 msgstr ""
 
-#: includes/Plugin.php:93
+#: includes/Plugin.php:94
 msgid "One row light, one shaded"
 msgstr ""
 
-#: includes/Plugin.php:94 includes/Texts.php:433
+#: includes/Plugin.php:95 includes/Texts.php:437
 msgid "Main colour"
 msgstr ""
 
-#: includes/Plugin.php:94
+#: includes/Plugin.php:95
 msgid "The line or the background of the headings, and the buttons."
 msgstr ""
 
-#: includes/Plugin.php:95
+#: includes/Plugin.php:96
 msgid "Dark"
 msgstr ""
 
-#: includes/Plugin.php:95
+#: includes/Plugin.php:96
 msgid "Device"
 msgstr ""
 
-#: includes/Plugin.php:95
+#: includes/Plugin.php:96
 msgid "Light"
 msgstr ""
 
-#: includes/Plugin.php:95
+#: includes/Plugin.php:96
 msgid "Light or dark"
 msgstr ""
 
-#: includes/Plugin.php:95
+#: includes/Plugin.php:96
 msgid "Theme"
 msgstr ""
 
-#: includes/Plugin.php:95
+#: includes/Plugin.php:96
 msgid "Theme: your theme's colours. Device: dark when the visitor's phone or computer is set to dark."
 msgstr ""
 
-#: includes/Plugin.php:96 includes/Texts.php:263
+#: includes/Plugin.php:97 includes/Texts.php:267
 msgid "Background"
 msgstr ""
 
-#: includes/Plugin.php:97 includes/Texts.php:264
+#: includes/Plugin.php:98 includes/Texts.php:268
 msgid "Text"
 msgstr ""
 
-#: includes/Plugin.php:98
+#: includes/Plugin.php:99
 msgid "Round corners"
 msgstr ""
 
-#: includes/Plugin.php:99
+#: includes/Plugin.php:100
 msgid "Automatic: the size of the text of your site."
 msgstr ""
 
-#: includes/Plugin.php:99
+#: includes/Plugin.php:100
 msgid "Text size"
 msgstr ""
 
-#: includes/Plugin.php:100
+#: includes/Plugin.php:101
 msgid "Automatic: a table of few, short columns is as wide as its words. Whole width: all the room it has."
 msgstr ""
 
-#: includes/Plugin.php:100 includes/Plugin.php:103
+#: includes/Plugin.php:101 includes/Plugin.php:104
 msgid "Custom"
 msgstr ""
 
-#: includes/Plugin.php:100
+#: includes/Plugin.php:101
 msgid "Whole width"
 msgstr ""
 
-#: includes/Plugin.php:100 includes/Texts.php:271
+#: includes/Plugin.php:101 includes/Texts.php:275
 msgid "Width"
 msgstr ""
 
-#: includes/Plugin.php:101
+#: includes/Plugin.php:102
 msgid "Largest width"
 msgstr ""
 
-#: includes/Plugin.php:101
+#: includes/Plugin.php:102
 msgid "With 0 the table takes all the width its place on the page gives it."
 msgstr ""
 
-#: includes/Plugin.php:102 includes/Texts.php:267
+#: includes/Plugin.php:103 includes/Texts.php:271
 msgid "Centre"
 msgstr ""
 
-#: includes/Plugin.php:102 includes/Texts.php:268
+#: includes/Plugin.php:103 includes/Texts.php:272
 msgid "End"
 msgstr ""
 
-#: includes/Plugin.php:102
+#: includes/Plugin.php:103
 msgid "Position on the page"
 msgstr ""
 
-#: includes/Plugin.php:102 includes/Texts.php:266
+#: includes/Plugin.php:103 includes/Texts.php:270
 msgid "Start"
 msgstr ""
 
-#: includes/Plugin.php:103
+#: includes/Plugin.php:104
 msgid "Automatic: as tall as the rows. Custom: above the height you choose, the rows scroll under the headings."
 msgstr ""
 
-#: includes/Plugin.php:103
+#: includes/Plugin.php:104
 msgid "Height"
 msgstr ""
 
-#: includes/Plugin.php:103
+#: includes/Plugin.php:104
 msgid "No limit"
 msgstr ""
 
-#: includes/Plugin.php:104
+#: includes/Plugin.php:105
 msgid "Above this, the rows scroll under the headings."
 msgstr ""
 
-#: includes/Plugin.php:104
+#: includes/Plugin.php:105
 msgid "Largest height"
 msgstr ""
 
-#: includes/Plugin.php:106
+#: includes/Plugin.php:107
 msgid "The first row is the headings"
 msgstr ""
 
-#: includes/Plugin.php:107
+#: includes/Plugin.php:108
 msgid "It is bold, and in Cards it is the title of each card."
 msgstr ""
 
-#: includes/Plugin.php:107
+#: includes/Plugin.php:108
 msgid "The first column is a heading"
 msgstr ""
 
-#: includes/Plugin.php:108
+#: includes/Plugin.php:109
 msgid "A total or a note: it stays last, whatever the order."
 msgstr ""
 
-#: includes/Plugin.php:108
+#: includes/Plugin.php:109
 msgid "The last row closes the table"
 msgstr ""
 
-#: includes/Plugin.php:109
+#: includes/Plugin.php:110
 msgid "Above the table. Screen readers say it first."
 msgstr ""
 
-#: includes/Plugin.php:109
+#: includes/Plugin.php:110
 msgid "Caption"
 msgstr ""
 
-#: includes/Plugin.php:110
+#: includes/Plugin.php:111
 msgid "Caption for screen readers only"
 msgstr ""
 
-#: includes/Plugin.php:111
+#: includes/Plugin.php:112
 msgid "Note under the table"
 msgstr ""
 
-#: includes/Plugin.php:111
+#: includes/Plugin.php:112
 msgid "Small words under it: Prices include VAT, * for children under 12. **Bold** and links work as in the cells."
 msgstr ""
 
-#: includes/Plugin.php:112
+#: includes/Plugin.php:113
 msgid "For long tables. Not in Cards."
 msgstr ""
 
-#: includes/Plugin.php:112
+#: includes/Plugin.php:113
 msgid "Headings stay while scrolling"
 msgstr ""
 
-#: includes/Plugin.php:113
+#: includes/Plugin.php:114
 msgid "For a table wider than its place; Scroll always does it."
 msgstr ""
 
-#: includes/Plugin.php:113
+#: includes/Plugin.php:114
 msgid "The first column stays while scrolling sideways"
 msgstr ""
 
-#: includes/Plugin.php:115
+#: includes/Plugin.php:116
 msgid "A click on a heading puts the rows in order. Numbers, prices and dates are ordered as such."
 msgstr ""
 
-#: includes/Plugin.php:115
+#: includes/Plugin.php:116
 msgid "Order the rows by a column"
 msgstr ""
 
-#: includes/Plugin.php:116
+#: includes/Plugin.php:117
 msgid "A field above the table keeps only the rows with the words. Accents and small typos do not matter."
 msgstr ""
 
-#: includes/Plugin.php:116 includes/Plugin.php:755
+#: includes/Plugin.php:117 includes/Plugin.php:769
 msgid "Search the table"
 msgstr ""
 
-#: includes/Plugin.php:117
+#: includes/Plugin.php:118
 msgid "A button for each group above the table, such as Women, Men, Children: visitors see one group at a time."
 msgstr ""
 
-#: includes/Plugin.php:117
+#: includes/Plugin.php:118
 msgid "Groups as tabs"
 msgstr ""
 
-#: includes/Plugin.php:118
+#: includes/Plugin.php:119
 msgid "Rows on each page"
 msgstr ""
 
-#: includes/Plugin.php:118
+#: includes/Plugin.php:119
 msgid "With 0, all the rows are shown."
 msgstr ""
 
-#: includes/Plugin.php:119
+#: includes/Plugin.php:120
 msgid "A click on a picture in a cell shows it as large as the screen."
 msgstr ""
 
-#: includes/Plugin.php:119
+#: includes/Plugin.php:120
 msgid "Pictures open large"
 msgstr ""
 
-#: includes/Plugin.php:120
+#: includes/Plugin.php:121
 msgid "A button to print the table"
 msgstr ""
 
-#: includes/Plugin.php:120
+#: includes/Plugin.php:121
 msgid "Under the table. It prints the table alone, with every row, without the rest of the page."
 msgstr ""
 
-#: includes/Plugin.php:148
+#: includes/Plugin.php:149
 msgid "Clean"
 msgstr ""
 
-#: includes/Plugin.php:149 includes/Texts.php:290
+#: includes/Plugin.php:150 includes/Texts.php:294
 msgid "Spreadsheet"
 msgstr ""
 
-#: includes/Plugin.php:150
+#: includes/Plugin.php:151
 msgid "Soft"
 msgstr ""
 
-#: includes/Plugin.php:152
+#: includes/Plugin.php:153
 msgid "Night"
 msgstr ""
 
-#: includes/Plugin.php:153 includes/Texts.php:401
+#: includes/Plugin.php:154 includes/Texts.php:405
 msgid "Data"
 msgstr ""
 
-#: includes/Plugin.php:154
+#: includes/Plugin.php:155
 msgid "Paper"
 msgstr ""
 
-#: includes/Plugin.php:156
+#: includes/Plugin.php:157
 msgid "Specs"
 msgstr ""
 
-#: includes/Plugin.php:157
+#: includes/Plugin.php:158
 msgid "Slate"
 msgstr ""
 
-#: includes/Plugin.php:158
+#: includes/Plugin.php:159
 msgid "Sand"
 msgstr ""
 
-#: includes/Plugin.php:160
+#: includes/Plugin.php:161
 msgid "Shop"
 msgstr ""
 
-#: includes/Plugin.php:161
+#: includes/Plugin.php:162
 msgid "Labels"
 msgstr ""
 
-#: includes/Plugin.php:162
+#: includes/Plugin.php:163
 msgid "Midnight"
 msgstr ""
 
-#: includes/Plugin.php:164
+#: includes/Plugin.php:165
 msgid "Quiet"
 msgstr ""
 
-#: includes/Plugin.php:165
+#: includes/Plugin.php:166
 msgid "Café"
 msgstr ""
 
-#: includes/Plugin.php:166
+#: includes/Plugin.php:167
 msgid "Mint"
 msgstr ""
 
-#: includes/Plugin.php:169
+#: includes/Plugin.php:170
 msgid "Booking"
 msgstr ""
 
-#: includes/Plugin.php:170
+#: includes/Plugin.php:171
 msgid "Ink"
 msgstr ""
 
-#: includes/Plugin.php:172
+#: includes/Plugin.php:173
 msgid "Path"
 msgstr ""
 
-#: includes/Plugin.php:173
+#: includes/Plugin.php:174
 msgid "Story"
 msgstr ""
 
-#: includes/Plugin.php:174
+#: includes/Plugin.php:175
 msgid "Steps"
 msgstr ""
 
-#: includes/Plugin.php:176
+#: includes/Plugin.php:177
 msgid "Plans"
 msgstr ""
 
-#: includes/Plugin.php:177 includes/Texts.php:326
+#: includes/Plugin.php:178 includes/Texts.php:330
 msgid "Bold"
 msgstr ""
 
-#: includes/Plugin.php:178
+#: includes/Plugin.php:179
 msgid "Minimal"
 msgstr ""
 
-#: includes/Plugin.php:418
+#: includes/Plugin.php:432
 msgid "This table is not published yet. Open it in Taselo Tables and choose Publish. Visitors do not see this message."
 msgstr ""
 
 #. translators: %d: the number of a column.
-#: includes/Plugin.php:759
+#: includes/Plugin.php:773
 #, php-format
 msgid "Column %d"
 msgstr ""
 
 #. translators: %s: the heading of a column. The menu shows every row.
-#: includes/Plugin.php:761
+#: includes/Plugin.php:775
 #, php-format
 msgid "%s: all"
 msgstr ""
 
-#: includes/Plugin.php:770
+#: includes/Plugin.php:784
 msgid "Order by"
 msgstr ""
 
 #. translators: 1: first row shown, 2: last row shown, 3: how many rows there are.
-#: includes/Plugin.php:780
+#: includes/Plugin.php:794
 #, php-format
 msgid "%1$d–%2$d of %3$d"
 msgstr ""
 
-#: includes/Plugin.php:781 includes/Texts.php:52
+#: includes/Plugin.php:795 includes/Texts.php:52
 msgid "Details"
 msgstr ""
 
 #. translators: %d: how many rows were found.
-#: includes/Plugin.php:783
+#: includes/Plugin.php:797
 #, php-format
 msgid "Rows found: %d"
 msgstr ""
 
 #. translators: %s: a word of the table, near the one searched.
-#: includes/Plugin.php:785
+#: includes/Plugin.php:799
 #, php-format
 msgid "Did you mean %s?"
 msgstr ""
 
-#: includes/Plugin.php:787
+#: includes/Plugin.php:801
 msgid "See it large"
 msgstr ""
 
-#: includes/Plugin.php:788
+#: includes/Plugin.php:802
 msgid "Previous photo"
 msgstr ""
 
-#: includes/Plugin.php:789
+#: includes/Plugin.php:803
 msgid "Next photo"
 msgstr ""
 
-#: includes/Plugin.php:790
+#: includes/Plugin.php:804
 msgid "Groups"
 msgstr ""
 
-#: includes/Plugin.php:811
+#: includes/Plugin.php:825
 msgid "Nothing found."
 msgstr ""
 
-#: includes/Plugin.php:811
+#: includes/Plugin.php:825
 msgid "Show everything"
 msgstr ""
 
-#: includes/Plugin.php:812
+#: includes/Plugin.php:826
 msgid "Print"
 msgstr ""
 
@@ -1799,854 +1799,866 @@ msgid "Change layout"
 msgstr ""
 
 #: includes/Texts.php:219
-msgid "Each screen has its own: choose the screen at the top."
+msgid "Each screen has its own layout. Choose one to change it."
 msgstr ""
 
 #: includes/Texts.php:220
-msgid "From your table:"
+msgid "The layout of each screen"
 msgstr ""
 
 #: includes/Texts.php:221
+msgid "Not shown"
+msgstr ""
+
+#: includes/Texts.php:223
+msgid "The same on a computer, a tablet and a phone: it fits each screen by itself."
+msgstr ""
+
+#: includes/Texts.php:224
+msgid "From your table:"
+msgstr ""
+
+#: includes/Texts.php:225
 msgid "Name of the style"
 msgstr ""
 
-#: includes/Texts.php:222
+#: includes/Texts.php:226
 msgid "Update with this design"
 msgstr ""
 
 #. translators: %s: a name or words.
-#: includes/Texts.php:224
+#: includes/Texts.php:228
 #, php-format
 msgid "Delete %s?"
 msgstr ""
 
-#: includes/Texts.php:225
+#: includes/Texts.php:229
 msgid "Your tables do not change."
 msgstr ""
 
-#: includes/Texts.php:226
+#: includes/Texts.php:230
 msgid "Save the design of this table as a style, to use it in others."
 msgstr ""
 
-#: includes/Texts.php:227
+#: includes/Texts.php:231
 msgid "Save as a style"
 msgstr ""
 
-#: includes/Texts.php:228
+#: includes/Texts.php:232
 msgid "My style"
 msgstr ""
 
-#: includes/Texts.php:229
+#: includes/Texts.php:233
 msgid "Simple"
 msgstr ""
 
 #. translators: %s: a name or words.
-#: includes/Texts.php:231
+#: includes/Texts.php:235
 #, php-format
 msgid "%s · changed"
 msgstr ""
 
-#: includes/Texts.php:232
+#: includes/Texts.php:236
 msgid "Quick styles"
 msgstr ""
 
-#: includes/Texts.php:233
+#: includes/Texts.php:237
 msgid "One click sets the whole look, on every screen; change anything after."
 msgstr ""
 
-#: includes/Texts.php:234
+#: includes/Texts.php:238
 msgid "Styles"
 msgstr ""
 
-#: includes/Texts.php:235
+#: includes/Texts.php:239
 msgid "My styles"
 msgstr ""
 
-#: includes/Texts.php:236
+#: includes/Texts.php:240
 msgid "Filter by"
 msgstr ""
 
-#: includes/Texts.php:237
+#: includes/Texts.php:241
 msgid "A menu above the table for each column you choose: for example Material, Size or Day."
 msgstr ""
 
-#: includes/Texts.php:238
+#: includes/Texts.php:242
 msgid "Finding rows"
 msgstr ""
 
-#: includes/Texts.php:239
+#: includes/Texts.php:243
 msgid "Buttons"
 msgstr ""
 
-#: includes/Texts.php:240
+#: includes/Texts.php:244
 msgid "When and who"
 msgstr ""
 
-#: includes/Texts.php:241
+#: includes/Texts.php:245
 msgid "The table is as it was. Undo brings it back."
 msgstr ""
 
 #. translators: %s: a name or words.
-#: includes/Texts.php:243
+#: includes/Texts.php:247
 #, php-format
 msgid "The file is in the table: %s."
 msgstr ""
 
-#: includes/Texts.php:244
+#: includes/Texts.php:248
 msgid "The rest was too long to fit."
 msgstr ""
 
-#: includes/Texts.php:245
+#: includes/Texts.php:249
 msgid "Show this column on"
 msgstr ""
 
-#: includes/Texts.php:246
+#: includes/Texts.php:250
 msgid "At least one column stays."
 msgstr ""
 
-#: includes/Texts.php:247
+#: includes/Texts.php:251
 msgid "It stays in the cells, and is not seen where it is off."
 msgstr ""
 
-#: includes/Texts.php:248
+#: includes/Texts.php:252
 msgid "Look"
 msgstr ""
 
-#: includes/Texts.php:249
+#: includes/Texts.php:253
 msgid "When and where"
 msgstr ""
 
 #. translators: %d: a number.
-#: includes/Texts.php:252
+#: includes/Texts.php:256
 #, php-format
 msgid "Row %d"
 msgstr ""
 
 #. translators: %s: a name or words.
-#: includes/Texts.php:254
+#: includes/Texts.php:258
 #, php-format
 msgid "Cell %s"
 msgstr ""
 
-#: includes/Texts.php:255
+#: includes/Texts.php:259
 msgid "Words above the heading"
 msgstr ""
 
-#: includes/Texts.php:256
+#: includes/Texts.php:260
 msgid "For example: Most popular."
 msgstr ""
 
-#: includes/Texts.php:257
+#: includes/Texts.php:261
 msgid "In Fold"
 msgstr ""
 
-#: includes/Texts.php:258
+#: includes/Texts.php:262
 msgid "Stays"
 msgstr ""
 
-#: includes/Texts.php:259
+#: includes/Texts.php:263
 msgid "Opens"
 msgstr ""
 
-#: includes/Texts.php:260
+#: includes/Texts.php:264
 msgid "Total"
 msgstr ""
 
-#: includes/Texts.php:261
+#: includes/Texts.php:265
 msgid "The example has replaced what was in the table."
 msgstr ""
 
-#: includes/Texts.php:262
+#: includes/Texts.php:266
 msgid "Choose an example"
 msgstr ""
 
-#: includes/Texts.php:265
+#: includes/Texts.php:269
 msgid "Place"
 msgstr ""
 
-#: includes/Texts.php:269
+#: includes/Texts.php:273
 msgid "Drag over the cells to choose several. Click a letter or a number for a whole column or row."
 msgstr ""
 
-#: includes/Texts.php:270
+#: includes/Texts.php:274
 msgid "Numbers and prices read better at the end."
 msgstr ""
 
-#: includes/Texts.php:272
+#: includes/Texts.php:276
 msgid "Make this column stand out"
 msgstr ""
 
-#: includes/Texts.php:273
+#: includes/Texts.php:277
 msgid "In the last row"
 msgstr ""
 
-#: includes/Texts.php:274
+#: includes/Texts.php:278
 msgid "Nothing"
 msgstr ""
 
-#: includes/Texts.php:275
+#: includes/Texts.php:279
 msgid "Average"
 msgstr ""
 
-#: includes/Texts.php:276
+#: includes/Texts.php:280
 msgid "Write gluten, milk, nuts or the numbers 1 to 14: they show as icons, with a key under the table."
 msgstr ""
 
-#: includes/Texts.php:277
+#: includes/Texts.php:281
 msgid "Group the rows by this column"
 msgstr ""
 
 #. translators: %s: a name or words.
-#: includes/Texts.php:279
+#: includes/Texts.php:283
 #, php-format
 msgid "At the end: %s"
 msgstr ""
 
 #. translators: %s: a name or words.
-#: includes/Texts.php:281
+#: includes/Texts.php:285
 #, php-format
 msgid "Name: %s"
 msgstr ""
 
-#: includes/Texts.php:282
+#: includes/Texts.php:286
 msgid "Under the column before"
 msgstr ""
 
-#: includes/Texts.php:283
+#: includes/Texts.php:287
 msgid "Smaller, under its words, on every screen: a detail under a name."
 msgstr ""
 
-#: includes/Texts.php:284
+#: includes/Texts.php:288
 msgid "Words as labels"
 msgstr ""
 
-#: includes/Texts.php:285
+#: includes/Texts.php:289
 msgid "Always"
 msgstr ""
 
-#: includes/Texts.php:286
+#: includes/Texts.php:290
 msgid "Never"
 msgstr ""
 
-#: includes/Texts.php:287
+#: includes/Texts.php:291
 msgid "A few words that come again, such as Adults and Children, each in a colour of its own."
 msgstr ""
 
-#: includes/Texts.php:288
+#: includes/Texts.php:292
 msgid "Each value becomes a title with its rows under it, and the column hides."
 msgstr ""
 
-#: includes/Texts.php:289
+#: includes/Texts.php:293
 msgid "Drag a letter or a number to move its column or row."
 msgstr ""
 
-#: includes/Texts.php:291
+#: includes/Texts.php:295
 msgid "A cell that begins with = works out a number, as in Excel: =B2*C2, =SUM(B2:B9), =AVERAGE(B2:B9)."
 msgstr ""
 
-#: includes/Texts.php:292
+#: includes/Texts.php:296
 msgid "This formula cannot be worked out"
 msgstr ""
 
-#: includes/Texts.php:293
+#: includes/Texts.php:297
 msgid "From a link"
 msgstr ""
 
-#: includes/Texts.php:294
+#: includes/Texts.php:298
 msgid "Address of the sheet or file"
 msgstr ""
 
-#: includes/Texts.php:295
+#: includes/Texts.php:299
 msgid "A Google Sheet shared with Anyone with the link, a Dropbox or OneDrive file, or an Excel or CSV file."
 msgstr ""
 
-#: includes/Texts.php:296
+#: includes/Texts.php:300
 msgid "The table is a copy: it does not change when the sheet does."
 msgstr ""
 
-#: includes/Texts.php:297
+#: includes/Texts.php:301
 msgid "Google Sheets, Dropbox, OneDrive"
 msgstr ""
 
-#: includes/Texts.php:299
+#: includes/Texts.php:303
 msgid "Make this row stand out"
 msgstr ""
 
-#: includes/Texts.php:300
+#: includes/Texts.php:304
 msgid "A bestseller, an offer, the plan you suggest: it is marked in every layout."
 msgstr ""
 
-#: includes/Texts.php:301
+#: includes/Texts.php:305
 msgid "Words beside it"
 msgstr ""
 
-#: includes/Texts.php:302
+#: includes/Texts.php:306
 msgid "For example: Bestseller, New, Today."
 msgstr ""
 
-#: includes/Texts.php:303
+#: includes/Texts.php:307
 msgid "Copy cells in Excel or Google Sheets and paste them in a cell: the table grows by itself."
 msgstr ""
 
-#: includes/Texts.php:304
+#: includes/Texts.php:308
 msgid "Open a file"
 msgstr ""
 
-#: includes/Texts.php:305
+#: includes/Texts.php:309
 msgid "Excel or CSV"
 msgstr ""
 
-#: includes/Texts.php:306
+#: includes/Texts.php:310
 msgid "Save CSV"
 msgstr ""
 
-#: includes/Texts.php:307
+#: includes/Texts.php:311
 msgid "Start from an example"
 msgstr ""
 
-#: includes/Texts.php:308
+#: includes/Texts.php:312
 msgid "It replaces what is in the table. Undo brings it back."
 msgstr ""
 
-#: includes/Texts.php:309
+#: includes/Texts.php:313
 msgid "Write in the cells, or paste cells from Excel or Google Sheets. The first row is the headings."
 msgstr ""
 
-#: includes/Texts.php:310
+#: includes/Texts.php:314
 msgid "Merge"
 msgstr ""
 
-#: includes/Texts.php:311
+#: includes/Texts.php:315
 msgid "Insert"
 msgstr ""
 
-#: includes/Texts.php:312
+#: includes/Texts.php:316
 msgid "Tick"
 msgstr ""
 
-#: includes/Texts.php:313
+#: includes/Texts.php:317
 msgid "Cross"
 msgstr ""
 
-#: includes/Texts.php:314
+#: includes/Texts.php:318
 msgid "Stars"
 msgstr ""
 
-#: includes/Texts.php:315
+#: includes/Texts.php:319
 msgid "Label"
 msgstr ""
 
-#: includes/Texts.php:316
+#: includes/Texts.php:320
 msgid "Icon"
 msgstr ""
 
-#: includes/Texts.php:317
+#: includes/Texts.php:321
 msgid "List with ticks"
 msgstr ""
 
-#: includes/Texts.php:318
+#: includes/Texts.php:322
 msgid "First"
 msgstr ""
 
-#: includes/Texts.php:319
+#: includes/Texts.php:323
 msgid "Second"
 msgstr ""
 
-#: includes/Texts.php:320
+#: includes/Texts.php:324
 msgid "Shortcode"
 msgstr ""
 
-#: includes/Texts.php:321
+#: includes/Texts.php:325
 msgid "Cells"
 msgstr ""
 
-#: includes/Texts.php:322
+#: includes/Texts.php:326
 msgid "Row"
 msgstr ""
 
-#: includes/Texts.php:323
+#: includes/Texts.php:327
 msgid "Add a row"
 msgstr ""
 
-#: includes/Texts.php:324
+#: includes/Texts.php:328
 msgid "Column"
 msgstr ""
 
-#: includes/Texts.php:325
+#: includes/Texts.php:329
 msgid "Add a column"
 msgstr ""
 
-#: includes/Texts.php:327
+#: includes/Texts.php:331
 msgid "Link"
 msgstr ""
 
-#: includes/Texts.php:328
+#: includes/Texts.php:332
 msgid "Button"
 msgstr ""
 
-#: includes/Texts.php:329
+#: includes/Texts.php:333
 msgid "Picture"
 msgstr ""
 
-#: includes/Texts.php:330
+#: includes/Texts.php:334
 msgid "Split"
 msgstr ""
 
-#: includes/Texts.php:331
+#: includes/Texts.php:335
 msgid "The headings and the last row cannot be joined with the other rows."
 msgstr ""
 
-#: includes/Texts.php:332
+#: includes/Texts.php:336
 msgid "Telephone"
 msgstr ""
 
-#: includes/Texts.php:333
+#: includes/Texts.php:337
 msgid "Email"
 msgstr ""
 
-#: includes/Texts.php:334
+#: includes/Texts.php:338
 msgid "Location"
 msgstr ""
 
-#: includes/Texts.php:335
+#: includes/Texts.php:339
 msgid "Date"
 msgstr ""
 
-#: includes/Texts.php:336
+#: includes/Texts.php:340
 msgid "Delivery"
 msgstr ""
 
-#: includes/Texts.php:337
+#: includes/Texts.php:341
 msgid "Basket"
 msgstr ""
 
-#: includes/Texts.php:338
+#: includes/Texts.php:342
 msgid "Payment"
 msgstr ""
 
-#: includes/Texts.php:339
+#: includes/Texts.php:343
 msgid "Gift"
 msgstr ""
 
-#: includes/Texts.php:340
+#: includes/Texts.php:344
 msgid "Person"
 msgstr ""
 
-#: includes/Texts.php:341
+#: includes/Texts.php:345
 msgid "Website"
 msgstr ""
 
-#: includes/Texts.php:342
+#: includes/Texts.php:346
 msgid "Wi-Fi"
 msgstr ""
 
-#: includes/Texts.php:343
+#: includes/Texts.php:347
 msgid "Parking"
 msgstr ""
 
-#: includes/Texts.php:344
+#: includes/Texts.php:348
 msgid "Step-free access"
 msgstr ""
 
-#: includes/Texts.php:345
+#: includes/Texts.php:349
 msgid "Natural"
 msgstr ""
 
-#: includes/Texts.php:346
+#: includes/Texts.php:350
 msgid "Favourite"
 msgstr ""
 
-#: includes/Texts.php:347
+#: includes/Texts.php:351
 msgid "Information"
 msgstr ""
 
-#: includes/Texts.php:348
+#: includes/Texts.php:352
 msgid "Warning"
 msgstr ""
 
-#: includes/Texts.php:349
+#: includes/Texts.php:353
 msgid "It takes the colour of the words around it."
 msgstr ""
 
-#: includes/Texts.php:350
+#: includes/Texts.php:354
 msgid "Of another plugin, such as the Buy button of a WooCommerce product. It fills the cell."
 msgstr ""
 
-#: includes/Texts.php:351
+#: includes/Texts.php:355
 msgid "Green"
 msgstr ""
 
-#: includes/Texts.php:352
+#: includes/Texts.php:356
 msgid "Blue"
 msgstr ""
 
-#: includes/Texts.php:353
+#: includes/Texts.php:357
 msgid "Orange"
 msgstr ""
 
-#: includes/Texts.php:354
+#: includes/Texts.php:358
 msgid "Purple"
 msgstr ""
 
-#: includes/Texts.php:355
+#: includes/Texts.php:359
 msgid "Teal"
 msgstr ""
 
-#: includes/Texts.php:356
+#: includes/Texts.php:360
 msgid "Pink"
 msgstr ""
 
-#: includes/Texts.php:357
+#: includes/Texts.php:361
 msgid "Amber"
 msgstr ""
 
-#: includes/Texts.php:358
+#: includes/Texts.php:362
 msgid "Red"
 msgstr ""
 
-#: includes/Texts.php:359
+#: includes/Texts.php:363
 msgid "Grey"
 msgstr ""
 
-#: includes/Texts.php:360
+#: includes/Texts.php:364
 msgid "Colour"
 msgstr ""
 
-#: includes/Texts.php:361
+#: includes/Texts.php:365
 msgid "Words"
 msgstr ""
 
-#: includes/Texts.php:362
+#: includes/Texts.php:366
 msgid "Automatic: the same words always have the same colour."
 msgstr ""
 
-#: includes/Texts.php:363
+#: includes/Texts.php:367
 msgid "Address"
 msgstr ""
 
-#: includes/Texts.php:364
+#: includes/Texts.php:368
 msgid "A page, an email address or a telephone number."
 msgstr ""
 
-#: includes/Texts.php:365
+#: includes/Texts.php:369
 msgid "Change the picture"
 msgstr ""
 
-#: includes/Texts.php:366
+#: includes/Texts.php:370
 msgid "For who cannot see it."
 msgstr ""
 
-#: includes/Texts.php:367
+#: includes/Texts.php:371
 msgid "Choose"
 msgstr ""
 
 #. translators: %1$d: a number, %2$d: a number.
-#: includes/Texts.php:369
+#: includes/Texts.php:373
 #, php-format
 msgid "Row %1$d is now row %2$d"
 msgstr ""
 
 #. translators: %1$s: a name or words, %2$s: a name or words.
-#: includes/Texts.php:371
+#: includes/Texts.php:375
 #, php-format
 msgid "Column %1$s is now column %2$s"
 msgstr ""
 
-#: includes/Texts.php:372
+#: includes/Texts.php:376
 msgid "Add a row above"
 msgstr ""
 
-#: includes/Texts.php:373
+#: includes/Texts.php:377
 msgid "Add a row below"
 msgstr ""
 
-#: includes/Texts.php:374
+#: includes/Texts.php:378
 msgid "Move up"
 msgstr ""
 
-#: includes/Texts.php:375
+#: includes/Texts.php:379
 msgid "Move down"
 msgstr ""
 
-#: includes/Texts.php:376
+#: includes/Texts.php:380
 msgid "Delete the row"
 msgstr ""
 
-#: includes/Texts.php:377
+#: includes/Texts.php:381
 msgid "Add a column before"
 msgstr ""
 
-#: includes/Texts.php:378
+#: includes/Texts.php:382
 msgid "Add a column after"
 msgstr ""
 
-#: includes/Texts.php:379
+#: includes/Texts.php:383
 msgid "Move back"
 msgstr ""
 
-#: includes/Texts.php:380
+#: includes/Texts.php:384
 msgid "Move forward"
 msgstr ""
 
-#: includes/Texts.php:381
+#: includes/Texts.php:385
 msgid "Delete the column"
 msgstr ""
 
 #. translators: %s: a name or words.
-#: includes/Texts.php:383
+#: includes/Texts.php:387
 #, php-format
 msgid "Pasted: %s"
 msgstr ""
 
-#: includes/Texts.php:384
+#: includes/Texts.php:388
 msgid "Back to the cells"
 msgstr ""
 
-#: includes/Texts.php:386
+#: includes/Texts.php:390
 msgid "Create a page with this table"
 msgstr ""
 
-#: includes/Texts.php:387
+#: includes/Texts.php:391
 msgid "Back to the published version"
 msgstr ""
 
-#: includes/Texts.php:388
+#: includes/Texts.php:392
 msgid "Back to the published version?"
 msgstr ""
 
-#: includes/Texts.php:389
+#: includes/Texts.php:393
 msgid "The changes since the last Publish will be lost."
 msgstr ""
 
 #. translators: %d: a number.
-#: includes/Texts.php:391
+#: includes/Texts.php:395
 #, php-format
 msgid "Pictures without a description, for who cannot see them: %d."
 msgstr ""
 
-#: includes/Texts.php:392
+#: includes/Texts.php:396
 msgid "A column has no heading."
 msgstr ""
 
-#: includes/Texts.php:393
+#: includes/Texts.php:397
 msgid "A draft page opens in the editor. Nothing is published until you say so."
 msgstr ""
 
-#: includes/Texts.php:394
+#: includes/Texts.php:398
 msgid "In a page you already have"
 msgstr ""
 
-#: includes/Texts.php:395
+#: includes/Texts.php:399
 msgid "Add the Taselo Tables block, or its widget in Elementor, and choose this table."
 msgstr ""
 
-#: includes/Texts.php:396
+#: includes/Texts.php:400
 msgid "Add the Taselo Tables block in the editor and choose this table."
 msgstr ""
 
-#: includes/Texts.php:397
+#: includes/Texts.php:401
 msgid "To look at"
 msgstr ""
 
-#: includes/Texts.php:398
+#: includes/Texts.php:402
 msgid "Publishing"
 msgstr ""
 
-#: includes/Texts.php:399
+#: includes/Texts.php:403
 msgid "Your site changes only when you choose Publish."
 msgstr ""
 
-#: includes/Texts.php:400
+#: includes/Texts.php:404
 msgid "Design"
 msgstr ""
 
-#: includes/Texts.php:402
+#: includes/Texts.php:406
 msgid "Tools"
 msgstr ""
 
-#: includes/Texts.php:403
+#: includes/Texts.php:407
 msgid "Use it"
 msgstr ""
 
-#: includes/Texts.php:404
+#: includes/Texts.php:408
 msgid "Settings found"
 msgstr ""
 
-#: includes/Texts.php:405
+#: includes/Texts.php:409
 msgid "No setting found."
 msgstr ""
 
-#: includes/Texts.php:406
+#: includes/Texts.php:410
 msgid "This setting needs another one: another layout, the headings or a caption."
 msgstr ""
 
-#: includes/Texts.php:407
+#: includes/Texts.php:411
 msgid "Find a setting"
 msgstr ""
 
-#: includes/Texts.php:408
+#: includes/Texts.php:412
 msgid "All the steps"
 msgstr ""
 
-#: includes/Texts.php:409
+#: includes/Texts.php:413
 msgid "First steps"
 msgstr ""
 
-#: includes/Texts.php:410
+#: includes/Texts.php:414
 msgid "Hide the first steps"
 msgstr ""
 
-#: includes/Texts.php:411
+#: includes/Texts.php:415
 msgid "The first steps are hidden. Use it shows them again."
 msgstr ""
 
-#: includes/Texts.php:414
+#: includes/Texts.php:418
 msgid "Done"
 msgstr ""
 
-#: includes/Texts.php:415
+#: includes/Texts.php:419
 msgid "Done: this table is on your site."
 msgstr ""
 
-#: includes/Texts.php:416
+#: includes/Texts.php:420
 msgid "Welcome to Taselo Tables"
 msgstr ""
 
-#: includes/Texts.php:417
+#: includes/Texts.php:421
 msgid "Four steps, and your table is on your site:"
 msgstr ""
 
-#: includes/Texts.php:418
+#: includes/Texts.php:422
 msgid "The first steps stay at the top of the options, and tick themselves as you go."
 msgstr ""
 
-#: includes/Texts.php:419
+#: includes/Texts.php:423
 msgid "Read the guide"
 msgstr ""
 
-#: includes/Texts.php:420
+#: includes/Texts.php:424
 msgid "Start: write the table"
 msgstr ""
 
-#: includes/Texts.php:421
+#: includes/Texts.php:425
 msgid "Help"
 msgstr ""
 
-#: includes/Texts.php:422
+#: includes/Texts.php:426
 msgid "Show the first steps"
 msgstr ""
 
-#: includes/Texts.php:423
+#: includes/Texts.php:427
 msgid "Save"
 msgstr ""
 
 #. translators: %d: a number.
-#: includes/Texts.php:425
+#: includes/Texts.php:429
 #, php-format
 msgid "%d found"
 msgstr ""
 
-#: includes/Texts.php:426
+#: includes/Texts.php:430
 msgid "Clear the search"
 msgstr ""
 
-#: includes/Texts.php:427
+#: includes/Texts.php:431
 msgid "Search"
 msgstr ""
 
-#: includes/Texts.php:428
+#: includes/Texts.php:432
 msgid "Expand the panel"
 msgstr ""
 
-#: includes/Texts.php:429
+#: includes/Texts.php:433
 msgid "Back to WordPress"
 msgstr ""
 
-#: includes/Texts.php:430
+#: includes/Texts.php:434
 msgid "Reduce the panel"
 msgstr ""
 
-#: includes/Texts.php:431
+#: includes/Texts.php:435
 msgid "Hide the options"
 msgstr ""
 
-#: includes/Texts.php:432
+#: includes/Texts.php:436
 msgid "Show the options"
 msgstr ""
 
-#: includes/Texts.php:434
+#: includes/Texts.php:438
 msgid "A background of their own"
 msgstr ""
 
-#: includes/Texts.php:435
+#: includes/Texts.php:439
 msgid "Use those of the theme"
 msgstr ""
 
-#: includes/Texts.php:436
+#: includes/Texts.php:440
 msgid "Name"
 msgstr ""
 
-#: includes/Texts.php:437
+#: includes/Texts.php:441
 msgid "Now they are those of your theme."
 msgstr ""
 
-#: includes/Texts.php:438
+#: includes/Texts.php:442
 msgid "Colours of your site"
 msgstr ""
 
-#: includes/Texts.php:439
+#: includes/Texts.php:443
 msgid "For every Taselo plugin: galleries and tables offer them as a quick style, Your colours."
 msgstr ""
 
-#: includes/Texts.php:440
+#: includes/Texts.php:444
 msgid "Write the table"
 msgstr ""
 
-#: includes/Texts.php:441
+#: includes/Texts.php:445
 msgid "Write in the cells, or paste them from a spreadsheet."
 msgstr ""
 
-#: includes/Texts.php:442
+#: includes/Texts.php:446
 msgid "Choose how it looks"
 msgstr ""
 
-#: includes/Texts.php:443
-msgid "In Design, a layout for each screen, and a quick style if you like."
+#: includes/Texts.php:447
+msgid "In Design, the layout, and a quick style if you like."
 msgstr ""
 
-#: includes/Texts.php:444
+#: includes/Texts.php:448
 msgid "Your site changes when you choose Publish."
 msgstr ""
 
-#: includes/Texts.php:445
+#: includes/Texts.php:449
 msgid "Put it in a page"
 msgstr ""
 
-#: includes/Texts.php:446
+#: includes/Texts.php:450
 msgid "In Use it, create a page with this table, or add the block to a page you have."
 msgstr ""
 
-#: includes/Texts.php:447
+#: includes/Texts.php:451
 msgid "1 row"
 msgstr ""
 
 #. translators: %d: a number.
-#: includes/Texts.php:449
+#: includes/Texts.php:453
 #, php-format
 msgid "%d rows"
 msgstr ""
 
-#: includes/Texts.php:450
+#: includes/Texts.php:454
 msgid "1 column"
 msgstr ""
 
 #. translators: %d: a number.
-#: includes/Texts.php:452
+#: includes/Texts.php:456
 #, php-format
 msgid "%d columns"
 msgstr ""
 
-#: includes/Texts.php:453
+#: includes/Texts.php:457
 msgid "Go there"
 msgstr ""
 
@@ -2726,5 +2738,5 @@ msgid "Taselo Tables"
 msgstr ""
 
 #. Description of the plugin
-msgid "Every table on every screen: write it like a spreadsheet, choose a layout for the computer, the tablet and the phone, and see the real result before you publish."
+msgid "Every table on every screen: write it like a spreadsheet, choose a layout that fits every screen, and see the real result before you publish."
 msgstr ""

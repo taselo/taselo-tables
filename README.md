@@ -4,14 +4,14 @@
 
 # Taselo Tables
 
-Tables that people can read on a phone. Write the table like a spreadsheet, choose a layout for the computer, one for the tablet and one for the phone, and see the real result.
+Tables that people can read on a phone. Write the table like a spreadsheet, choose a layout, and see the real result: the same layout fits the computer, the tablet and the phone by itself, or choose a different one for each screen.
 
 | | |
 |---|---|
-| ![The same table on a computer and on a phone.](.github/screenshot-1.jpg) | ![The first time, four steps from a new table to a page that shows it.](.github/screenshot-2.jpg) |
-| The same table on a computer and on a phone. | Four steps from a new table to a page. |
-| ![The cells, written like a spreadsheet.](.github/screenshot-3.jpg) | ![A layout for each screen, what it takes from the table, and a quick style.](.github/screenshot-4.jpg) |
-| Write the cells like a spreadsheet. | A layout for each screen. |
+| ![The same table, in the same layout, on a computer and on a phone.](.github/screenshot-1.jpg) | ![The first time, four steps from a new table to a page that shows it.](.github/screenshot-2.jpg) |
+| The same table, in the same layout, on a computer and on a phone. | Four steps from a new table to a page. |
+| ![The cells, written like a spreadsheet.](.github/screenshot-3.jpg) | ![The layout, what it takes from the table, and a quick style.](.github/screenshot-4.jpg) |
+| Write the cells like a spreadsheet. | The layout and a quick style. |
 
 This is the source code of the free plugin [Taselo Tables](https://wordpress.org/plugins/taselo-tables/), with its JavaScript and CSS as we write them (on WordPress.org the same files are minified), plus the `tokens/` folder (see below) and the pictures of this page (`.github/`). Guide: [taselo.com/docs/tables](https://taselo.com/docs/tables).
 

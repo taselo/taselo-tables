@@ -717,8 +717,14 @@
 
 	/* The layout of the screen shown ---------------------------------------------------- */
 	const LAYOUT = { computer: 'layout', tablet: 'layout_tablet', phone: 'layout_phone' };
-	const layoutNow = () => S.data[ LAYOUT[ S.device ] ];
-	const setLayout = ( key ) => change( () => ( S.data[ LAYOUT[ S.device ] ] = key ) );
+	// One layout for every screen, fitting itself to each, unless the table has "A different layout on each screen".
+	const perScreen = () => !! S.data.per_screen;
+	const layoutNow = () => S.data[ perScreen() ? LAYOUT[ S.device ] : 'layout' ];
+	const setLayout = ( key ) => change( () => ( perScreen() ? [ LAYOUT[ S.device ] ] : Object.values( LAYOUT ) ).forEach( ( k ) => ( S.data[ k ] = key ) ) );
+	const turnScreens = ( on ) => change( () => {
+		S.data.per_screen = on;
+		Object.values( LAYOUT ).forEach( ( k ) => ( S.data[ k ] = S.data.layout ) ); // on, every screen starts from it; off, the computer's for all
+	} );
 	/** What would not read well on this screen, with the way out. */
 	function drawCheck() {
 		const size = S.size;
@@ -1015,13 +1021,18 @@
 			changeBtn.setAttribute( 'aria-label', on ? t( 'Close' ) : t( 'Change layout' ) );
 			changeBtn.setAttribute( 'aria-expanded', String( on ) );
 			if ( on ) {
-				list.querySelector( '[aria-pressed="true"]' ).focus();
+				( list.querySelector( '[aria-pressed="true"]' ) || list.querySelector( 'button' ) ).focus();
 			}
 		}
-		const screenName = () => ( { computer: t( 'Computer' ), tablet: t( 'Tablet' ), phone: t( 'Phone' ) } )[ S.device ];
-		const box = fold( 'layout', t( 'Layout' ), screenName,
-			h( 'div', { class: 'tsl-s-layout-now' }, art, h( 'span', { class: 'tsl-s-layout-now__words' }, name, what ), changeBtn ), list,
-			h( 'p', { class: 'tsl-s-help', text: t( 'Each screen has its own: choose the screen at the top.' ) } ) );
+		const layoutName = () => ( D.layouts.find( ( x ) => x.key === layoutNow() ) || D.layouts[ 0 ] ).label;
+		// A different layout on each screen: the switch, and a row for each screen (the same in every Taselo plugin).
+		const each = P.screens( { on: perScreen, turn: turnScreens, layoutOf: ( s ) => S.data[ LAYOUT[ s ] ], nameOf: ( k ) => ( D.layouts.find( ( x ) => x.key === k ) || { label: k } ).label, drawing, here: () => S.device, pick: ( s ) => {
+			device( s );
+			show( true );
+		} } );
+		watchers.push( each.update );
+		const box = fold( 'layout', t( 'Layout' ), layoutName,
+			h( 'div', { class: 'tsl-s-layout-now' }, art, h( 'span', { class: 'tsl-s-layout-now__words' }, name, what ), changeBtn ), list, each.node );
 		const uses = h( 'p', { class: 'tsl-s-help tsl-t-uses' } ); // what the layout takes from the table, under its name
 		watchers.push( () => {
 			const said = usesOf( layoutNow() );
@@ -2606,7 +2617,7 @@
 	const panel = h( 'div', { class: 'tsl-s-panel', id: 'tsl-s-panel', role: 'tabpanel', tabindex: '0' } );
 
 	/* Find a setting */
-	const places = D.options.map( ( c ) => ( { key: Object.values( LAYOUT ).includes( c.key ) ? 'layout' : c.key, label: c.label, panel: c.panel, words: plain( [ c.label, c.panel, c.help ].join( ' ' ) ), tab: tabOf( c ), device: Object.keys( LAYOUT ).find( ( d ) => LAYOUT[ d ] === c.key ) } ) );
+	const places = D.options.map( ( c ) => ( { key: Object.values( LAYOUT ).includes( c.key ) || c.key === 'per_screen' ? 'layout' : c.key, label: c.label, panel: c.panel, words: plain( [ c.label, c.panel, c.help ].join( ' ' ) ), tab: tabOf( c ), device: Object.keys( LAYOUT ).find( ( d ) => LAYOUT[ d ] === c.key ) } ) );
 	let results = [];
 	let chosen = 0;
 	const foundList = h( 'ul', { role: 'listbox', id: 'tsl-s-found', 'aria-label': t( 'Settings found' ) } );
@@ -2624,7 +2635,7 @@
 	function drawFound( text ) {
 		const words = plain( text ).split( /\s+/ ).filter( Boolean );
 		results = places.filter( ( p ) => words.every( ( w ) => p.words.includes( w ) ) ).slice( 0, 12 );
-		foundList.replaceChildren( ...results.map( ( p, i ) => h( 'li', { role: 'option', id: 'tsl-s-found-' + i, 'aria-selected': 'false', onclick: () => take( i ), onpointermove: () => chosen !== i && point( i ) }, h( 'b', { text: p.label } ), h( 'small', { text: TABS.find( ( x ) => x[ 0 ] === p.tab )[ 1 ] + ' · ' + p.panel } ) ) ) );
+		foundList.replaceChildren( ...results.map( ( p, i ) => h( 'li', { role: 'option', id: 'tsl-s-found-' + i, 'aria-selected': 'false', onclick: () => take( i ), onpointermove: () => chosen !== i && point( i ) }, h( 'b', { text: p.label } ), h( 'small', { text: [ ...new Set( [ TABS.find( ( x ) => x[ 0 ] === p.tab )[ 1 ], p.panel ] ) ].join( ' · ' ) } ) ) ) );
 		foundList.hidden = ! results.length;
 		foundNone.hidden = !! results.length;
 		showFound( words.length > 0 );
@@ -2697,7 +2708,7 @@
 	const written = () => rows().flat().filter( ( x ) => String( x ).trim() ).length > 1;
 	const STEPS = [
 		{ key: 'write', label: 'Write the table', help: 'Write in the cells, or paste them from a spreadsheet.', done: written, go: () => ( S.tab = 'data' ) },
-		{ key: 'design', label: 'Choose how it looks', help: 'In Design, a layout for each screen, and a quick style if you like.', done: () => !! stepsHere.design, go: () => ( S.tab = 'style' ) },
+		{ key: 'design', label: 'Choose how it looks', help: 'In Design, the layout, and a quick style if you like.', done: () => !! stepsHere.design, go: () => ( S.tab = 'style' ) },
 		{ key: 'published', label: 'Publish', help: 'Your site changes when you choose Publish.', done: () => !! stepsHere.published, go: () => ( publishBtn.disabled ? null : publishBtn.click() ) },
 		{ key: 'page', label: 'Put it in a page', help: 'In Use it, create a page with this table, or add the block to a page you have.', done: () => thisInAPage, go: () => ( S.tab = 'use' ) },
 	];
@@ -2761,8 +2772,8 @@
 				done[ i ] ? h( 'span', { class: 'screen-reader-text', text: t( 'Done' ) } ) : null )
 		) ) );
 		const had = stepsBox.contains( document.activeElement ); // a step taken from here: the focus stays here
-		stepsNext.replaceChildren( next ? h( 'p', {}, h( 'strong', { text: t( next.label ) } ), ' ', h( 'span', { class: 'tsl-s-help', text: t( next.help ) } ) ) : h( 'p', { text: t( 'Done: this table is on your site.' ) } ),
-			next ? btn( t( next.key === 'published' ? 'Publish' : 'Go there' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: () => takeStep( next ) } ) : null );
+		stepsNext.replaceChildren( ...[ next ? h( 'p', {}, h( 'strong', { text: t( next.label ) } ), ' ', h( 'span', { class: 'tsl-s-help', text: t( next.help ) } ) ) : h( 'p', { text: t( 'Done: this table is on your site.' ) } ),
+			next ? btn( t( next.key === 'published' ? 'Publish' : 'Go there' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: () => takeStep( next ) } ) : null ].filter( Boolean ) ); // a null would be written as "null"
 		if ( had && ! document.querySelector( 'dialog[open]' ) && document.activeElement === document.body ) {
 			( stepsNext.querySelector( 'button' ) || stepsBox.querySelector( '.tsl-s-steps__off' ) ).focus( { preventScroll: true } );
 		}

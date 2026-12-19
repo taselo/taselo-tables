@@ -4,7 +4,7 @@
 	"name": "taselo/tables",
 	"title": "Taselo Tables",
 	"category": "taselo",
-	"description": "A table that reads well on a phone: one layout for each screen.",
+	"description": "A table that reads well on a phone: one layout that fits every screen, or one for each.",
 	"keywords": [ "taselo", "table", "price list", "comparison" ],
 	"textdomain": "taselo-tables",
 	"supports": {

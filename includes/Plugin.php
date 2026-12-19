@@ -3,7 +3,7 @@
  * taselo.tables: every table on every screen.
  *
  * A table is rows of cells (plain text with a few marks, see Cells), what its columns are like, and its
- * options. It has one layout for each screen (see Layouts); the page has a real <table>, whatever the layout.
+ * options. It has one layout for every screen, or one for each (see Layouts); the page has a real <table>, whatever the layout.
  *
  * @package Taselo\Tables
  */
@@ -33,7 +33,7 @@ final class Plugin extends Framework\Plugin {
 			'name'           => 'Taselo Tables',
 			'short'          => 'tables',
 			'short_name'     => 'Tables',
-			'description'    => fn() => __( 'Every table on every screen: write it like a spreadsheet and choose a layout for each screen.', 'taselo-tables' ),
+			'description'    => fn() => __( 'Every table on every screen: write it like a spreadsheet and choose a layout that fits every screen.', 'taselo-tables' ),
 			'version'        => TASELO_TABLES_VERSION,
 			'file'           => TASELO_TABLES_FILE,
 			'color'          => '#10B981',
@@ -79,9 +79,10 @@ final class Plugin extends Framework\Plugin {
 		return (array) apply_filters(
 			'taselo_tables_options',
 			array(
-			array( 'key' => 'layout', 'type' => 'select', 'label' => __( 'On a computer', 'taselo-tables' ), 'panel' => $layout, 'choices' => $layouts, 'default' => 'table' ),
-			array( 'key' => 'layout_tablet', 'type' => 'select', 'label' => __( 'On a tablet', 'taselo-tables' ), 'panel' => $layout, 'choices' => $layouts, 'default' => 'scroll' ),
-			array( 'key' => 'layout_phone', 'type' => 'select', 'label' => __( 'On a phone', 'taselo-tables' ), 'panel' => $layout, 'choices' => $layouts, 'default' => 'cards' ),
+			array( 'key' => 'layout', 'type' => 'select', 'label' => __( 'Layout', 'taselo-tables' ), 'panel' => $layout, 'choices' => $layouts, 'default' => 'table' ),
+			array( 'key' => 'per_screen', 'type' => 'toggle', 'label' => __( 'A different layout on each screen', 'taselo-tables' ), 'panel' => $layout, 'default' => false ),
+			array( 'key' => 'layout_tablet', 'type' => 'select', 'label' => __( 'On a tablet', 'taselo-tables' ), 'panel' => $layout, 'choices' => $layouts, 'default' => 'table' ),
+			array( 'key' => 'layout_phone', 'type' => 'select', 'label' => __( 'On a phone', 'taselo-tables' ), 'panel' => $layout, 'choices' => $layouts, 'default' => 'table' ),
 			array( 'key' => 'card_photo', 'type' => 'segmented', 'label' => __( 'Pictures', 'taselo-tables' ), 'panel' => $layout, 'choices' => array( 'beside' => __( 'Beside the name', 'taselo-tables' ), 'above' => __( 'Above', 'taselo-tables' ) ), 'default' => 'beside', 'show_if' => array( 'all', array( $with( 'cards' ), array( '_pictures', array( '!0' ) ) ) ), 'help' => __( 'For a column of pictures.', 'taselo-tables' ) ),
 			array( 'key' => 'keep', 'type' => 'range', 'label' => __( 'Columns that stay', 'taselo-tables' ), 'panel' => $layout, 'min' => 1, 'max' => 4, 'default' => 2, 'show_if' => $with( 'fold' ), 'help' => __( 'The others open. In Data you can choose for each column.', 'taselo-tables' ) ),
 			array( 'key' => 'time_sides', 'type' => 'segmented', 'label' => __( 'Moments', 'taselo-tables' ), 'panel' => $layout, 'choices' => array( 'both' => __( 'Both sides', 'taselo-tables' ), 'one' => __( 'One side', 'taselo-tables' ) ), 'default' => 'both', 'show_if' => $with( 'timeline' ), 'help' => __( 'On a phone, always on one side.', 'taselo-tables' ) ),
@@ -246,7 +247,7 @@ final class Plugin extends Framework\Plugin {
 		return (array) apply_filters(
 			'taselo_tables_clean',
 			array_merge(
-				Framework\Options::resolve( $this->options(), array(), $data ),
+				self::one_layout( Framework\Options::resolve( $this->options(), array(), Framework\Screens::before( $data ) ) ),
 				array(
 					'rows'  => $rows,
 					'cols'  => $cols,
@@ -396,6 +397,19 @@ final class Plugin extends Framework\Plugin {
 		return $out;
 	}
 
+	/**
+	 * The layout of each screen (Framework\Screens): one for every screen, fitting itself to each, unless the table
+	 * has "A different layout on each screen". A table saved before, with different layouts, keeps them.
+	 *
+	 * @param array $data The table as it was saved, when $opts were resolved from it.
+	 */
+	public static function one_layout( array $opts, array $data = array() ): array {
+		if ( ! array_key_exists( 'per_screen', $data ) && Framework\Screens::differ( $data ) ) {
+			$opts['per_screen'] = true;
+		}
+		return Framework\Screens::apply( $opts, Layouts::all(), 'table' );
+	}
+
 	public function render_html( array $data, array $opts = array() ): string {
 		/* Formulas are worked out first, on the whole table as it is written: what comes after sees their numbers. */
 		if ( empty( $data['solved'] ) && ! empty( $data['rows'] ) ) {
@@ -407,7 +421,7 @@ final class Plugin extends Framework\Plugin {
 		/** An add-on whose rows come from the site gives them as they are now: rows as long as the headings, cells as a table has them. */
 		$data = (array) apply_filters( 'taselo_tables_render_data', $data );
 		/** An add-on can change how a table is drawn (rows on pages, for example), as it wants it for this table. */
-		$opts = (array) apply_filters( 'taselo_tables_render_options', $opts, $data );
+		$opts = self::one_layout( (array) apply_filters( 'taselo_tables_render_options', $opts, $data ), $data );
 		/** An add-on can keep a table off the page for now (on days chosen, for example): it says why, to who edits it. */
 		$away = (string) apply_filters( 'taselo_tables_away', '', $data );
 		if ( '' !== $away ) {
@@ -802,7 +816,7 @@ final class Plugin extends Framework\Plugin {
 		$below = is_string( $parts['below'] ?? null ) ? $parts['below'] : '';
 		$html = '<div class="tsl-tab' . $narrow . $tallest . '" id="' . $id . '" data-computer="' . esc_attr( $opts['layout'] ) . '" data-tablet="' . esc_attr( $opts['layout_tablet'] ) . '" data-phone="' . esc_attr( $opts['layout_phone'] ) . '" data-lines="' . esc_attr( $opts['lines'] ) . '" data-head="' . esc_attr( $opts['head'] ) . '" data-density="' . esc_attr( $opts['density'] ) . '"'
 			. ( $opts['stripes'] ? ' data-stripes=""' : '' ) . ( $opts['sticky'] && $head ? ' data-sticky=""' : '' ) . ( ! empty( $opts['firstcol'] ) ? ' data-firstcol=""' : '' ) . ( $name > -1 ? ' data-rowhead=""' : '' ) . ( $photo > -1 || $price > -1 ? ' data-top="" data-photo="' . esc_attr( $opts['card_photo'] ) . '"' : '' ) . ( $opts['star_first'] ? ' data-first=""' : '' ) . ( 'one' === ( $opts['time_sides'] ?? '' ) ? ' data-sides="one"' : '' ) . ( $sorts ? ' data-sort=""' : '' ) . ( $opts['per_page'] ? ' data-per="' . (int) $opts['per_page'] . '"' : '' ) . ( ! empty( $opts['tabs'] ) ? ' data-tabs=""' : '' )
-			. ( 'site' !== $scheme ? ' data-scheme="' . esc_attr( $scheme ) . '"' : '' ) . ( $opts['zoom'] ? ' data-zoom=""' : '' )
+			. ( 'site' !== $scheme ? ' data-scheme="' . esc_attr( $scheme ) . '"' : '' ) . ( '' !== $bg ? ' data-ground=""' : '' ) . ( $opts['zoom'] ? ' data-zoom=""' : '' )
 			. $more . ' data-words="' . esc_attr( (string) wp_json_encode( $texts ) ) . '" style="' . esc_attr( $style ) . '">'
 			. $above
 			. ( '' !== $tools ? '<div class="tsl-tab__tools" hidden>' . $tools . '</div><span class="tsl-tab__hidden" role="status"></span>' : '' )

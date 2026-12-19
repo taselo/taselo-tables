@@ -4,15 +4,15 @@ Tags: table, responsive table, price list, size chart, table builder
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Every table on every screen. Write it like a spreadsheet, choose a layout for each screen, and see the real result.
+Every table on every screen. Write it like a spreadsheet, choose a layout, and see the real result.
 
 == Description ==
 
-Taselo Tables is a table builder for tables that people can read on a phone. You write the table like a spreadsheet and choose a layout for the computer, one for the tablet and one for the phone. The preview is your real site, at the real width of each screen.
+Taselo Tables is a table builder for tables that people can read on a phone. You write the table like a spreadsheet and choose a layout: the same one fits the computer, the tablet and the phone by itself. The preview is your real site, at the real width of each screen.
 
 For price lists, size charts and size guides, opening hours and product details: an example of each is ready to change.
 
@@ -22,7 +22,7 @@ The first time, four steps take you from a new table to a page that shows it, an
 
 https://www.youtube.com/watch?v=4Hm9wW_3YR0
 
-**Eight layouts, one for each screen**
+**Eight layouts, on every screen**
 
 * **Table**: the table as you write it.
 * **Scroll**: it goes sideways under the finger, and its first column stays.
@@ -144,15 +144,26 @@ Our JavaScript and CSS files are minified one by one, under the same names, with
 
 == Screenshots ==
 
-1. The same table on a computer and on a phone.
+1. The same table, in the same layout, on a computer and on a phone.
 2. Eight layouts: here a list with pictures and a timeline of events.
 3. Write the cells like a spreadsheet, with sums and other formulas.
-4. A layout for each screen, what it takes from your table, and a quick style to start from, with the real result beside it.
+4. The layout, what it takes from your table, and a quick style to start from, with the real result beside it.
 5. On a phone: a timeline, plans and a price list.
 6. Tabs for each group of rows, and a row that stands out.
 7. Plans, side by side.
+8. From a link: paste the address of a Google Sheet, an Excel or a CSV file, and the table is copied from it.
+9. Three more layouts, here on a phone: Fold, Flip and Scroll.
+10. Rows in groups: each value of a column becomes a title with its rows under it.
+11. A click on a picture in a cell shows it as large as the screen.
+12. Search and filters: visitors keep only the rows they need.
 
 == Changelog ==
+
+= 1.1.2 =
+* Changed: One layout for every screen. The layout you choose is the same on a computer, a tablet and a phone, and fits each screen by itself. For a different layout on each screen, turn on "A different layout on each screen" under Layout. Tables saved with a layout per screen keep their layouts.
+* Better: The bar at the top of the panel fits its room. In a narrow window the way back keeps only its icon, and on a phone the bar takes two rows, with Publish at the end.
+* Better: Find a setting shows its results right under the field.
+* Fixed: A table with a background of its own, on a theme of another colour. The background now goes under the whole table, so the search, the note under it and the pages are as easy to read as the rows.
 
 = 1.1.1 =
 * Better: List on a phone. The name leaves the price just the room it needs, and the line under it has the whole width, so names and details no longer go to a new line too early.

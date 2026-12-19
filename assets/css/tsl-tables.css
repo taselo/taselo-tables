@@ -349,16 +349,18 @@ th[aria-sort="descending"] > .tsl-tab__sort::after { clip-path: polygon(0 30%, 1
 	.tsl-tab__more::before { transition: none; }
 }
 
-/* Light or dark. Theme: the theme's colours (nothing here). The others have their own, and a ground under the whole table. */
-.tsl-tab[data-scheme] { background: var(--tab-solid); border-radius: var(--tab-radius); }
+/* Light or dark. Theme: the theme's colours (nothing here). The others have their own, and a ground under the whole table.
+   A background chosen with Theme (data-ground) goes under the whole table too: the search, the note and the pages
+   take the colour of its words, so they sit on its ground, never on a page of another colour. */
+.tsl-tab:is([data-scheme], [data-ground]) { background: var(--tab-solid); border-radius: var(--tab-radius); }
 .tsl-tab[data-scheme="light"],
 .tsl-tab[data-scheme="device"] { --tab-bg: #ffffff; --tab-solid: #ffffff; --tab-ink: #1c1f24; color-scheme: light; }
 .tsl-tab[data-scheme="dark"] { --tab-bg: #17191e; --tab-solid: #17191e; --tab-ink: #e9ebef; color-scheme: dark; }
 @media (prefers-color-scheme: dark) {
 	.tsl-tab[data-scheme="device"] { --tab-bg: #17191e; --tab-solid: #17191e; --tab-ink: #e9ebef; color-scheme: dark; }
 }
-.tsl-tab[data-scheme] .tsl-tab__none { padding-inline: 14px; }
-.tsl-tab[data-scheme] .tsl-tab__note { padding: 0 14px 12px; }
+.tsl-tab:is([data-scheme], [data-ground]) .tsl-tab__none { padding-inline: 14px; }
+.tsl-tab:is([data-scheme], [data-ground]) .tsl-tab__note { padding: 0 14px 12px; }
 
 /* "Did you mean…", when a search finds nothing */
 .tsl-tab .tsl-tab__none .tsl-tab__maybe { margin-inline-end: 8px; border-color: var(--tab-accent); color: inherit; }

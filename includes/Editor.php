@@ -316,7 +316,7 @@ final class Editor {
 					'items' => array(
 						__( 'Tables and rows without limits', 'taselo-tables' ),
 						__( 'Write them like a spreadsheet; paste from Excel, or open an .xlsx or a CSV file', 'taselo-tables' ),
-						__( 'Eight layouts, one for each screen: Table, Scroll, Flip, Cards, List, Timeline, Fold and Pricing', 'taselo-tables' ),
+						__( 'Eight layouts for every screen: Table, Scroll, Flip, Cards, List, Timeline, Fold and Pricing', 'taselo-tables' ),
 						__( 'Joined cells, colours, labels, ticks, stars and a row of totals', 'taselo-tables' ),
 						__( 'Order, search, menus to filter, and pages', 'taselo-tables' ),
 						__( 'Pictures, links and buttons in the cells', 'taselo-tables' ),
