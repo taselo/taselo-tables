@@ -702,7 +702,13 @@
 		const screen = stage.firstChild;
 		// As wide as the table, too: a table narrower than the page has no empty page beside it, nor above and below it.
 		const wide = S.size && S.size.wide && S.size.wide.length ? S.size.wide : null;
-		const [ left, across, top, high ] = wide && wide[ 1 ] < width ? wide : [ 0, width, 0, 0 ];
+		let [ left, across, top, high ] = wide && wide[ 1 ] < width ? wide : [ 0, width, 0, 0 ];
+		// On the colour of the page a table has no frame of its own: a little of the page around them, as much as there is.
+		if ( across < width && ! S.data.bg && [ '', 'site' ].includes( S.data.scheme || '' ) ) {
+			const x = Math.max( 0, Math.min( 24, left, width - left - across ) );
+			const y = high ? Math.max( 0, Math.min( 24, top ) ) : 0;
+			[ left, across, top, high ] = [ left - x, across + x * 2, top - y, high ? high + y * 2 : 0 ];
+		}
 		const narrow = across < width;
 		// Only the table is shown: it is made smaller only if it does not fit, so its words keep their real size.
 		const scale = narrow ? Math.min( 1, Math.floor( w ) / across ) : side / width;
@@ -922,16 +928,16 @@
 
 	/* Design --------------------------------------------------------------------------- */
 	const ART = {
-		table: '<g><rect x="4" y="6" width="27" height="10" rx="2"/><rect x="34" y="6" width="27" height="10" rx="2"/><rect x="64" y="6" width="27" height="10" rx="2"/><g opacity=".45"><rect x="4" y="20" width="27" height="14" rx="2"/><rect x="34" y="20" width="27" height="14" rx="2"/><rect x="64" y="20" width="27" height="14" rx="2"/><rect x="4" y="38" width="27" height="14" rx="2"/><rect x="34" y="38" width="27" height="14" rx="2"/><rect x="64" y="38" width="27" height="14" rx="2"/></g></g>',
-		scroll: '<g><rect x="4" y="6" width="24" height="48" rx="2"/><rect x="32" y="6" width="30" height="48" rx="2" opacity=".45"/><rect x="66" y="6" width="30" height="48" rx="2" opacity=".2"/><path d="M42 30h32m-7-6 7 6-7 6" fill="none" stroke="currentColor" stroke-width="3"/></g>',
-		cards: '<g><rect x="20" y="4" width="56" height="15" rx="4"/><rect x="20" y="23" width="56" height="15" rx="4" opacity=".45"/><rect x="20" y="42" width="56" height="15" rx="4" opacity=".45"/></g>',
-		list: '<g><rect x="4" y="6" width="12" height="12" rx="3"/><rect x="20" y="7" width="44" height="5" rx="2"/><rect x="20" y="14" width="30" height="3" rx="1.5" opacity=".45"/><rect x="76" y="7" width="16" height="6" rx="2"/><rect x="4" y="24" width="12" height="12" rx="3" opacity=".45"/><rect x="20" y="25" width="38" height="5" rx="2" opacity=".45"/><rect x="20" y="32" width="26" height="3" rx="1.5" opacity=".25"/><rect x="76" y="25" width="16" height="6" rx="2" opacity=".45"/><rect x="4" y="42" width="12" height="12" rx="3" opacity=".45"/><rect x="20" y="43" width="42" height="5" rx="2" opacity=".45"/><rect x="20" y="50" width="22" height="3" rx="1.5" opacity=".25"/><rect x="76" y="43" width="16" height="6" rx="2" opacity=".45"/></g>',
-		fold: '<g><rect x="4" y="4" width="62" height="12" rx="3"/><path d="m78 8 5 5 5-5M78 46l5 5 5-5" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="19" width="88" height="20" rx="3" opacity=".25"/><rect x="4" y="42" width="62" height="12" rx="3" opacity=".5"/></g>',
-		timeline: '<g><rect x="47" y="2" width="2" height="56" rx="1" opacity=".45"/><circle cx="48" cy="10" r="4"/><rect x="10" y="6" width="30" height="4" rx="2" opacity=".6"/><rect x="16" y="12" width="24" height="3" rx="1.5" opacity=".35"/><circle cx="48" cy="30" r="4" opacity=".7"/><rect x="56" y="26" width="30" height="4" rx="2" opacity=".6"/><rect x="56" y="32" width="22" height="3" rx="1.5" opacity=".35"/><circle cx="48" cy="50" r="4" opacity=".5"/><rect x="10" y="46" width="30" height="4" rx="2" opacity=".45"/><rect x="18" y="52" width="22" height="3" rx="1.5" opacity=".25"/></g>',
+		table: '<g><rect x="4" y="5" width="16" height="3" rx="1.5" opacity=".4"/><rect x="42" y="5" width="12" height="3" rx="1.5" opacity=".4"/><rect x="78" y="5" width="14" height="3" rx="1.5" opacity=".4"/><rect x="4" y="12" width="88" height="1" opacity=".3"/><rect x="4" y="18" width="28" height="5" rx="2"/><rect x="42" y="19" width="18" height="3" rx="1.5" opacity=".4"/><rect x="78" y="18" width="14" height="5" rx="2"/><rect x="4" y="28" width="88" height="1" opacity=".3"/><rect x="4" y="34" width="22" height="5" rx="2"/><rect x="42" y="35" width="18" height="3" rx="1.5" opacity=".4"/><rect x="78" y="34" width="14" height="5" rx="2"/><rect x="4" y="44" width="88" height="1" opacity=".3"/><rect x="4" y="50" width="26" height="5" rx="2"/><rect x="42" y="51" width="18" height="3" rx="1.5" opacity=".4"/><rect x="78" y="50" width="14" height="5" rx="2"/></g>',
+		scroll: '<g><path d="M10 6h16v48H10a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z"/><rect x="26" y="6" width="66" height="48" opacity=".14"/><path d="M42 30h34m-7-6 7 6-7 6" fill="none" stroke="currentColor" stroke-width="3"/></g>',
+		cards: '<g><rect x="4" y="4" width="26" height="26" rx="5"/><rect x="4" y="36" width="20" height="5" rx="2"/><rect x="4" y="45" width="13" height="3" rx="1.5" opacity=".3"/><rect x="35" y="4" width="26" height="26" rx="5" opacity=".5"/><rect x="35" y="36" width="20" height="5" rx="2" opacity=".5"/><rect x="35" y="45" width="13" height="3" rx="1.5" opacity=".3"/><rect x="66" y="4" width="26" height="26" rx="5" opacity=".5"/><rect x="66" y="36" width="20" height="5" rx="2" opacity=".5"/><rect x="66" y="45" width="13" height="3" rx="1.5" opacity=".3"/></g>',
+		list: '<g><rect x="4" y="3" width="15" height="15" rx="4"/><rect x="24" y="6" width="36" height="5" rx="2"/><rect x="24" y="14" width="24" height="3" rx="1.5" opacity=".3"/><rect x="78" y="8" width="14" height="5" rx="2"/><rect x="4" y="22" width="15" height="15" rx="4" opacity=".5"/><rect x="24" y="25" width="30" height="5" rx="2" opacity=".5"/><rect x="24" y="33" width="24" height="3" rx="1.5" opacity=".3"/><rect x="78" y="27" width="14" height="5" rx="2" opacity=".5"/><rect x="4" y="41" width="15" height="15" rx="4" opacity=".5"/><rect x="24" y="44" width="34" height="5" rx="2" opacity=".5"/><rect x="24" y="52" width="24" height="3" rx="1.5" opacity=".3"/><rect x="78" y="46" width="14" height="5" rx="2" opacity=".5"/></g>',
+		fold: '<g><rect x="4" y="3" width="88" height="30" rx="6" opacity=".16"/><rect x="10" y="8" width="30" height="5" rx="2"/><rect x="80" y="10" width="7" height="2" rx="1"/><rect x="10" y="20" width="14" height="6" rx="2" opacity=".45"/><rect x="30" y="20" width="14" height="6" rx="2" opacity=".45"/><rect x="50" y="20" width="14" height="6" rx="2" opacity=".45"/><rect x="10" y="38" width="26" height="5" rx="2" opacity=".6"/><path d="M80 40.5h7M83.5 37v7" stroke="currentColor" stroke-width="2" opacity=".6"/><rect x="10" y="47" width="76" height="1" opacity=".3"/><rect x="10" y="51" width="30" height="5" rx="2" opacity=".6"/><path d="M80 53.5h7M83.5 50v7" stroke="currentColor" stroke-width="2" opacity=".6"/></g>',
+		timeline: '<g><rect x="31" y="9" width="2" height="42" rx="1" opacity=".35"/><rect x="8" y="5" width="13" height="10" rx="2.5" opacity="1"/><circle cx="32" cy="10" r="4" opacity="1"/><rect x="44" y="5" width="36" height="5" rx="2" opacity="1"/><rect x="44" y="13" width="25" height="3" rx="1.5" opacity=".3"/><rect x="8" y="25" width="13" height="10" rx="2.5" opacity=".55"/><circle cx="32" cy="30" r="4" opacity=".55"/><rect x="44" y="25" width="36" height="5" rx="2" opacity=".55"/><rect x="44" y="33" width="25" height="3" rx="1.5" opacity=".3"/><rect x="8" y="45" width="13" height="10" rx="2.5" opacity=".55"/><circle cx="32" cy="50" r="4" opacity=".55"/><rect x="44" y="45" width="36" height="5" rx="2" opacity=".55"/><rect x="44" y="53" width="25" height="3" rx="1.5" opacity=".3"/></g>',
 		pricing: '<g><rect x="4" y="11" width="26" height="42" rx="4" opacity=".45"/><rect x="34" y="4" width="28" height="52" rx="4"/><rect x="66" y="11" width="26" height="42" rx="4" opacity=".45"/></g>',
 	};
 	/** The settings of one layout: seen with it. */
-	const OWN = { card_photo: 'cards', keep: 'fold', star_first: 'pricing', time_sides: 'timeline' };
+	const OWN = { card_photo: 'cards', keep: 'fold', star_first: 'pricing', time_next: 'timeline' };
 	function drawing( key ) {
 		const box = h( 'span', { class: 'tsl-s-art' } );
 		const own = ( D.layouts.find( ( l ) => l.key === key ) || {} ).art;
@@ -1072,7 +1078,10 @@
 			watchers.push( () => ( node.hidden = layoutNow() !== layout || ! rest.every( shows ) ) );
 			return node;
 		} );
-		list.after( uses, ...own );
+		// What an add-on puts in this group: under the layouts too, or it would not be seen at all.
+		const known = [ ...Object.values( LAYOUT ), 'per_screen', ...Object.keys( OWN ) ];
+		const more = D.options.filter( ( c ) => c.panel === options.layout.panel && ! known.includes( c.key ) ).map( ( c ) => control( c ) );
+		list.after( uses, ...own, ...more );
 		box.dataset.control = 'layout';
 		watchers.push( () => {
 			const l = D.layouts.find( ( x ) => x.key === layoutNow() ) || D.layouts[ 0 ];
@@ -1103,7 +1112,7 @@
 			const use = h( 'button', { type: 'button', class: 'tsl-s-styles__use', title: s.name, onclick: () => {
 				change( () => Object.assign( S.data, clone( s.values ) ) );
 				speak( s.name );
-			} }, h( 'span', { class: 'tsl-t-style', style: '--c:' + ( s.values.accent || '#10b981' ) + ';--b:' + ( s.values.bg || '#fff' ) } ), h( 'span', { class: 'tsl-s-menu__what' }, h( 'b', { text: s.name } ) ), tick );
+			} }, h( 'span', { class: 'tsl-t-style', style: '--c:' + ( s.values.accent || '#0d5a44' ) + ';--b:' + ( s.values.bg || '#fff' ) } ), h( 'span', { class: 'tsl-s-menu__what' }, h( 'b', { text: s.name } ) ), tick );
 			const more = iconBtn( t( 'Actions for %s', s.name ), 'more', { class: 'tsl-s-icon tsl-s-icon--sm tsl-s-menu__more', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: () => menuToggle( box, list, more, s.name, [
 				[ t( 'Rename' ), 'pencil', () => askText( t( 'Name of the style' ), s.name, 40, ( name ) => storeStyles( S.styles.map( ( x ) => ( x === s ? Object.assign( {}, x, { name } ) : x ) ) ) ) ],
 				! same( s ) && [ t( 'Update with this design' ), 'refresh', () => storeStyles( S.styles.map( ( x ) => ( x === s ? Object.assign( {}, x, { values: valuesNow() } ) : x ) ) ) ],
@@ -1172,6 +1181,11 @@
 		const list = own ? filled : layout === 'pricing' ? D.sample.plans : D.sample.rows;
 		return list.slice( 0, 4 ).map( ( r ) => r.slice( 0, 4 ) );
 	}
+	/** The words on a colour: white, or black where white is hard to read (Plugin::ink_on). */
+	const inkOn = ( hex ) => {
+		const [ r, g, b ] = [ 1, 3, 5 ].map( ( i ) => parseInt( hex.slice( i, i + 2 ), 16 ) / 255 ).map( ( c ) => ( c <= 0.03928 ? c / 12.92 : ( ( c + 0.055 ) / 1.055 ) ** 2.4 ) );
+		return 1.05 / ( 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05 ) >= 4.5 ? '#fff' : '#0a0a0a';
+	};
 	/** A small table drawn with the style's lines, colours and corners, in the shape of the layout. */
 	function lookArt( layout, values ) {
 		const v = Object.assign( {}, D.defaults, values );
@@ -1180,18 +1194,25 @@
 		const bg = dark ? '#17191e' : ( site && v.bg ) || '#ffffff';
 		const ink = dark ? '#e9ebef' : ( site && v.ink ) || '#1c1f24';
 		const box = h( 'span', { class: 'tsl-s-art tsl-t-mini', 'data-layout': layout, 'data-lines': v.lines, 'data-head': v.head, 'data-density': v.density, 'aria-hidden': 'true' } );
-		box.style.cssText = '--m-bg:' + bg + ';--m-ink:' + ink + ';--m-accent:' + ( v.accent || '#10b981' ) + ';--m-r:' + Math.round( ( v.radius || 0 ) / 3 ) + 'px';
+		box.style.cssText = '--m-bg:' + bg + ';--m-ink:' + ink + ';--m-accent:' + ( v.accent || '#0d5a44' ) + ';--m-on:' + inkOn( v.accent || '#0d5a44' ) + ';--m-r:' + Math.round( ( v.radius ?? { table: 14, scroll: 22, flip: 20, cards: 18, list: 18, fold: 22, pricing: 24, timeline: 24 }[ layout ] ?? 0 ) / 3 ) + 'px';
 		box.toggleAttribute( 'data-stripes', !! v.stripes );
 		const words = lookWords( layout );
 		const head = words[ 0 ];
 		const body = words.slice( 1 );
 		const cell = ( tag, text, cls ) => h( tag, { class: cls || '', text: text || '' } );
+		const pics = S.data.rows.some( ( r ) => r.some( ( x ) => /!\[/.test( String( x ) ) ) );
+		const photos = layout === 'cards' && pics;
+		if ( photos ) { // three of them side by side, or one under the other with the picture beside: picture, name, price
+			box.append( h( 'span', { class: 'tsl-t-mini__tiles' + ( v.card_photo === 'above' ? '' : ' is-beside' ) }, body.slice( 0, 3 ).map( ( r ) => h( 'span', { class: 'tsl-t-mini__tile' },
+				h( 'span', { class: 'tsl-t-mini__photo' } ), cell( 'b', r.find( ( x ) => x && ! isPrice( x ) ) ), cell( 'span', r.find( ( x ) => isPrice( x || '' ) ) ) ) ) ) );
+			return box;
+		}
 		if ( layout === 'cards' || layout === 'pricing' ) {
+			const first = Math.max( 0, ( body[ 0 ] || [] ).findIndex( ( x ) => x ) );
 			const cards = layout === 'cards'
-				? body.slice( 0, 2 ).map( ( r ) => [ r[ 0 ], r.slice( 1, 3 ).map( ( x, i ) => [ head[ i + 1 ], x ] ) ] )
+				? body.slice( 0, 2 ).map( ( r ) => [ r[ first ], r.slice( first + 1, first + 3 ).map( ( x, i ) => [ head[ first + i + 1 ], x ] ) ] )
 				: head.slice( 1, 4 ).map( ( name, c ) => [ name, body.slice( 0, 2 ).map( ( r ) => [ '', r[ c + 1 ] ] ) ] );
 			box.append( h( 'span', { class: 'tsl-t-mini__cards' }, cards.map( ( [ name, pairs ], i ) => h( 'span', { class: 'tsl-t-mini__card' + ( layout === 'pricing' && i === 1 ? ' is-star' : '' ) },
-				layout === 'cards' && v.card_photo === 'above' ? h( 'span', { class: 'tsl-t-mini__photo' } ) : null,
 				cell( 'b', name, 'tsl-t-mini__name' ),
 				pairs.map( ( [ k, x ] ) => h( 'span', { class: 'tsl-t-mini__pair' }, k ? cell( 'span', k ) : null, cell( 'span', x ) ) ) ) ) ) );
 			return box;
@@ -1199,23 +1220,28 @@
 		if ( layout === 'list' ) { // a line for each row: the name, a quieter line under it, the price at the end
 			const end = Math.max( 1, head.findIndex( ( x, c ) => c > 0 && body.filter( ( r ) => isPrice( r[ c ] || '' ) ).length * 2 >= body.length ) );
 			box.append( h( 'span', { class: 'tsl-t-mini__list' }, body.slice( 0, 3 ).map( ( r ) => h( 'span', { class: 'tsl-t-mini__item' },
-				h( 'span', { class: 'tsl-t-mini__words' }, cell( 'b', r[ 0 ] ), cell( 'span', r.filter( ( x, c ) => c > 0 && c !== end && x ).join( ' · ' ) ) ),
+				pics ? h( 'span', { class: 'tsl-t-mini__photo' } ) : null,
+				h( 'span', { class: 'tsl-t-mini__words' }, cell( 'b', r.find( ( x ) => x ) ), cell( 'span', r.filter( ( x, c ) => c > r.findIndex( ( y ) => y ) && c !== end && x ).join( ' · ' ) ) ),
 				cell( 'b', r[ end ], 'tsl-t-mini__end' ) ) ) ) );
 			return box;
 		}
-		if ( layout === 'timeline' ) { // a dot on a line for each row: its first words, the rest under them
-			const one = v.time_sides === 'one';
-			box.append( h( 'span', { class: 'tsl-t-mini__time' + ( one ? ' is-one' : '' ) }, body.slice( 0, 3 ).map( ( r, i ) => h( 'span', { class: 'tsl-t-mini__moment' + ( ! one && i % 2 ? ' is-right' : '' ) },
+		if ( layout === 'timeline' ) { // a dot on a line for each row: its first words, the rest under them; one of them on the main colour
+			box.append( h( 'span', { class: 'tsl-t-mini__time' }, body.slice( 0, 3 ).map( ( r, i ) => h( 'span', { class: 'tsl-t-mini__moment' + ( i === 1 ? ' is-next' : '' ) },
 				cell( 'b', r[ 0 ] ), cell( 'span', r.slice( 1, 3 ).filter( Boolean ).join( ' · ' ) ) ) ) ) );
 			return box;
 		}
-		if ( layout === 'flip' ) { // the headings down the side, two rows beside them
-			box.append( h( 'span', { class: 'tsl-t-mini__table' }, head.slice( 0, 4 ).map( ( x, c ) => h( 'span', { class: 'tsl-t-mini__row' }, cell( 'b', x ), body.slice( 0, 2 ).map( ( r ) => cell( 'span', r[ c ] ) ) ) ) ) );
+		if ( layout === 'flip' ) { // the headings down the side, each row a column beside them, one of them on the main colour
+			box.append( h( 'span', { class: 'tsl-t-mini__cols' }, h( 'span', { class: 'tsl-t-mini__col is-side' }, head.map( ( x ) => cell( 'span', x ) ) ),
+				body.slice( 0, 3 ).map( ( r, i ) => h( 'span', { class: 'tsl-t-mini__col' + ( i === 1 ? ' is-next' : '' ) }, r.map( ( x, c ) => cell( c ? 'span' : 'b', x ) ) ) ) ) );
 			return box;
 		}
 		const keep = layout === 'fold' ? Math.max( 1, Math.min( 3, v.keep || 2 ) ) : 3;
 		const line = ( r, tag ) => h( 'span', { class: 'tsl-t-mini__row' }, r.slice( 0, keep ).map( ( x ) => cell( tag, x ) ), layout === 'fold' && tag === 'span' ? h( 'i', { class: 'tsl-t-mini__more' } ) : null );
-		box.append( h( 'span', { class: 'tsl-t-mini__table' }, h( 'span', { class: 'tsl-t-mini__head' }, line( head, 'b' ) ), body.map( ( r ) => line( r, 'span' ) ) ) );
+		box.append( h( 'span', { class: 'tsl-t-mini__table' }, h( 'span', { class: 'tsl-t-mini__head' }, line( head, 'b' ) ), body.map( ( r, i ) => {
+			const row = line( r, 'span' );
+			row.classList.toggle( 'is-open', layout === 'fold' && i === 0 );
+			return row;
+		} ) ) );
 		return box;
 	}
 	function looksBox() {
@@ -1339,8 +1365,52 @@
 		box = ask( x.title || x.name, [ choices.length ? list : null, h( 'p', { class: 'tsl-s-help', text: choices.length ? x.help || '' : x.empty || x.help || '' } ) ] );
 		( list.querySelector( 'button:not([disabled])' ) || box.querySelector( 'button' ) )?.focus();
 	}
-	const fromLink = () => pickLink( ( file ) => replaceAll( file, t( 'The file is in the table: %s.', counted( file.rows.length, file.rows[ 0 ].length ) ) + ( file.cut ? ' ' + t( 'The rest was too long to fit.' ) : '' ) ) );
-	const fromFile = () => pickFile( ( file ) => replaceAll( file, t( 'The file is in the table: %s.', counted( file.rows.length, file.rows[ 0 ].length ) ) + ( file.cut ? ' ' + t( 'The rest was too long to fit.' ) : '' ) ) );
+	const fromLink = () => pickLink( takeFile );
+	const fromFile = () => pickFile( takeFile );
+	/** A file read: in place of the table, or, when the table has rows already, under them if that is the choice. */
+	function takeFile( file ) {
+		const said = ( n ) => t( 'The file is in the table: %s.', counted( n, file.rows[ 0 ].length ) ) + ( file.cut ? ' ' + t( 'The rest was too long to fit.' ) : '' );
+		if ( ! rows().some( ( row ) => row.some( ( cell ) => String( cell ).trim() ) ) ) {
+			replaceAll( file, said( file.rows.length ) );
+			return;
+		}
+		let how = 'add';
+		const seg = h( 'div', { class: 'tsl-s-seg tsl-s-seg--fill', role: 'group', 'aria-label': t( 'The rows of the file' ) }, [ [ 'add', t( 'Under the rows' ) ], [ 'replace', t( 'In place of the table' ) ] ].map( ( [ key, label ] ) =>
+			h( 'button', { type: 'button', 'data-v': key, 'aria-pressed': String( key === how ), text: label, onclick: () => {
+				how = key;
+				seg.querySelectorAll( 'button' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.v === how ) ) );
+			} } ) ) );
+		ask( t( 'Where do the rows go?' ), [
+			h( 'span', { class: 'tsl-s-label', text: t( 'The rows of the file' ) } ),
+			seg,
+			h( 'p', { class: 'tsl-s-help', text: t( 'Under the rows: the headings of the file are left out when they are the same. Undo brings back the table as it was.' ) } ),
+		], () => ( how === 'add' ? addRows( file, said ) : replaceAll( file, said( file.rows.length ) ) ), t( 'Put them in' ) );
+	}
+	/** The rows of a file under the ones of the table, before the last row of totals if there is one. */
+	function addRows( file, said ) {
+		const same = ( a, b ) => a.length && a.every( ( x, i ) => String( x ).trim().toLowerCase() === String( b[ i ] ?? '' ).trim().toLowerCase() );
+		const skip = S.data.headings && same( file.rows[ 0 ], rows()[ 0 ] ) ? 1 : 0;
+		const more = file.rows.slice( skip );
+		if ( ! more.length ) {
+			toast( t( 'The file is empty.' ) );
+			return;
+		}
+		change( () => {
+			const need = Math.max( ...more.map( ( r ) => r.length ) );
+			while ( wide() < need ) {
+				rows().forEach( ( r ) => r.push( '' ) );
+				S.data.cols.push( blank() );
+			}
+			const at = S.data.foot && rows().length > ( S.data.headings ? 2 : 1 ) ? rows().length - 1 : rows().length;
+			rows().splice( at, 0, ...more.map( ( r ) => Array.from( { length: wide() }, ( x, i ) => r[ i ] ?? '' ) ) );
+			shift( 0, added( at, more.length ), true, at );
+			( file.spans || [] ).filter( ( x ) => x[ 0 ] >= skip ).forEach( ( x ) => S.data.spans.push( [ x[ 0 ] - skip + at, x[ 1 ], x[ 2 ], x[ 3 ] ] ) );
+			S.cell = [ at, 0 ];
+			only( at, 0 );
+		} );
+		refresh( true );
+		toast( said( more.length ), undo );
+	}
 	function toFile() {
 		const quote = ( x ) => ( /[",\n]/.test( x ) ? '"' + x.replace( /"/g, '""' ) + '"' : x );
 		const a = h( 'a', { href: URL.createObjectURL( new Blob( [ '﻿' + rows().map( ( r ) => r.map( quote ).join( ',' ) ).join( '\r\n' ) ], { type: 'text/csv' } ) ), download: ( S.name.trim() || 'table' ).replace( /[\\/:*?"<>|]/g, '-' ) + '.csv' } );
@@ -1453,7 +1523,8 @@
 		const rowStar = control( { key: 'row_star', type: 'toggle', label: t( 'Make this row stand out' ), help: t( 'A bestseller, an offer, the plan you suggest: it is marked in every layout.' ) }, () => !! rowOf( 'star' ), giveRow( 'star' ) );
 		const rowFlag = control( { key: 'row_flag', type: 'text', label: t( 'Words beside it' ), help: t( 'For example: Bestseller, New, Today.' ) }, () => rowOf( 'flag' ), giveRow( 'flag' ) );
 		rowFlag.querySelector( 'input' ).maxLength = 30;
-		const rowBox = h( 'div', { class: 'tsl-s-plain' }, rowTitle, rowStar, rowFlag );
+		const rowHide = control( { key: 'row_hide', type: 'toggle', label: t( 'Hide this row on the site' ), help: t( 'It stays in the table, for you and for the formulas.' ) }, () => !! rowOf( 'hide' ), giveRow( 'hide' ) );
+		const rowBox = h( 'div', { class: 'tsl-s-plain' }, rowTitle, rowStar, rowFlag, rowHide );
 		watchers.push( () => {
 			const r = rowAt();
 			rowTitle.textContent = t( 'Row %d', r + 1 );
@@ -1828,6 +1899,7 @@
 		const how = new Map( S.data.paint.map( ( x ) => [ x[ 0 ] + ',' + x[ 1 ], x[ 2 ] ] ) );
 		const last = rows().length - 1;
 		scroller.querySelectorAll( '[data-head="col"]' ).forEach( ( b, c ) => b.classList.toggle( 'is-hid', ( ( S.data.cols[ c ] || {} ).hide || [] ).length > 0 ) );
+		scroller.querySelectorAll( '[data-head="row"]' ).forEach( ( b, r ) => b.classList.toggle( 'is-hid', !! ( how.get( r + ',-1' ) || {} ).hide ) );
 		cells.forEach( ( row, r ) => row.forEach( ( el, c ) => {
 			const all2 = Object.assign( {}, how.get( '-1,' + c ), how.get( r + ',-1' ), how.get( r + ',' + c ) );
 			const col = S.data.cols[ c ] || {};
@@ -1838,6 +1910,7 @@
 			el.style.textAlign = place;
 			td.dataset.place = place;
 			td.classList.toggle( 'is-star', !! col.star );
+			td.classList.toggle( 'is-off', !! ( how.get( r + ',-1' ) || {} ).hide );
 			td.classList.toggle( 'is-foot', !! S.data.foot && r === last );
 			const sum = S.data.foot && r === last && col.total;
 			sum ? ( el.dataset.hint = sum === 'sum' ? t( 'Total' ) : t( 'Average' ) ) : delete el.dataset.hint;
@@ -2147,6 +2220,63 @@
 		refresh( true );
 		speak( t( 'Column %1$s is now column %2$s', letter( from ), letter( to ) ) );
 	}
+	/** A row out of sight on the site: it stays in the table, for who writes it and for the formulas. */
+	function hideRow( r ) {
+		change( () => {
+			const at = S.data.paint.findIndex( ( x ) => x[ 0 ] === r && x[ 1 ] === -1 );
+			const how = at < 0 ? {} : S.data.paint[ at ][ 2 ];
+			how.hide ? delete how.hide : ( how.hide = true );
+			if ( at < 0 ) {
+				S.data.paint.push( [ r, -1, how ] );
+			} else if ( ! Object.keys( how ).length ) {
+				S.data.paint.splice( at, 1 );
+			}
+		} );
+		speak( ( howOf( r, -1 ) || {} ).hide ? t( 'Row %d is hidden on the site.', r + 1 ) : t( 'Row %d is shown on the site.', r + 1 ) );
+	}
+	/** The rows between the headings and the last row of totals: the ones that are sorted. */
+	const body = () => {
+		const top = S.data.headings ? 1 : 0;
+		const end = S.data.foot && rows().length > top + 1 ? rows().length - 1 : rows().length;
+		return Array.from( { length: Math.max( 0, end - top ) }, ( x, i ) => top + i );
+	};
+	/** The rows in the order of a column, for good: numbers as numbers, words as a dictionary has them, empty cells last. */
+	function sortBy( c, way ) {
+		const list = body();
+		if ( S.data.spans.some( ( x ) => x[ 2 ] > 1 && x[ 0 ] + x[ 2 ] > list[ 0 ] && x[ 0 ] <= list[ list.length - 1 ] ) ) {
+			toast( t( 'Cells joined across rows cannot be sorted. Split them first.' ) );
+			return;
+		}
+		const words = new Intl.Collator( undefined, { numeric: true, sensitivity: 'base' } );
+		const plain = ( r ) => String( rows()[ r ][ c ] ?? '' ).replace( /<[^>]*>/g, '' ).trim();
+		const number = ( text ) => {
+			const n = text.replace( /[^\d.,-]/g, '' ).replace( /,(?=\d{3}(\D|$))/g, '' ).replace( ',', '.' );
+			return /\d/.test( text ) && /^[^A-Za-z]*$/.test( text ) && n !== '' && isFinite( Number( n ) ) ? Number( n ) : null;
+		};
+		const order = [ ...list ].sort( ( a, b ) => {
+			const x = plain( a );
+			const y = plain( b );
+			if ( ! x || ! y ) {
+				return ! x && ! y ? a - b : ! x ? 1 : -1;
+			}
+			const nx = number( x );
+			const ny = number( y );
+			const d = nx !== null && ny !== null ? nx - ny : words.compare( x, y );
+			return d ? d * way : a - b;
+		} );
+		if ( order.every( ( r, i ) => r === list[ i ] ) ) {
+			toast( way > 0 ? t( 'The rows are already from A to Z.' ) : t( 'The rows are already from Z to A.' ) );
+			return;
+		}
+		const place = new Map( order.map( ( r, i ) => [ r, list[ i ] ] ) );
+		change( () => {
+			const was = rows().slice();
+			order.forEach( ( r, i ) => ( rows()[ list[ i ] ] = was[ r ] ) );
+			shift( 0, ( i ) => ( place.has( i ) ? place.get( i ) : i ) );
+		} );
+		refresh( true );
+		toast( t( 'The rows are in the order of column %s.', letter( c ) ), undo );
+	}
 	function rowMenu( button, r ) {
 		menuToggle( root, root, button, t( 'Row %d', r + 1 ), [
 			[ t( 'Add a row above' ), 'up', () => addRow( r ) ],
@@ -2162,6 +2292,7 @@
 			} ],
 			r > 0 && [ t( 'Move up' ), 'up', () => moveRow( r, r - 1 ) ],
 			r < rows().length - 1 && [ t( 'Move down' ), 'down', () => moveRow( r, r + 1 ) ],
+			! ( S.data.headings && r === 0 ) && rows().length > 1 && [ ( howOf( r, -1 ) || {} ).hide ? t( 'Show on the site' ) : t( 'Hide on the site' ), 'eye', () => hideRow( r ) ],
 			rows().length > 1 && [ t( 'Delete the row' ), 'trash', () => {
 				change( () => {
 					keepWords( 0, r );
@@ -2177,6 +2308,8 @@
 			[ t( 'Add a column after' ), 'right', () => addCol( c + 1 ) ],
 			c > 0 && [ t( 'Move back' ), 'left', () => moveCol( c, c - 1 ) ],
 			c < wide() - 1 && [ t( 'Move forward' ), 'right', () => moveCol( c, c + 1 ) ],
+			body().length > 1 && [ t( 'Sort A to Z' ), 'down', () => sortBy( c, 1 ) ],
+			body().length > 1 && [ t( 'Sort Z to A' ), 'up', () => sortBy( c, -1 ) ],
 			wide() > 1 && [ t( 'Delete the column' ), 'trash', () => {
 				change( () => {
 					keepWords( 1, c );
@@ -2641,6 +2774,8 @@
 	/* Find a setting */
 	// The layout of a tablet and of a phone: with the words of their rows, and only while each screen has its own.
 	const places = D.options.map( ( c ) => ( { key: Object.values( LAYOUT ).includes( c.key ) ? 'layout' : c.key, label: { layout_tablet: t( 'Tablet' ), layout_phone: t( 'Phone' ) }[ c.key ] || c.label, panel: c.panel, words: plain( [ c.label, c.panel, c.help ].join( ' ' ) ), tab: tabOf( c ), device: Object.keys( LAYOUT ).find( ( d ) => LAYOUT[ d ] === c.key ) } ) );
+	// The settings of a row, in Data: found too; the row of the cell chosen, or the first under the headings.
+	[ [ 'row_star', t( 'Make this row stand out' ) ], [ 'row_hide', t( 'Hide this row on the site' ) ] ].forEach( ( [ key, label ] ) => places.push( { key, label, panel: t( 'Row' ), words: plain( label + ' ' + t( 'Row' ) ), tab: 'data', row: true } ) );
 	let results = [];
 	let chosen = 0;
 	const foundList = h( 'ul', { role: 'listbox', id: 'tsl-s-found', 'aria-label': t( 'Settings found' ) } );
@@ -2674,6 +2809,11 @@
 		S.tab = p.tab;
 		if ( p.device ) {
 			device( p.device );
+		}
+		if ( p.row && ( S.pick === 'col' || ( S.data.headings && painting().r1 === 0 ) ) && rows().length > 1 ) {
+			const r = S.data.headings && painting().r1 === 0 ? 1 : painting().r1;
+			only( r, 0 );
+			S.cell = [ r, 0 ];
 		}
 		refresh( true );
 		const node = panel.querySelector( '[data-control="' + p.key + '"]' );

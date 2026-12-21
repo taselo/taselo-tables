@@ -1,25 +1,60 @@
-/* Computer and tablet: still a table, its columns apart. The first column, when it is a heading, says what each row is. */
-.tsl-here .tsl-tab__table { border-spacing: clamp(4px, 0.8vw, 12px) 0; }
-.tsl-here .tsl-tab__table tr > :is(th, td) { padding-inline: 10px; }
-.tsl-here .tsl-tab__table tr > * { --r: var(--tab-radius); border: 0 solid var(--tab-line); border-inline-width: 1px; border-block-end-width: 1px; text-align: center; vertical-align: middle; }
-.tsl-here[data-lines="none"] .tsl-tab__table tbody tr:not(:last-child) > * { border-block-end-width: 0; }
-.tsl-here .tsl-tab__table thead tr > th { padding-block: 18px 12px; border-block-start-width: 1px; border-block-end-width: 0; border-radius: var(--r) var(--r) 0 0; font-size: 1.15em; font-weight: 700; vertical-align: bottom; }
-.tsl-here[data-head="line"] .tsl-tab__table thead tr > th { border-block-start: 3px solid var(--tab-accent); }
-.tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:last-child > * { padding-block-end: 18px; border-radius: 0 0 var(--r) var(--r); }
-.tsl-here .tsl-tab__table:not(:has(thead)) tbody tr:first-child > * { border-block-start-width: 1px; border-radius: var(--r) var(--r) 0 0; }
+/* Computer and tablet: still a table, each column a card. What each row is stands in every card, beside its value (for
+   screen readers too), so the first column goes. The plan that stands out is on the accent, a little taller than the others. */
+.tsl-here { --tab-radius: 24px; --plan: clamp(14px, 2.6cqi, 28px); --line: 11px; }
+.tsl-here[data-density="compact"] { --line: 7px; }
+.tsl-here[data-density="roomy"] { --line: 14px; }
+.tsl-here:is([data-scheme], [data-ground]) { padding: clamp(16px, 3vw, 28px); box-sizing: border-box; }
+.tsl-here.tsl-tab--fit { width: auto; }
+.tsl-here { overflow-x: clip; } /* the room between the plans is also before the first one, out of the table */
+.tsl-here .tsl-tab__box { container-type: inline-size; border-radius: 0; }
+.tsl-here .tsl-tab__table { --tall: clamp(14px, var(--tab-radius), 26px); min-width: calc(var(--n) * 176px); padding-block: var(--tall); border-spacing: 14px 0; table-layout: fixed; }
+.tsl-here[data-computer="pricing"] .tsl-tab__table { --n: var(--tab-plans-computer, 3); }
+@media (max-width: 1024px) { .tsl-here[data-tablet="pricing"] .tsl-tab__table { --n: var(--tab-plans-tablet, 3); } }
+.tsl-here .tsl-tab__wrap { margin-inline: -14px; }
+.tsl-here .tsl-tab__table tr > :is(th, td) { padding: var(--line) var(--plan); border: 0 !important; background: var(--tab-soft); text-align: start; vertical-align: top; white-space: normal; overflow-wrap: normal; }
+.tsl-here .tsl-tab__table thead tr > th { padding-block: 26px 0; border-radius: var(--tab-radius) var(--tab-radius) 0 0; color: inherit; font-size: 1.25em; letter-spacing: -0.015em; line-height: 1.25; text-wrap: balance; vertical-align: bottom; }
+.tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:last-child > * { padding-block-end: 28px; border-radius: 0 0 var(--tab-radius) var(--tab-radius); }
+.tsl-here .tsl-tab__table:not(:has(thead)) tbody tr:first-child > * { padding-block-start: 30px; border-radius: var(--tab-radius) var(--tab-radius) 0 0; }
+.tsl-here[data-head="filled"] .tsl-tab__table thead tr > th:not(.is-painted) { padding-block: 16px; background: var(--tab-fill); color: var(--tab-on); }
+.tsl-here .tsl-tab__table.tsl-tab__table tbody tr > :not(.is-painted) { background-image: none; }
+/* What a row is, and what this plan has. */
+.tsl-here .tsl-tab__table :is(tbody, tfoot) td { font-weight: 600; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) td[data-row] { text-align: end; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) td[data-row]::before { content: attr(data-row); float: inline-start; margin-inline-end: 12px; color: var(--tab-muted); font-weight: 400; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) td.is-long { text-align: start; font-weight: 400; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) td.is-long::before { float: none; display: block; }
+.tsl-here .tsl-tab__table .tsl-tab__no { stroke: currentColor; opacity: 0.4; }
+.tsl-here .tsl-tab__table td .tsl-tab__img { margin-inline: 0; }
+/* A thin line between the rows, as long as the words: not under the price, nor over the button. */
+.tsl-here:is([data-lines="rows"], [data-lines="grid"]) .tsl-tab__table tbody tr:not(:first-child, .is-band) > td:not(:has(.tsl-tab__btn)) { background-image: linear-gradient(var(--tab-line), var(--tab-line)) !important; background-repeat: no-repeat; background-position: 50% 0; background-size: calc(100% - var(--plan) * 2) 1px; }
+/* The price, when it is in the first row. */
+.tsl-here .tsl-tab__table tbody tr:first-child:has(.tsl-tab__sum) > td { padding-block: 18px 24px; text-align: start; font-size: 1em; }
+.tsl-here .tsl-tab__table tbody tr:first-child:has(.tsl-tab__sum) > td::before { content: none; }
+.tsl-here .tsl-tab__table tbody tr:first-child:has(.tsl-tab__sum) > td > span:not(:has(.tsl-tab__sum)), .tsl-here .tsl-tab__table tbody tr:first-child .tsl-tab__sum { display: block; font-size: min(4.2em, calc((100cqi / var(--n) - 14px - var(--plan) * 2) / (var(--tab-digits, 4) * 0.62))); font-weight: 600; font-variant-numeric: normal; letter-spacing: -0.045em; line-height: 1; white-space: nowrap; }
+.tsl-here .tsl-tab__table tbody tr:first-child .tsl-tab__per { display: block; margin-block-start: 6px; color: var(--tab-muted); font-size: 1em; font-weight: 400; }
+/* The button, as wide as its card. */
+.tsl-here .tsl-tab__table td:has(.tsl-tab__btn) { padding-block-start: 22px; text-align: center; }
+.tsl-here .tsl-tab__table td:has(.tsl-tab__btn)::before { content: none; }
+.tsl-here .tsl-tab__table .tsl-tab__btn { display: block; padding: 0.85em 0.6em; border-radius: 99px; background: var(--tab-ink, var(--wp--preset--color--contrast, CanvasText)); color: var(--tab-solid); text-align: center; text-wrap: balance; white-space: normal; transition: transform 0.2s; }
+.tsl-here .tsl-tab__table .tsl-tab__btn:hover { transform: translateY(-2px); }
 /* The plan that stands out */
-.tsl-here .tsl-tab__table tr > .is-star { border-inline: 2px solid var(--tab-accent); }
-.tsl-here .tsl-tab__table thead tr > .is-star { border-block-start: 2px solid var(--tab-accent); }
-.tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:last-child > .is-star { border-block-end: 2px solid var(--tab-accent); }
-/* The price, when it is in the first row */
-.tsl-here .tsl-tab__table tbody tr:first-child:has(.is-price) > td:is(.is-price, .is-short) { font-size: 1.6em; font-weight: 700; line-height: 1.25; }
-.tsl-here .tsl-tab__table .tsl-tab__btn { display: block; padding-inline: 0.5em; text-align: center; white-space: normal; }
-.tsl-here .tsl-tab__table .tsl-tab__list { display: inline-grid; }
-.tsl-here .tsl-tab__table td .tsl-tab__img { margin-inline: auto; }
-/* What each row is */
-.tsl-here[data-rowhead] .tsl-tab__table tr > :first-child:not(.is-star) { border-inline-width: 0; border-block-start: 0; border-radius: 0; background: none; color: inherit; text-align: start; padding-inline-start: 0; }
-.tsl-here[data-rowhead] .tsl-tab__table tr:not(.is-band) > .is-painted:first-child { background: var(--cell); padding-inline-start: 14px; }
-.tsl-here[data-rowhead] .tsl-tab__table tr.is-odd > :first-child:not(.is-painted) { background: none; }
-.tsl-here .tsl-tab__table tbody tr.is-band > :first-child { padding: 14px; border-inline-width: 0; text-align: start; }
-/* A row that stands out keeps its line at the start: the name moves away from it. */
-.tsl-here[data-rowhead] .tsl-tab__table tr.is-featured > :first-child:not(.is-star, .is-painted) { padding-inline-start: 12px; background-image: linear-gradient(color-mix(in srgb, var(--tab-accent) 11%, transparent), color-mix(in srgb, var(--tab-accent) 11%, transparent)); }
+.tsl-here .tsl-tab__table tr > .is-star:not(.is-painted) { background-color: var(--tab-fill) !important; background-image: none; color: var(--tab-on); }
+.tsl-here .tsl-tab__table tr > .is-star { position: relative; }
+.tsl-here .tsl-tab__table tr > .is-star:not(.is-painted) { box-shadow: 0 1px var(--tab-fill); } /* no hairline between the rows when the page is zoomed */
+.tsl-here .tsl-tab__table thead tr > .is-star { border-radius: 0; }
+.tsl-here .tsl-tab__table thead tr > .is-star::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: calc(100% - 1px); height: var(--tall); border-radius: var(--tab-radius) var(--tab-radius) 0 0; background-color: inherit; }
+.tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:last-child > .is-star { border-radius: 0; }
+.tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:last-child > .is-star::after { content: ""; position: absolute; inset-inline: 0; inset-block-start: calc(100% - 1px); height: var(--tall); border-radius: 0 0 var(--tab-radius) var(--tab-radius); background-color: inherit; }
+.tsl-here .tsl-tab__badge { margin-block-end: 6px; color: var(--tab-muted); font-size: 0.7em; font-weight: 400; letter-spacing: 0; }
+.tsl-here .is-star .tsl-tab__btn { background: var(--tab-on); color: var(--tab-fill); }
+.tsl-here .is-star :is(.tsl-tab__yes, .tsl-tab__no) { stroke: currentColor; }
+/* A frame around each plan, with "Every cell". */
+.tsl-here[data-lines="grid"] .tsl-tab__table tr > :not(.is-star, th[scope="row"], .is-painted) { background-color: transparent; border-inline: 1px solid var(--tab-line) !important; }
+.tsl-here[data-lines="grid"] .tsl-tab__table thead tr > :not(.is-star) { border-block-start: 1px solid var(--tab-line) !important; }
+.tsl-here[data-lines="grid"] .tsl-tab__table :is(tbody:last-child, tfoot) tr:last-child > :not(.is-star) { border-block-end: 1px solid var(--tab-line) !important; }
+/* The first column: its words are in every card. Not only out of sight: it would keep its place. */
+.tsl-here[data-rowhead] .tsl-tab__table tr:not(.is-band) > :first-child { display: none; }
+.tsl-here .tsl-tab__table tbody tr.is-band > * { padding-block: 22px 6px; background: none; font-weight: 600; }
+.tsl-here .tsl-tab__table tr.is-featured > :not(.is-painted, .is-star) { background-color: color-mix(in srgb, var(--tab-accent) 11%, var(--tab-soft)); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .tsl-here .tsl-tab__table .tsl-tab__btn { transition: none; } }
+@media print { .tsl-here .tsl-tab__box, .tsl-here .tsl-tab__table { break-inside: avoid; } }

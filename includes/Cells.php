@@ -307,6 +307,70 @@ final class Cells {
 		return '' !== $text && mb_strlen( $text ) <= 40 && 1 === preg_match( '~' . str_replace( '~', '\\~', self::when_pattern() ) . '~iu', $text );
 	}
 
+	/** The colour of a label, from its name. */
+	public static function colour( string $name ): string {
+		return self::COLOURS[ $name ] ?? '';
+	}
+
+	/** A price in two parts, the sum and what goes with it ("£9" + "a month"), for a layout that shows the sum large; '' when it is not one. */
+	public static function price_parts( string $text ): string {
+		$text = trim( $text );
+		$sum  = '(?:\p{L}{0,2}\p{Sc}\s?\d[\d.,\x27]*(?:\s\d{3})*|\d[\d.,\x27]*(?:\s\d{3})*\s?\p{Sc})';
+		if ( ! self::is_price( $text ) || ! preg_match( '~^(\p{L}{1,6}\.?\s)?(' . $sum . ')(\s?[/\p{L}(].*)?$~u', $text, $m ) ) {
+			return '';
+		}
+		return ( '' !== $m[1] ? '<span class="tsl-tab__per">' . esc_html( trim( $m[1] ) ) . '</span> ' : '' )
+			. '<span class="tsl-tab__sum">' . esc_html( $m[2] ) . '</span>'
+			. ( '' !== trim( $m[3] ?? '' ) ? ' <span class="tsl-tab__per">' . esc_html( trim( $m[3] ) ) . '</span>' : '' );
+	}
+
+	/** A date in parts, for a layout that shows the day large ("6" + "March 2027"), a year or an hour whole; '' when it is not one. */
+	public static function when_parts( string $text ): string {
+		$text = trim( $text );
+		if ( ! self::is_when( $text ) ) {
+			return '';
+		}
+		if ( preg_match( '~^(?:\d{4}|\d{1,2}[:.h]\d{2})$~', $text ) ) {
+			return '<span class="tsl-tab__day is-wide">' . esc_html( $text ) . '</span>';
+		}
+		if ( ! preg_match( '~^(\p{L}+\.?,?\s+)?(\d{1,2}(?:\s?[-–]\s?\d{1,2})?)(st|nd|rd|th|\.)?(,?\s+\d{4}|\s+\p{L}[\p{L}.\s]*(?:\d{4})?)?$~u', $text, $m ) || ( '' === $m[1] && '' === ( $m[4] ?? '' ) ) ) {
+			return '';
+		}
+		$small = static fn( string $words ): string => '' !== trim( $words, ' ,' ) ? '<span class="tsl-tab__date">' . esc_html( trim( $words, ' ,' ) ) . '</span>' : '';
+		return implode( ' ', array_filter( array( $small( $m[1] ), '<span class="tsl-tab__day' . ( mb_strlen( $m[2] ) > 2 ? ' is-wide' : '' ) . '">' . esc_html( $m[2] ) . '</span>', $small( $m[4] ?? '' ) ) ) );
+	}
+
+	/** The day a date with its year says, as 2027-03-06, the last one of a span; '' when it is not sure (6/3/2027 is two days). */
+	public static function day( string $text ): string {
+		global $wp_locale;
+		$text = mb_strtolower( trim( self::plain( $text ) ) );
+		if ( preg_match( '~^(\d{4})-(\d{1,2})-(\d{1,2})$~', $text, $m ) ) {
+			[ $y, $n, $d ] = array( (int) $m[1], (int) $m[2], (int) $m[3] );
+		} elseif ( preg_match( '~^(\d{1,2})\.(\d{1,2})\.(\d{4})$~', $text, $m ) ) {
+			[ $y, $n, $d ] = array( (int) $m[3], (int) $m[2], (int) $m[1] );
+		} elseif ( self::is_when( $text ) && preg_match( '~\b(\d{4})$~', $text, $m ) && preg_match_all( '~(?<!\d)\d{1,2}(?!\d)~', $text, $days ) ) {
+			$y     = (int) $m[1];
+			$d     = (int) end( $days[0] );
+			$n     = 0;
+			$names = array();
+			foreach ( array( 'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december' ) as $i => $month ) {
+				$names[ $month ]                 = $i + 1;
+				$names[ substr( $month, 0, 3 ) ] = $i + 1;
+			}
+			foreach ( (array) ( $wp_locale->month ?? array() ) as $i => $month ) {
+				$names[ mb_strtolower( (string) $month ) ] = (int) $i;
+				$short = $wp_locale->month_abbrev[ $month ] ?? '';
+				$names[ rtrim( mb_strtolower( (string) $short ), '.' ) ] = (int) $i;
+			}
+			foreach ( preg_split( '~[^\p{L}]+~u', $text, -1, PREG_SPLIT_NO_EMPTY ) as $word ) {
+				$n = $names[ $word ] ?? $n;
+			}
+		} else {
+			return '';
+		}
+		return checkdate( $n, $d, $y ) ? sprintf( '%04d-%02d-%02d', $y, $n, $d ) : '';
+	}
+
 	/**
 	 * The pattern of is_when(), in words that PHP and JavaScript read alike: the panel uses the same one, with the
 	 * names of the months and days in the language of the site.

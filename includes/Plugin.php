@@ -84,20 +84,20 @@ final class Plugin extends Framework\Plugin {
 			array( 'key' => 'per_screen', 'type' => 'toggle', 'label' => __( 'A different layout on each screen', 'taselo-tables' ), 'panel' => $layout, 'default' => false ), // a new table: one layout everywhere; Table turns into cards by itself where it does not fit (Layouts: 'narrow'); on, each screen shows exactly its own
 			array( 'key' => 'layout_tablet', 'type' => 'select', 'label' => __( 'On a tablet', 'taselo-tables' ), 'panel' => $layout, 'choices' => $layouts, 'default' => 'table' ),
 			array( 'key' => 'layout_phone', 'type' => 'select', 'label' => __( 'On a phone', 'taselo-tables' ), 'panel' => $layout, 'choices' => $layouts, 'default' => 'table' ),
-			array( 'key' => 'card_photo', 'type' => 'segmented', 'label' => __( 'Pictures', 'taselo-tables' ), 'panel' => $layout, 'choices' => array( 'beside' => __( 'Beside the name', 'taselo-tables' ), 'above' => __( 'Above', 'taselo-tables' ) ), 'default' => 'beside', 'show_if' => array( 'all', array( $with( 'cards' ), array( '_pictures', array( '!0' ) ) ) ), 'help' => __( 'For a column of pictures.', 'taselo-tables' ) ),
+			array( 'key' => 'card_photo', 'type' => 'segmented', 'label' => __( 'Pictures', 'taselo-tables' ), 'panel' => $layout, 'choices' => array( 'beside' => __( 'Beside the name', 'taselo-tables' ), 'above' => __( 'Above', 'taselo-tables' ) ), 'default' => 'above', 'show_if' => array( 'all', array( $with( 'cards' ), array( '_pictures', array( '!0' ) ) ) ), 'help' => __( 'For a column of pictures.', 'taselo-tables' ) ),
 			array( 'key' => 'keep', 'type' => 'range', 'label' => __( 'Columns that stay', 'taselo-tables' ), 'panel' => $layout, 'min' => 1, 'max' => 4, 'default' => 2, 'show_if' => $with( 'fold' ), 'help' => __( 'The others open. In Data you can choose for each column.', 'taselo-tables' ) ),
-			array( 'key' => 'time_sides', 'type' => 'segmented', 'label' => __( 'Moments', 'taselo-tables' ), 'panel' => $layout, 'choices' => array( 'both' => __( 'Both sides', 'taselo-tables' ), 'one' => __( 'One side', 'taselo-tables' ) ), 'default' => 'both', 'show_if' => $with( 'timeline' ), 'help' => __( 'On a phone, always on one side.', 'taselo-tables' ) ),
-			array( 'key' => 'star_first', 'type' => 'toggle', 'label' => __( 'On a phone, the plan that stands out first', 'taselo-tables' ), 'panel' => $layout, 'default' => false, 'show_if' => $with( 'pricing' ) ),
+			array( 'key' => 'time_next', 'type' => 'toggle', 'label' => __( 'The next date stands out', 'taselo-tables' ), 'panel' => $layout, 'default' => true, 'show_if' => $with( 'timeline' ), 'help' => __( 'The first date still to come is in colour, and the next one takes its place by itself. Dates need their year. A row you made stand out comes first.', 'taselo-tables' ) ),
+			array( 'key' => 'star_first', 'type' => 'toggle', 'label' => __( 'On a phone, the plan that stands out first', 'taselo-tables' ), 'panel' => $layout, 'default' => true, 'show_if' => $with( 'pricing' ) ),
 
 			array( 'key' => 'lines', 'type' => 'segmented', 'label' => __( 'Lines', 'taselo-tables' ), 'panel' => $look, 'choices' => array( 'rows' => __( 'Between rows', 'taselo-tables' ), 'grid' => __( 'Every cell', 'taselo-tables' ), 'apart' => __( 'Rows apart', 'taselo-tables' ), 'none' => __( 'None', 'taselo-tables' ) ), 'default' => 'rows', 'help' => __( 'Rows apart: each row is a strip of its own, with room between them.', 'taselo-tables' ) ),
 			array( 'key' => 'head', 'type' => 'segmented', 'label' => __( 'Headings', 'taselo-tables' ), 'panel' => $look, 'choices' => array( 'line' => __( 'Line', 'taselo-tables' ), 'filled' => __( 'Filled', 'taselo-tables' ), 'plain' => __( 'Plain', 'taselo-tables' ) ), 'default' => 'line', 'show_if' => $heads ),
 			array( 'key' => 'density', 'type' => 'segmented', 'label' => __( 'Room in the cells', 'taselo-tables' ), 'panel' => $look, 'choices' => array( 'compact' => __( 'Compact', 'taselo-tables' ), 'normal' => __( 'Normal', 'taselo-tables' ), 'roomy' => __( 'Roomy', 'taselo-tables' ) ), 'default' => 'normal' ),
-			array( 'key' => 'stripes', 'type' => 'toggle', 'label' => __( 'One row light, one shaded', 'taselo-tables' ), 'panel' => $look, 'default' => true ),
-			array( 'key' => 'accent', 'type' => 'color', 'label' => __( 'Main colour', 'taselo-tables' ), 'panel' => $look, 'default' => '#10b981', 'help' => __( 'The line or the background of the headings, and the buttons.', 'taselo-tables' ) ),
+			array( 'key' => 'stripes', 'type' => 'toggle', 'label' => __( 'One row light, one shaded', 'taselo-tables' ), 'panel' => $look, 'default' => false ),
+			array( 'key' => 'accent', 'type' => 'color', 'label' => __( 'Main colour', 'taselo-tables' ), 'panel' => $look, 'default' => '#0d5a44', 'help' => __( 'The line or the background of the headings, and the buttons.', 'taselo-tables' ) ),
 			array( 'key' => 'scheme', 'type' => 'segmented', 'label' => __( 'Light or dark', 'taselo-tables' ), 'panel' => $look, 'choices' => array( 'site' => __( 'Theme', 'taselo-tables' ), 'device' => __( 'Device', 'taselo-tables' ), 'light' => __( 'Light', 'taselo-tables' ), 'dark' => __( 'Dark', 'taselo-tables' ) ), 'default' => 'site', 'help' => __( 'Theme: your theme\'s colours. Device: dark when the visitor\'s phone or computer is set to dark.', 'taselo-tables' ) ),
 			array( 'key' => 'bg', 'type' => 'color', 'label' => __( 'Background', 'taselo-tables' ), 'panel' => $look, 'default' => '', 'show_if' => array( 'scheme', array( 'site' ) ) ),
 			array( 'key' => 'ink', 'type' => 'color', 'label' => __( 'Text', 'taselo-tables' ), 'panel' => $look, 'default' => '', 'show_if' => array( 'scheme', array( 'site' ) ) ),
-			array( 'key' => 'radius', 'type' => 'range', 'label' => __( 'Round corners', 'taselo-tables' ), 'panel' => $look, 'min' => 0, 'max' => 24, 'unit' => 'px', 'default' => 0 ),
+			array( 'key' => 'radius', 'type' => 'range', 'label' => __( 'Round corners', 'taselo-tables' ), 'panel' => $look, 'min' => 0, 'max' => 32, 'unit' => 'px', 'default' => null, 'nullable' => true, 'help' => __( 'Automatic: the corners each layout is drawn with.', 'taselo-tables' ) ),
 			array( 'key' => 'size', 'type' => 'range', 'label' => __( 'Text size', 'taselo-tables' ), 'panel' => $look, 'min' => 12, 'max' => 22, 'unit' => 'px', 'default' => null, 'nullable' => true, 'help' => __( 'Automatic: the size of the text of your site.', 'taselo-tables' ) ),
 			array( 'key' => 'width_fit', 'type' => 'segmented', 'label' => __( 'Width', 'taselo-tables' ), 'panel' => $look, 'choices' => array( 'auto' => __( 'Automatic', 'taselo-tables' ), 'full' => __( 'Whole width', 'taselo-tables' ), 'own' => __( 'Custom', 'taselo-tables' ) ), 'default' => 'auto', 'help' => __( 'Automatic: a table of few, short columns is as wide as its words. Whole width: all the room it has.', 'taselo-tables' ) ),
 			array( 'key' => 'max_width', 'type' => 'range', 'label' => __( 'Largest width', 'taselo-tables' ), 'panel' => $look, 'min' => 0, 'max' => 2400, 'step' => 20, 'unit' => 'px', 'default' => 0, 'help' => __( 'With 0 the table takes all the width its place on the page gives it.', 'taselo-tables' ), 'show_if' => array( 'width_fit', array( 'own' ) ) ),
@@ -149,34 +149,35 @@ final class Plugin extends Framework\Plugin {
 				// Table.
 				'clean'    => array( 'label' => __( 'Clean', 'taselo-tables' ), 'values' => array( 'lines' => 'rows', 'head' => 'line', 'density' => 'roomy', 'stripes' => false, 'accent' => '#0a0a0a' ) ),
 				'sheet'    => array( 'label' => __( 'Spreadsheet', 'taselo-tables' ), 'values' => array( 'lines' => 'grid', 'head' => 'filled', 'density' => 'compact', 'stripes' => true, 'accent' => '#334155' ) ),
-				'soft'     => array( 'label' => __( 'Soft', 'taselo-tables' ), 'values' => array( 'lines' => 'apart', 'head' => 'plain', 'stripes' => false, 'accent' => '#10b981', 'radius' => 12 ) ),
+				'soft'     => array( 'label' => __( 'Soft', 'taselo-tables' ), 'values' => array( 'lines' => 'apart', 'head' => 'plain', 'stripes' => false, 'accent' => '#0d5a44', 'radius' => 16 ) ),
+				'dusk'     => array( 'label' => __( 'Dark', 'taselo-tables' ), 'values' => array( 'scheme' => 'dark', 'lines' => 'rows', 'head' => 'plain', 'stripes' => false, 'accent' => '#7fd6b4', 'radius' => 22 ) ),
 				// Scroll.
-				'night'    => array( 'label' => __( 'Night', 'taselo-tables' ), 'values' => array( 'scheme' => 'dark', 'lines' => 'rows', 'head' => 'line', 'stripes' => true, 'accent' => '#34d399', 'radius' => 8 ) ),
-				'data'     => array( 'label' => __( 'Data', 'taselo-tables' ), 'values' => array( 'lines' => 'grid', 'head' => 'filled', 'density' => 'compact', 'stripes' => true, 'accent' => '#2563eb', 'radius' => 6 ) ),
-				'paper'    => array( 'label' => __( 'Paper', 'taselo-tables' ), 'values' => array( 'scheme' => 'light', 'lines' => 'rows', 'head' => 'plain', 'stripes' => false, 'accent' => '#0a0a0a', 'radius' => 4 ) ),
+				'night'    => array( 'label' => __( 'Night', 'taselo-tables' ), 'values' => array( 'scheme' => 'dark', 'lines' => 'rows', 'head' => 'plain', 'stripes' => false, 'accent' => '#7fd6b4', 'radius' => 20 ) ),
+				'data'     => array( 'label' => __( 'Data', 'taselo-tables' ), 'values' => array( 'lines' => 'grid', 'head' => 'filled', 'density' => 'compact', 'stripes' => true, 'accent' => '#2563eb', 'radius' => 10 ) ),
+				'paper'    => array( 'label' => __( 'Paper', 'taselo-tables' ), 'values' => array( 'scheme' => 'light', 'lines' => 'rows', 'head' => 'plain', 'stripes' => false, 'accent' => '#0a0a0a', 'radius' => 14 ) ),
 				// Flip.
-				'specs'    => array( 'label' => __( 'Specs', 'taselo-tables' ), 'values' => array( 'lines' => 'grid', 'head' => 'filled', 'density' => 'compact', 'stripes' => false, 'accent' => '#0f766e', 'radius' => 6 ) ),
-				'slate'    => array( 'label' => __( 'Slate', 'taselo-tables' ), 'values' => array( 'scheme' => 'dark', 'lines' => 'rows', 'head' => 'filled', 'stripes' => true, 'accent' => '#475569', 'radius' => 10 ) ),
-				'sand'     => array( 'label' => __( 'Sand', 'taselo-tables' ), 'values' => array( 'scheme' => 'site', 'bg' => '#faf5ef', 'ink' => '#3f3528', 'lines' => 'rows', 'head' => 'line', 'stripes' => false, 'accent' => '#a16207', 'radius' => 8 ) ),
+				'specs'    => array( 'label' => __( 'Specs', 'taselo-tables' ), 'values' => array( 'lines' => 'grid', 'head' => 'filled', 'density' => 'compact', 'stripes' => false, 'accent' => '#0f766e', 'radius' => 12 ) ),
+				'slate'    => array( 'label' => __( 'Slate', 'taselo-tables' ), 'values' => array( 'scheme' => 'dark', 'lines' => 'none', 'head' => 'plain', 'stripes' => false, 'accent' => '#7fd6b4', 'radius' => 20 ) ),
+				'sand'     => array( 'label' => __( 'Sand', 'taselo-tables' ), 'values' => array( 'scheme' => 'site', 'bg' => '#faf5ef', 'ink' => '#3f3528', 'lines' => 'rows', 'head' => 'plain', 'stripes' => false, 'accent' => '#a16207', 'radius' => 20 ) ),
 				// Cards.
-				'shop'     => array( 'label' => __( 'Shop', 'taselo-tables' ), 'values' => array( 'lines' => 'rows', 'head' => 'line', 'density' => 'roomy', 'stripes' => false, 'accent' => '#10b981', 'radius' => 16, 'card_photo' => 'above' ) ),
+				'shop'     => array( 'label' => __( 'Shop', 'taselo-tables' ), 'values' => array( 'lines' => 'rows', 'head' => 'line', 'density' => 'roomy', 'stripes' => false, 'accent' => '#0d5a44', 'radius' => 18, 'card_photo' => 'above' ) ),
 				'labels'   => array( 'label' => __( 'Labels', 'taselo-tables' ), 'values' => array( 'lines' => 'none', 'head' => 'filled', 'stripes' => true, 'accent' => '#d97706', 'radius' => 8 ) ),
-				'midnight' => array( 'label' => __( 'Midnight', 'taselo-tables' ), 'values' => array( 'scheme' => 'dark', 'lines' => 'rows', 'head' => 'filled', 'stripes' => false, 'accent' => '#3b82f6', 'radius' => 14 ) ),
+				'midnight' => array( 'label' => __( 'Midnight', 'taselo-tables' ), 'values' => array( 'scheme' => 'dark', 'lines' => 'rows', 'head' => 'filled', 'stripes' => false, 'accent' => '#2563eb', 'radius' => 14 ) ),
 				// Fold.
 				'list'     => array( 'label' => __( 'Quiet', 'taselo-tables' ), 'values' => array( 'lines' => 'rows', 'head' => 'plain', 'density' => 'roomy', 'stripes' => false, 'accent' => '#0a0a0a', 'keep' => 2 ) ),
-				'cafe'     => array( 'label' => __( 'Café', 'taselo-tables' ), 'values' => array( 'scheme' => 'site', 'bg' => '#fdf6ec', 'ink' => '#4b3a28', 'lines' => 'rows', 'head' => 'line', 'stripes' => false, 'accent' => '#b45309', 'radius' => 10 ) ),
-				'mint'     => array( 'label' => __( 'Mint', 'taselo-tables' ), 'values' => array( 'scheme' => 'site', 'bg' => '#ecfdf5', 'ink' => '#064e3b', 'lines' => 'apart', 'head' => 'plain', 'stripes' => false, 'accent' => '#059669', 'radius' => 12 ) ),
+				'cafe'     => array( 'label' => __( 'Café', 'taselo-tables' ), 'values' => array( 'scheme' => 'site', 'bg' => '#fdf6ec', 'ink' => '#4b3a28', 'lines' => 'rows', 'head' => 'line', 'stripes' => false, 'accent' => '#b45309', 'radius' => 20 ) ),
+				'mint'     => array( 'label' => __( 'Mint', 'taselo-tables' ), 'values' => array( 'scheme' => 'site', 'bg' => '#ecfdf5', 'ink' => '#064e3b', 'lines' => 'apart', 'head' => 'plain', 'stripes' => false, 'accent' => '#047857', 'radius' => 18 ) ),
 				// List.
-				'line'     => array( 'label' => __( 'Line', 'taselo-tables' ), 'values' => array( 'lines' => 'rows', 'head' => 'line', 'density' => 'roomy', 'stripes' => false, 'accent' => '#0a0a0a', 'radius' => 10 ) ),
-				'booking'  => array( 'label' => __( 'Booking', 'taselo-tables' ), 'values' => array( 'scheme' => 'site', 'bg' => '#f6f3ff', 'ink' => '#2e1065', 'lines' => 'apart', 'head' => 'line', 'stripes' => false, 'accent' => '#7c3aed', 'radius' => 14 ) ),
-				'ink'      => array( 'label' => __( 'Ink', 'taselo-tables' ), 'values' => array( 'scheme' => 'dark', 'lines' => 'rows', 'head' => 'line', 'stripes' => false, 'accent' => '#f59e0b', 'radius' => 12 ) ),
+				'line'     => array( 'label' => __( 'Line', 'taselo-tables' ), 'values' => array( 'lines' => 'rows', 'head' => 'line', 'density' => 'roomy', 'stripes' => false, 'accent' => '#0d5a44', 'radius' => 18 ) ),
+				'booking'  => array( 'label' => __( 'Booking', 'taselo-tables' ), 'values' => array( 'scheme' => 'site', 'bg' => '#f6f3ff', 'ink' => '#2e1065', 'lines' => 'apart', 'head' => 'line', 'stripes' => false, 'accent' => '#7c3aed', 'radius' => 18 ) ),
+				'ink'      => array( 'label' => __( 'Ink', 'taselo-tables' ), 'values' => array( 'scheme' => 'dark', 'lines' => 'rows', 'head' => 'line', 'stripes' => false, 'accent' => '#f59e0b', 'radius' => 18 ) ),
 				// Timeline.
-				'path'     => array( 'label' => __( 'Path', 'taselo-tables' ), 'values' => array( 'lines' => 'rows', 'head' => 'line', 'density' => 'roomy', 'stripes' => false, 'accent' => '#0d9488', 'radius' => 12, 'time_sides' => 'both' ) ),
-				'story'    => array( 'label' => __( 'Story', 'taselo-tables' ), 'values' => array( 'scheme' => 'site', 'bg' => '#faf6f0', 'ink' => '#3b2f24', 'lines' => 'apart', 'head' => 'line', 'stripes' => false, 'accent' => '#b45309', 'radius' => 14, 'time_sides' => 'both' ) ),
-				'steps'    => array( 'label' => __( 'Steps', 'taselo-tables' ), 'values' => array( 'scheme' => 'dark', 'lines' => 'rows', 'head' => 'line', 'stripes' => false, 'accent' => '#a78bfa', 'radius' => 10, 'time_sides' => 'one' ) ),
+				'path'     => array( 'label' => __( 'Path', 'taselo-tables' ), 'values' => array( 'lines' => 'rows', 'head' => 'line', 'density' => 'roomy', 'stripes' => false, 'accent' => '#0d9488', 'radius' => 12 ) ),
+				'story'    => array( 'label' => __( 'Story', 'taselo-tables' ), 'values' => array( 'scheme' => 'site', 'bg' => '#faf6f0', 'ink' => '#3b2f24', 'lines' => 'apart', 'head' => 'line', 'stripes' => false, 'accent' => '#b45309', 'radius' => 14 ) ),
+				'steps'    => array( 'label' => __( 'Steps', 'taselo-tables' ), 'values' => array( 'scheme' => 'dark', 'lines' => 'rows', 'head' => 'line', 'stripes' => false, 'accent' => '#a78bfa', 'radius' => 10 ) ),
 				// Pricing.
-				'plans'    => array( 'label' => __( 'Plans', 'taselo-tables' ), 'values' => array( 'lines' => 'rows', 'head' => 'filled', 'density' => 'roomy', 'stripes' => false, 'accent' => '#2563eb', 'radius' => 16, 'star_first' => true ) ),
-				'bold'     => array( 'label' => __( 'Bold', 'taselo-tables' ), 'values' => array( 'scheme' => 'dark', 'lines' => 'rows', 'head' => 'filled', 'stripes' => false, 'accent' => '#8b5cf6', 'radius' => 12 ) ),
+				'plans'    => array( 'label' => __( 'Plans', 'taselo-tables' ), 'values' => array( 'lines' => 'rows', 'head' => 'line', 'density' => 'roomy', 'stripes' => false, 'accent' => '#0d5a44', 'radius' => 24, 'star_first' => true ) ),
+				'bold'     => array( 'label' => __( 'Bold', 'taselo-tables' ), 'values' => array( 'scheme' => 'dark', 'lines' => 'rows', 'head' => 'filled', 'stripes' => false, 'accent' => '#7c3aed', 'radius' => 24 ) ),
 				'minimal'  => array( 'label' => __( 'Minimal', 'taselo-tables' ), 'values' => array( 'lines' => 'none', 'head' => 'line', 'stripes' => false, 'accent' => '#0a0a0a' ) ),
 			)
 		);
@@ -307,6 +308,9 @@ final class Plugin extends Framework\Plugin {
 				$how['align'] = $item[2]['align'];
 			}
 			// A whole row that stands out, with a few words beside its name.
+			if ( -1 === $c && ! empty( $item[2]['hide'] ) ) {
+				$how['hide'] = true; // a row out of sight on the site
+			}
 			if ( -1 === $c && ! empty( $item[2]['star'] ) ) {
 				$how['star'] = true;
 				$flag        = is_string( $item[2]['flag'] ?? null ) ? trim( sanitize_text_field( $item[2]['flag'] ) ) : '';
@@ -321,6 +325,43 @@ final class Plugin extends Framework\Plugin {
 		return array_values( $out );
 	}
 
+	/**
+	 * The rows hidden in the panel go, after the formulas have read them: the colours and the joined cells of the
+	 * others move up with them. The headings always stay.
+	 */
+	public static function without_hidden( array $data ): array {
+		$rows = array_values( (array) ( $data['rows'] ?? array() ) );
+		$top  = ! array_key_exists( 'headings', $data ) || ! empty( $data['headings'] ) ? 1 : 0;
+		$hid  = array();
+		foreach ( (array) ( $data['paint'] ?? array() ) as $item ) {
+			if ( is_array( $item ) && -1 === (int) ( $item[1] ?? 0 ) && ! empty( $item[2]['hide'] ) && (int) $item[0] >= $top && (int) $item[0] < count( $rows ) ) {
+				$hid[ (int) $item[0] ] = true;
+			}
+		}
+		if ( ! $hid || count( $hid ) >= count( $rows ) - $top ) {
+			return $data; // nothing hidden, or every row: then the table stays as it is
+		}
+		$to = array();
+		$n  = 0;
+		foreach ( array_keys( $rows ) as $r ) {
+			$to[ $r ] = isset( $hid[ $r ] ) ? null : $n++;
+		}
+		$data['rows']  = array_values( array_diff_key( $rows, $hid ) );
+		$data['paint'] = array_values( array_filter( array_map( static fn( $x ) => is_array( $x ) && ( (int) $x[0] < 0 || null !== ( $to[ (int) $x[0] ] ?? null ) ) ? array( (int) $x[0] < 0 ? (int) $x[0] : $to[ (int) $x[0] ], $x[1], $x[2] ) : null, (array) ( $data['paint'] ?? array() ) ) ) );
+		$spans = array();
+		foreach ( (array) ( $data['spans'] ?? array() ) as $x ) {
+			if ( ! is_array( $x ) || count( $x ) < 4 ) {
+				continue;
+			}
+			$kept = array_values( array_filter( array_map( static fn( int $r ) => $to[ $r ] ?? null, range( (int) $x[0], (int) $x[0] + max( 1, (int) $x[2] ) - 1 ) ), static fn( $r ): bool => null !== $r ) );
+			if ( $kept && count( $kept ) * (int) $x[3] > 1 ) {
+				$spans[] = array( $kept[0], (int) $x[1], count( $kept ), (int) $x[3] );
+			}
+		}
+		$data['spans'] = $spans;
+		return $data;
+	}
+
 	/** The script of the page needs only to know which table it is: the table itself is in the HTML. */
 	public function inline_envelope( array $envelope ): array {
 		return array( 'collection' => $envelope['collection'] );
@@ -332,6 +373,7 @@ final class Plugin extends Framework\Plugin {
 		( new Editor( $this ) )->register();
 		( new Import( $this ) )->register();
 		Uses::register();
+		add_filter( 'taselo_tables_edit_button', array( $this, 'edit_button' ), 10, 2 );
 		add_action( 'elementor/widgets/register', fn( $widgets ) => $widgets->register( new Elementor_Widget() ) );
 		add_action(
 			'elementor/elements/categories_registered',
@@ -339,6 +381,19 @@ final class Plugin extends Framework\Plugin {
 		);
 		// The rules of the layouts go with the style sheet, wherever it goes.
 		add_action( 'init', static fn() => wp_add_inline_style( 'taselo-tables-style', Layouts::css() ), 20 );
+	}
+
+	/**
+	 * On the page, for who can change the table: a button to its editor, at its corner, as Gallery has. Not in the
+	 * preview of the panel or of the editors, in feeds or in what other sites embed.
+	 */
+	public function edit_button( string $html, string $id ): string {
+		$preview = isset( $_GET['taselo_tables_frame'] ) || isset( $_GET['elementor-preview'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only decides what to show.
+		if ( '' === $id || $preview || is_admin() || wp_is_json_request() || is_feed() || is_embed() || ! current_user_can( $this->capability() ) ) {
+			return $html;
+		}
+		$url = add_query_arg( array( 'page' => 'taselo-tables', 'collection' => $id ), admin_url( 'admin.php' ) );
+		return '<a class="tsl-tab-edit" href="' . esc_url( $url ) . '"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>' . esc_html__( 'Edit table', 'taselo-tables' ) . '</a>';
 	}
 
 	/** White or ink, whichever reads better on a colour. */
@@ -387,6 +442,14 @@ final class Plugin extends Framework\Plugin {
 		sort( $rest, SORT_STRING );
 		$taken = array_values( $out );
 		foreach ( $rest as $word ) {
+			// A word that is a colour has that colour: Gold 18 ct, Rose, Olive green.
+			foreach ( array( 'amber' => 'gold|yellow|honey|oro', 'grey' => 'silver|steel|gr[ae]y|platinum|argento|acciaio', 'pink' => 'rose|pink|rosa|pearl|perla', 'green' => 'green|verde|mint|olive', 'blue' => 'blue|navy|blu|steel|acciaio', 'purple' => 'purple|violet|lavender|viola', 'orange' => 'orange|copper|bronze|plated|arancione', 'red' => 'red|ruby|rosso', 'teal' => 'teal|turquoise' ) as $hue => $like ) {
+				if ( preg_match( '~(?<!\p{L})(?:' . $like . ')(?!\p{L})~u', $word ) && ! in_array( $hue, $taken, true ) ) {
+					$out[ $word ] = $hue;
+					$taken[]      = $hue;
+					continue 2;
+				}
+			}
 			$at = crc32( $word ) % count( $hues );
 			for ( $i = 0; $i < count( $hues ) && in_array( $hues[ ( $at + $i ) % count( $hues ) ], $taken, true ); $i++ ) {
 				// the next colour that no word of the column has yet
@@ -424,6 +487,7 @@ final class Plugin extends Framework\Plugin {
 			$data           = (array) apply_filters( 'taselo_tables_render_cells', $data );
 			$data['rows']   = Formulas::apply( (array) $data['rows'] );
 			$data['solved'] = true;
+			$data           = self::without_hidden( $data );
 		}
 		/** An add-on whose rows come from the site gives them as they are now: rows as long as the headings, cells as a table has them. */
 		$data = (array) apply_filters( 'taselo_tables_render_data', $data );
@@ -459,9 +523,9 @@ final class Plugin extends Framework\Plugin {
 		$head  = $top ? $rows[0] : array();
 		$words = array_map( array( Cells::class, 'plain' ), $head );
 		$id    = wp_unique_id( 'tsl-tab-' );
-		$style = '--tab-radius:' . (int) $opts['radius'] . 'px';
-		$main  = self::hex( (string) $opts['accent'] ) ?: '#10b981';
-		$style .= ';--tab-accent:' . $main . ';--tab-fill:' . $main . ';--tab-on:' . self::ink_on( $main );
+		$style = null !== ( $opts['radius'] ?? null ) ? '--tab-radius:' . (int) $opts['radius'] . 'px;' : ''; // none chosen: each layout has its own
+		$main  = self::hex( (string) $opts['accent'] ) ?: '#0d5a44';
+		$style .= '--tab-accent:' . $main . ';--tab-fill:' . $main . ';--tab-on:' . self::ink_on( $main );
 		// Light or dark: the colours chosen are for "Theme" only; the others have their own.
 		$scheme = in_array( $opts['scheme'] ?? 'site', array( 'device', 'light', 'dark' ), true ) ? $opts['scheme'] : 'site';
 		$bg     = 'site' === $scheme ? self::hex( (string) $opts['bg'] ) : '';
@@ -544,12 +608,21 @@ final class Plugin extends Framework\Plugin {
 		};
 		$kinds  = fn( callable $is ): array => array_values( array_filter( range( 0, $wide - 1 ), static fn( int $c ): bool => ! isset( $gone[ $c ] ) && $most( $c, $is ) ) );
 		$photo  = $kinds( array( Cells::class, 'is_picture' ) )[0] ?? -1;
-		$prices = $kinds( array( Cells::class, 'is_price' ) );
+		$free   = array( 'free', mb_strtolower( __( 'Free', 'taselo-tables' ) ) );
+		// "Free" among the prices is one of them, where there is a real one.
+		$prices = array_values( array_filter( $kinds( static fn( string $x ): bool => Cells::is_price( $x ) || in_array( mb_strtolower( trim( $x ) ), $free, true ) ), static fn( int $c ): bool => (bool) array_filter( array_column( $body, $c ), array( Cells::class, 'is_price' ) ) ) );
 		$name   = $opts['rowhead'] ? ( 0 === $photo && $wide > 1 && ! isset( $gone[1] ) ? 1 : 0 ) : -1; // the heading of each row: not a picture
 		$price  = 1 === count( $prices ) && $prices[0] !== $name && $name > -1 ? $prices[0] : -1; // with two prices, neither comes first
 		$lead   = array_values( array_diff( $prices, array( $name ) ) )[0] ?? -1; // the first price: at the end of the line in List
 		$when   = $kinds( array( Cells::class, 'is_when' ) )[0] ?? -1; // the dates: beside the line in Timeline
 		$seen   = $wide - count( $gone );
+		// Names of one to three letters or numbers (sizes, years cut short): Scroll and Flip write them very large.
+		$names  = $name > -1 ? array_filter( array_map( array( Cells::class, 'plain' ), array_column( $body, $name ) ), static fn( string $x ): bool => '' !== trim( $x ) ) : array();
+		$tiny   = $names && max( array_map( 'mb_strlen', $names ) ) <= 3;
+		$broad  = -1; // Fold: the column that takes the room left, and has what opens under it
+		if ( in_array( 'list', $used, true ) && $lead > -1 ) { // List: the room the prices need at the end of the line
+			$style .= ';--tab-lead:' . min( 9, max( 3, ...array_map( static fn( string $x ): int => mb_strlen( Cells::plain( $x ) ), array_column( $bot < $tall ? array_merge( $body, array( $rows[ $bot ] ) ) : $body, $lead ) ) ) );
+		}
 		$opens  = array();
 		if ( in_array( 'fold', $used, true ) ) {
 			$place = 0; // "Columns that stay" counts the columns in sight
@@ -562,7 +635,18 @@ final class Plugin extends Framework\Plugin {
 				$opens[0] = false;
 			}
 			$stay   = count( array_keys( $opens, false, true ) ) - count( $gone );
-			$style .= ';--tab-fold:minmax(0,1fr)' . ( $stay > 1 ? ' repeat(' . ( $stay - 1 ) . ',fit-content(' . (int) floor( 90 / $stay ) . '%))' : '' ) . ( $stay < $seen ? ' 44px' : '' );
+			$left   = array_values( array_filter( range( 0, $wide - 1 ), static fn( int $c ): bool => empty( $opens[ $c ] ) && ! isset( $gone[ $c ] ) ) );
+			$broad  = in_array( $name, $left, true ) ? $name : $left[0];
+			// The broad one is three tracks wide, so what opens can go under it three by three. (WordPress takes fit-content() away unless it is in a repeat().)
+			$style .= ';--tab-fold:' . implode( ' ', array_map( static fn( int $c ): string => $c === $broad ? 'repeat(3,minmax(0,1fr))' : 'repeat(1,fit-content(' . (int) floor( 90 / $stay ) . '%))', $left ) ) . ( $stay < $seen ? ' 64px' : '' ) . ';--tab-fold-at:' . ( 1 + (int) array_search( $broad, $left, true ) );
+		}
+		if ( in_array( 'pricing', $used, true ) ) { // Pricing: how many plans each screen shows side by side, and how long their prices are
+			foreach ( array( 'computer', 'tablet' ) as $screen ) {
+				$plan   = array_filter( range( 0, $wide - 1 ), static fn( int $c ): bool => $c !== $name && ! isset( $gone[ $c ] ) && ! in_array( $screen, (array) ( $cols[ $c ]['hide'] ?? array() ), true ) );
+				$style .= ';--tab-plans-' . $screen . ':' . max( 1, count( $plan ) );
+			}
+			$sums_long = array_map( static fn( string $x ): int => preg_match( '~tsl-tab__sum">([^<]*)<~', Cells::price_parts( $x ), $m ) ? mb_strlen( html_entity_decode( $m[1] ) ) : 0, $body[0] ?? array() );
+			$style    .= ';--tab-digits:' . max( 3, ...array_values( $sums_long ), ...array( 0 ) );
 		}
 		$style .= in_array( 'flip', $used, true ) ? ';--tab-n:' . $seen : ''; // Flip: as many lines as the table has columns in sight
 		$kind   = array();
@@ -575,11 +659,17 @@ final class Plugin extends Framework\Plugin {
 			if ( isset( $gone[ $c ] ) || 3 === count( array_intersect( array( 'no-computer', 'no-tablet', 'no-phone' ), $list ) ) ) {
 				$list[] = 'is-gone';
 			}
+			if ( $c === $price ) {
+				$list[] = 'is-cost';
+			}
+			if ( $c === $broad ) {
+				$list[] = 'is-broad';
+			}
 			$kind[ $c ] = $list;
 		}
 
 		/* A cell: its class, its colours, and how many it takes the place of. */
-		$open = static function ( string $tag, int $r, int $c, string $cell, bool $in_head = false ) use ( $cols, $owner, $painted, $kind, $photo, $price, $name, $lead, $gone, $when ): string {
+		$open = static function ( string $tag, int $r, int $c, string $cell, bool $in_head = false ) use ( $paint, $cols, $owner, $painted, $kind, $photo, $price, $name, $lead, $gone, $when ): string {
 			$col  = $cols[ $c ] ?? array();
 			$how  = $painted( $r, $c );
 			$list = array( array( 'center' => 'is-center', 'end' => 'is-end' )[ $how['align'] ?? $col['align'] ?? '' ] ?? '' );
@@ -619,6 +709,7 @@ final class Plugin extends Framework\Plugin {
 			$ink = $how['ink'] ?? ( isset( $how['bg'] ) ? self::ink_on( $how['bg'] ) : '' );
 			if ( isset( $how['bg'] ) ) {
 				$list[] = 'is-painted';
+				$list[] = ( $paint[ $r . ',-1' ]['bg'] ?? '' ) === $how['bg'] ? 'is-dyed' : ''; // the colour of its whole row: a card takes it all over
 				$css   .= '--cell:' . $how['bg'] . ';';
 			}
 			$css  .= '' !== $ink ? 'color:' . $ink . ';' : '';
@@ -710,28 +801,67 @@ final class Plugin extends Framework\Plugin {
 			}
 		}
 		$plans = in_array( 'pricing', $used, true );
+		$times = in_array( 'timeline', $used, true ) && $when > -1;
+		// Cards: the colour of the first column of labels is behind the picture.
+		$tints = array_values( array_filter( array_keys( $pill ), static fn( int $c ): bool => ! isset( $gone[ $c ] ) ) )[0] ?? -1;
+		$tones = $pill[ $tints ] ?? array();
+		// No labels: the column visitors filter by, when it is a few words.
+		$group = $photo > -1 ? array_search( true, array_map( static fn( array $x ): bool => ! empty( $x['group'] ), $cols ), true ) : false;
+		if ( $tints < 0 && false !== $group ) { // or the one the cards are grouped by
+			$found = array_values( array_unique( array_filter( array_map( static fn( string $x ): string => mb_strtolower( trim( $x ) ), array_column( $body, $group ) ) ) ) );
+			$tints = count( $found ) <= 9 ? $group : -1;
+			$tones = $tints > -1 ? self::hues( $found ) : array();
+		}
+		if ( $tints < 0 && $photo > -1 ) {
+			foreach ( array_keys( $picks ) as $c ) {
+				if ( ! isset( $gone[ $c ] ) && $c !== $name && ! in_array( $c, $prices, true ) && count( $picks[ $c ] ) <= 9 ) {
+					$tints = $c;
+					$tones = self::hues( array_values( array_unique( array_map( static fn( array $x ): string => mb_strtolower( trim( (string) $x[1] ) ), $picks[ $c ] ) ) ) );
+					break;
+				}
+			}
+		}
+		// Cards: a few words that speak for themselves go on one line under the name, without their headings.
+		$brief = false;
+		if ( $photo > -1 && $name > -1 ) {
+			$rest  = array_filter( range( 0, $wide - 1 ), static fn( int $c ): bool => ! in_array( $c, array( $photo, $name, $price ), true ) && ! isset( $gone[ $c ] ) && empty( $cols[ $c ]['group'] ) );
+			$speak = static fn( string $x ): bool => '' === trim( $x ) || ( mb_strlen( $x ) <= 40 && preg_match( '~\p{L}{3}~u', $x ) && ! preg_match( '~[\[\]\n★☆✓✔✗✘✕@]~u', $x ) && ! Cells::is_price( $x ) );
+			$brief = $rest && count( $rest ) <= 3;
+			foreach ( $rest as $c ) {
+				$col   = $cols[ $c ] ?? array();
+				$brief = $brief && 'yes' !== ( $col['labels'] ?? '' ) && '' === (string) ( $col['show'] ?? '' ) && '' === (string) ( $col['tone'] ?? '' ) && ! array_filter( array_column( $body, $c ), static fn( string $x ): bool => ! $speak( $x ) );
+			}
+		}
 		// Where the words of a row that stands out go: beside its name, or in the first column of words.
-		$flagged = $name;
+		$flagged = $times && $name === $when && $wide > $name + 1 ? $name + 1 : $name; // in Timeline never beside the date
 		for ( $c = 0; $flagged < 0 && $c < $wide; $c++ ) {
 			$flagged = isset( $gone[ $c ] ) || $c === $photo || ! empty( $cols[ $c ]['under'] ) ? -1 : $c;
 		}
-		$line  = static function ( int $r, string $names ) use ( $rows, $cols, $wide, $owner, $words, $open, $text, $name, $plans, $paint, $picks, $has, $subs, $pill, $lead, $flagged ): string {
+		$line  = static function ( int $r, string $names ) use ( $rows, $cols, $wide, $owner, $words, $open, $text, $name, $plans, $paint, $picks, $has, $subs, $pill, $lead, $flagged, $times, $when, $tints, $tones, $top, $opts ): string {
 			$mine = $owner[ $r ][0] ?? null;
 			$band = $wide > 1 && $mine && $mine[3] === $wide && 1 === $mine[2];
 			$row  = $plans && $name > -1 ? Cells::plain( $text( $r, $name ) ) : '';
 			$dye  = $paint[ $r . ',-1' ] ?? array(); // a whole row: in Fold it has room that no cell has
 			$star = ! empty( $dye['star'] ) && ! $band; // a row that stands out
-			$cls  = trim( $names . ( $band ? ' is-band' : '' ) . ( $star ? ' is-featured' : '' ) );
+			$cls  = trim( $names . ( $band ? ' is-band' : '' ) . ( $star ? ' is-featured' : '' ) . ( isset( $dye['bg'] ) && ! $band ? ' is-dyed' : '' ) );
 			$html = '<tr role="row"' . ( '' !== $cls ? ' class="' . $cls . '"' : '' );
 			foreach ( $picks as $c => $list ) {
 				$html .= ' data-f' . $c . '="' . implode( ' ', $has[ $r ][ $c ] ?? array() ) . '"';
 			}
-			$html .= ( isset( $dye['bg'] ) ? ' style="--row:' . $dye['bg'] . ';--row-ink:' . ( $dye['ink'] ?? self::ink_on( $dye['bg'] ) ) . '"' : '' ) . '>';
+			$hue   = $tints > -1 && ! $band ? Cells::colour( $tones[ mb_strtolower( trim( $text( $r, $tints ) ) ) ] ?? '' ) : '';
+			$css   = ( isset( $dye['bg'] ) ? '--row:' . $dye['bg'] . ';--row-ink:' . ( $dye['ink'] ?? self::ink_on( $dye['bg'] ) ) . ';' : '' ) . ( '' !== $hue ? '--tint:' . $hue : '' );
+			$day   = $times && ! $band && ! empty( $opts['time_next'] ) ? Cells::day( $text( $r, $when ) ) : '';
+			$html .= ( '' !== $day ? ' data-day="' . $day . '"' : '' ) . ( '' !== $css ? ' style="' . $css . '"' : '' ) . '>';
 			if ( $band ) { // One cell as wide as the table: the title of the rows under it.
 				return $html . $open( 'th scope="colgroup" role="rowheader"', $r, 0, $rows[ $r ][0] ) . '<span>' . Cells::html( $rows[ $r ][0] ) . '</span></th></tr>';
 			}
-			$say = static function ( int $c ) use ( $r, $text, $name, $cols, $pill ): string {
+			$say = static function ( int $c ) use ( $r, $text, $name, $cols, $pill, $plans, $times, $when, $top ): string {
 				$cell = $text( $r, $c );
+				// In two parts, one of them large, where a layout shows them so; the words are the same everywhere.
+				$parts = $times && $c === $when ? Cells::when_parts( $cell ) : ( $plans && ( $r === $top || $r === $top + 1 ) && $c !== $name ? Cells::price_parts( $cell ) : '' );
+				if ( '' !== $parts ) {
+					return $c === $name ? $parts : (string) apply_filters( 'taselo_tables_cell_html', $parts, $cell, $cols[ $c ] ?? array() );
+				}
 				$hue  = $pill[ $c ][ mb_strtolower( trim( $cell ) ) ] ?? '';
 				$html = '' !== $hue ? Cells::html( '{{' . $hue . '|' . trim( $cell ) . '}}' ) : Cells::html( $cell );
 				/** An add-on shows a cell of a column its way (a bar, a circle…): it gets the cell as Taselo Tables writes it. */
@@ -812,6 +942,7 @@ final class Plugin extends Framework\Plugin {
 			'back'  => __( 'Previous photo', 'taselo-tables' ),
 			'next'  => __( 'Next photo', 'taselo-tables' ),
 			'tabs'  => __( 'Groups', 'taselo-tables' ),
+			'all'   => __( 'All', 'taselo-tables' ),
 		);
 		/** An add-on tells its script about the table: data-… attributes, as words. */
 		$more = '';
@@ -828,7 +959,7 @@ final class Plugin extends Framework\Plugin {
 		// one layout for every screen: with a layout for each, each screen shows the one chosen for it.
 		$reshape = ! empty( $opts['per_screen'] ) ? '' : implode( ' ', array_filter( array_unique( $used ), static fn( string $k ): bool => '' !== (string) ( Layouts::all()[ $k ]['narrow'] ?? '' ) ) );
 		$html    = '<div class="tsl-tab' . $narrow . $tallest . '" id="' . $id . '" data-computer="' . esc_attr( $opts['layout'] ) . '" data-tablet="' . esc_attr( $opts['layout_tablet'] ) . '" data-phone="' . esc_attr( $opts['layout_phone'] ) . '" data-lines="' . esc_attr( $opts['lines'] ) . '" data-head="' . esc_attr( $opts['head'] ) . '" data-density="' . esc_attr( $opts['density'] ) . '"' . ( '' !== $reshape ? ' data-narrow="' . esc_attr( $reshape ) . '"' : '' )
-			. ( $opts['stripes'] ? ' data-stripes=""' : '' ) . ( $opts['sticky'] && $head ? ' data-sticky=""' : '' ) . ( ! empty( $opts['firstcol'] ) ? ' data-firstcol=""' : '' ) . ( $name > -1 ? ' data-rowhead=""' : '' ) . ( $photo > -1 || $price > -1 ? ' data-top="" data-photo="' . esc_attr( $opts['card_photo'] ) . '"' : '' ) . ( $opts['star_first'] ? ' data-first=""' : '' ) . ( 'one' === ( $opts['time_sides'] ?? '' ) ? ' data-sides="one"' : '' ) . ( $sorts ? ' data-sort=""' : '' ) . ( $opts['per_page'] ? ' data-per="' . (int) $opts['per_page'] . '"' : '' ) . ( ! empty( $opts['tabs'] ) ? ' data-tabs=""' : '' )
+			. ( $opts['stripes'] ? ' data-stripes=""' : '' ) . ( $opts['sticky'] && $head ? ' data-sticky=""' : '' ) . ( ! empty( $opts['firstcol'] ) ? ' data-firstcol=""' : '' ) . ( $name > -1 ? ' data-rowhead=""' : '' ) . ( $tiny ? ' data-tiny=""' : '' ) . ( $photo > -1 || $price > -1 ? ' data-top="" data-photo="' . esc_attr( $opts['card_photo'] ) . '"' : '' ) . ( $opts['star_first'] ? ' data-first=""' : '' ) . ( $photo > -1 && 'above' === $opts['card_photo'] ? ' data-tiles=""' . ( $brief ? ' data-brief=""' : '' ) : '' ) . ( $sorts ? ' data-sort=""' : '' ) . ( $opts['per_page'] ? ' data-per="' . (int) $opts['per_page'] . '"' : '' ) . ( ! empty( $opts['tabs'] ) ? ' data-tabs=""' : '' )
 			. ( 'site' !== $scheme ? ' data-scheme="' . esc_attr( $scheme ) . '"' : '' ) . ( '' !== $bg ? ' data-ground=""' : '' ) . ( $opts['zoom'] ? ' data-zoom=""' : '' )
 			. $more . ' data-words="' . esc_attr( (string) wp_json_encode( $texts ) ) . '" style="' . esc_attr( $style ) . '">'
 			. $above

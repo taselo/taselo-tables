@@ -191,14 +191,23 @@
 			this.fold();
 			this.pictures();
 			this.galleries();
+			this.cutouts();
+			this.next();
+			this.columns();
 			this.printer();
 			// Rows put in again (by an add-on that brings them from the site): their buttons and pictures too.
 			tab.addEventListener( 'tsl-rows', () => {
 				this.fold();
 				this.pictures();
 				this.galleries();
+				this.cutouts();
+				this.next();
 			} );
 			this.box.addEventListener( 'scroll', () => this.shade(), { passive: true } );
+			this.ground();
+			// A page with a switch for light and dark: most mark it on <html> or <body>.
+			this.mood = new MutationObserver( () => this.ground() );
+			[ document.documentElement, document.body ].forEach( ( el ) => this.mood.observe( el, { attributes: true, attributeFilter: [ 'class', 'data-theme', 'data-scheme' ] } ) );
 			this.reshape();
 			// In the next frame: a table that turns into cards changes its size, which this observer would see again at once.
 			this.eye = new ResizeObserver( () => {
@@ -317,7 +326,29 @@
 			if ( this.eye ) {
 				this.eye.disconnect();
 			}
+			if ( this.mood ) {
+				this.mood.disconnect();
+			}
 			this.tab = null;
+		}
+
+		/** The colour of the page behind the table, for what stays while the rest goes past: not every theme declares it. */
+		ground() {
+			if ( this.tab.matches( '[data-scheme], [data-ground]' ) ) {
+				return;
+			}
+			this.tab.style.removeProperty( '--tab-solid' );
+			for ( let el = this; el; el = el.parentElement ) {
+				const { backgroundColor, backgroundImage } = getComputedStyle( el );
+				const plain = /^rgb\(/.test( backgroundColor );
+				if ( backgroundImage.includes( 'url(' ) || ( ! plain && backgroundImage !== 'none' ) ) {
+					return; // a picture or a shade: no single colour to take
+				}
+				if ( plain ) {
+					this.tab.style.setProperty( '--tab-solid', backgroundColor );
+					return;
+				}
+			}
 		}
 
 		say( text ) {
@@ -328,6 +359,36 @@
 			if ( this.status ) {
 				this.status.textContent = text;
 			}
+		}
+
+		/** One menu to filter by, with a few choices: they are words in a row, all in sight, instead of a menu. */
+		asWords() {
+			const menu = this.filters[ 0 ];
+			if ( this.filters.length !== 1 || menu.multiple || menu.options.length > 8 ) {
+				return;
+			}
+			const row = document.createElement( 'div' );
+			row.className = 'tsl-tab__picks';
+			row.setAttribute( 'role', 'group' );
+			row.setAttribute( 'aria-label', menu.getAttribute( 'aria-label' ) || '' );
+			const all = [ ...menu.options ].map( ( o, i ) => {
+				const b = document.createElement( 'button' );
+				b.type = 'button';
+				b.className = 'tsl-tab__pick';
+				b.textContent = i ? o.textContent : this.words.all || o.textContent;
+				b.addEventListener( 'click', () => {
+					menu.value = o.value;
+					menu.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+				} );
+				row.append( b );
+				return [ b, o ];
+			} );
+			this.marks = () => all.forEach( ( [ b, o ] ) => b.setAttribute( 'aria-pressed', String( menu.value === o.value ) ) );
+			menu.addEventListener( 'change', this.marks );
+			menu.parentElement.classList.add( 'is-words' );
+			menu.hidden = true;
+			menu.after( row );
+			this.marks();
 		}
 
 		tools() {
@@ -343,11 +404,13 @@
 				this.draw();
 			} ) );
 			this.search = search;
+			this.asWords();
 			tab.querySelector( '.tsl-tab__none button' ).addEventListener( 'click', () => {
 				this.filters.forEach( ( x ) => {
 					x.value = '';
 					x.classList.remove( 'is-on' );
 				} );
+				this.marks && this.marks();
 				if ( search ) {
 					search.value = '';
 				}
@@ -357,7 +420,7 @@
 				// An add-on puts back its own choices too.
 				this.keep = [];
 				tab.dispatchEvent( new CustomEvent( 'tsl-cleared' ) );
-				( this.filters[ 0 ] || search ).focus();
+				( tab.querySelector( '.tsl-tab__pick' ) || this.filters[ 0 ] || search ).focus();
 				this.draw();
 			} );
 			if ( search ) {
@@ -537,6 +600,51 @@
 			} );
 		}
 
+		/** Timeline: the first date still to come stands out, unless a row was made to stand out by hand. */
+		next() {
+			const rows = [ ...this.body.querySelectorAll( 'tr[data-day]' ) ];
+			if ( ! rows.length || this.body.querySelector( '.is-featured' ) ) {
+				return;
+			}
+			const now = new Date();
+			const today = [ now.getFullYear(), String( now.getMonth() + 1 ).padStart( 2, '0' ), String( now.getDate() ).padStart( 2, '0' ) ].join( '-' );
+			const next = rows.filter( ( tr ) => tr.dataset.day >= today ).sort( ( a, b ) => ( a.dataset.day < b.dataset.day ? -1 : a.dataset.day > b.dataset.day ? 1 : 0 ) )[ 0 ];
+			rows.forEach( ( tr ) => tr.classList.toggle( 'is-next', tr === next ) );
+		}
+
+		/**
+		 * Cards, the picture above: a product on white (or on nothing) is shown whole, on the colour of its card; a photo
+		 * fills its place. Its corners say which one it is. A picture of another site cannot be read: it is a photo.
+		 */
+		cutouts() {
+			const { computer, tablet, phone } = this.tab.dataset;
+			if ( ! this.tab.hasAttribute( 'data-tiles' ) && ! [ computer, tablet, phone ].includes( 'list' ) ) {
+				return;
+			}
+			this.body.querySelectorAll( 'td.is-photo .tsl-tab__img:only-of-type' ).forEach( ( img ) => {
+				if ( img.looked || img.closest( '.tsl-tab__gallery' ) ) {
+					return;
+				}
+				img.looked = true;
+				const look = () => {
+					try {
+						const side = 24;
+						const canvas = Object.assign( document.createElement( 'canvas' ), { width: side, height: side } );
+						const ctx = canvas.getContext( '2d', { willReadFrequently: true } );
+						ctx.drawImage( img, 0, 0, side, side );
+						const at = ctx.getImageData( 0, 0, side, side ).data;
+						const last = side - 1;
+						const bare = [ [ 0, 0 ], [ last, 0 ], [ 0, last ], [ last, last ] ].every( ( [ x, y ] ) => {
+							const i = ( y * side + x ) * 4;
+							return at[ i + 3 ] < 20 || Math.min( at[ i ], at[ i + 1 ], at[ i + 2 ] ) > 243;
+						} );
+						img.closest( 'td' ).classList.toggle( 'is-cut', bare );
+					} catch ( e ) {} // read from another site: not allowed
+				};
+				img.complete && img.naturalWidth ? look() : img.addEventListener( 'load', look, { once: true } );
+			} );
+		}
+
 		/** A search that finds nothing: the words of the table nearest to those written, if with them something is found. */
 		nearest() {
 			if ( ! this.terms || ! this.terms.length ) {
@@ -615,6 +723,23 @@
 			} );
 		}
 
+		/** In the Flip layout a click on a column puts it in the main colour, to read it from the top down; again, as before. */
+		columns() {
+			const { computer, tablet, phone } = this.tab.dataset;
+			if ( ! [ computer, tablet, phone ].includes( 'flip' ) ) {
+				return;
+			}
+			this.table.addEventListener( 'click', ( e ) => {
+				const tr = e.target.closest( 'tbody tr:not(.is-band)' );
+				if ( ! tr || getComputedStyle( this.table ).gridAutoFlow !== 'column' || e.target.closest( 'a, button, img' ) || ! window.getSelection().isCollapsed ) {
+					return;
+				}
+				const on = ! tr.classList.contains( 'is-chosen' );
+				this.table.querySelectorAll( '.is-chosen' ).forEach( ( x ) => x.classList.remove( 'is-chosen' ) );
+				tr.classList.toggle( 'is-chosen', on );
+			} );
+		}
+
 		open( tr, button, on ) {
 			const from = tr.getBoundingClientRect().height;
 			button.setAttribute( 'aria-expanded', String( on ) );
@@ -627,9 +752,9 @@
 			}
 			const to = tr.getBoundingClientRect().height;
 			tr.classList.add( 'is-open' ); // what closes is seen until it has closed
-			const move = tr.animate( [ { height: from + 'px', overflow: 'hidden' }, { height: to + 'px', overflow: 'hidden' } ], { duration: 260, easing: 'cubic-bezier(0.2, 0, 0, 1)' } );
+			const move = tr.animate( [ { height: from + 'px', overflow: 'hidden' }, { height: to + 'px', overflow: 'hidden' } ], { duration: 340, easing: 'cubic-bezier(0.2, 0, 0, 1)' } );
 			tr.moving = move;
-			setTimeout( () => tr.moving === move && move.finish(), 400 ); // a page that is not drawn does not move
+			setTimeout( () => tr.moving === move && move.finish(), 480 ); // a page that is not drawn does not move
 			move.onfinish = () => {
 				tr.moving = null;
 				tr.classList.toggle( 'is-open', on );

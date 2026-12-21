@@ -3,7 +3,7 @@
 	"apiVersion": 3,
 	"name": "taselo/tables",
 	"title": "Taselo Tables",
-	"category": "taselo",
+	"category": "taselo-tables",
 	"description": "A table that reads well on a phone: one layout that fits every screen, or one for each.",
 	"keywords": [ "taselo", "table", "price list", "comparison" ],
 	"textdomain": "taselo-tables",

@@ -1,3 +1,40 @@
+/* The table as it is written: the names and the prices large, the headings small and quiet, thin lines, air.
+   Where it is wider than its place it is seen as Cards (.is-narrow), and none of this counts. */
+.tsl-here:not(.is-narrow) { --tab-pad: 17px 22px; }
+.tsl-here:not(.is-narrow)[data-density="compact"] { --tab-pad: 9px 14px; }
+.tsl-here:not(.is-narrow)[data-density="roomy"] { --tab-pad: 25px 28px; }
+.tsl-here:not(.is-narrow):is([data-scheme], [data-ground]) { --tab-radius: 22px; padding: clamp(14px, 2vw, 22px) clamp(10px, 2vw, 22px) clamp(6px, 1vw, 12px); box-sizing: border-box; }
+.tsl-here:not(.is-narrow):is([data-scheme], [data-ground]) .tsl-tab__box { border-radius: 0; }
+.tsl-here:not(.is-narrow):is([data-head="filled"], [data-lines="grid"]) .tsl-tab__box { border-radius: min(14px, var(--tab-radius)); }
+.tsl-here:not(.is-narrow):is([data-head="filled"], [data-lines="grid"], [data-lines="apart"]):not([data-scheme], [data-ground]) { --tab-radius: 14px; }
+.tsl-here:not(.is-narrow) .tsl-tab__table :is(tbody, tfoot) :is(th, td) { vertical-align: middle; }
+.tsl-here:not(.is-narrow) .tsl-tab__table tbody :is(th, td):not(.is-end) { font-variant-numeric: normal; }
+/* Headings */
+.tsl-here:not(.is-narrow) .tsl-tab__table thead th { padding-block: 0 12px; color: var(--tab-muted); font-size: 0.86em; font-weight: 500; line-height: 1.35; vertical-align: bottom; }
+.tsl-here:not(.is-narrow)[data-head="filled"] .tsl-tab__table thead th, .tsl-here:not(.is-narrow)[data-lines="grid"] .tsl-tab__table thead th, .tsl-here:not(.is-narrow) .tsl-tab__table thead:has(.is-star, .is-painted) th { padding-block: 13px; }
+.tsl-here:not(.is-narrow)[data-head="filled"] .tsl-tab__table thead th, .tsl-here:not(.is-narrow) .tsl-tab__table thead .is-star { color: var(--tab-on); }
+.tsl-here:not(.is-narrow)[data-sticky] .tsl-tab__table thead th { padding-block-start: 12px; }
+/* The name and the price: what one looks for. */
+.tsl-here:not(.is-narrow) .tsl-tab__table :is(tbody, tfoot) tr:not(.is-band) > .is-name { font-size: 1.24em; font-variant-numeric: normal; letter-spacing: -0.015em; line-height: 1.25; }
+.tsl-here:not(.is-narrow) .tsl-tab__table :is(tbody, tfoot) .is-cost { font-size: 1.42em; font-variant-numeric: normal; letter-spacing: -0.02em; line-height: 1.2; }
+.tsl-here:not(.is-narrow)[data-density="compact"] .tsl-tab__table :is(tbody, tfoot) tr:not(.is-band) > .is-name { font-size: 1.08em; }
+.tsl-here:not(.is-narrow)[data-density="compact"] .tsl-tab__table :is(tbody, tfoot) .is-cost { font-size: 1.14em; }
+.tsl-here:not(.is-narrow) .tsl-tab__table tr > .is-cost:last-child:not(.is-center) { text-align: end; }
+.tsl-here:not(.is-narrow) .tsl-tab__table .is-name .tsl-tab__sub { margin-block-start: 4px; font-size: 0.72em; letter-spacing: 0; }
+.tsl-here:not(.is-narrow) .tsl-tab__table .is-name .tsl-tab__flag { margin-inline: 0; padding: 0.32em 0.8em; font-size: 0.58em; letter-spacing: 0; }
+/* It sits beside the name, or under it with no indent where there is no room. */
+.tsl-here:not(.is-narrow) .tsl-tab__table .is-name > span:has(> .tsl-tab__flag) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; }
+.tsl-here:not(.is-narrow) .tsl-tab__table .is-name > span:has(> .tsl-tab__flag) > .tsl-tab__sub { flex: 1 0 100%; }
+.tsl-here:not(.is-narrow) .tsl-tab__table .tsl-tab__img { border-radius: 12px; }
+/* The words begin where the page begins, unless something is coloured behind them. */
+.tsl-here:not(.is-narrow):is([data-lines="rows"], [data-lines="none"]):not([data-stripes], [data-head="filled"], :has(.is-painted, .is-featured, .is-star, .is-band)) .tsl-tab__table tr > :first-child { padding-inline-start: 0; }
+.tsl-here:not(.is-narrow):is([data-lines="rows"], [data-lines="none"]):not([data-stripes], [data-head="filled"], :has(.is-painted, .is-featured, .is-star, .is-band)) .tsl-tab__table tr > :last-child { padding-inline-end: 0; }
+.tsl-here:not(.is-narrow)[data-lines="rows"] .tsl-tab__table:not(:has(tfoot)) tbody:last-child tr:last-child > :not(.is-star) { border-block-end-width: 0; }
+.tsl-here:not(.is-narrow) .tsl-tab__table tbody tr.is-band > * { padding-block: 26px 10px; background-image: none; font-size: 1.24em; letter-spacing: -0.015em; }
+/* The column that stands out: a wash under a heading in the main colour, no lines around it. */
+.tsl-here:not(.is-narrow):not([data-lines="grid"]) .tsl-tab__table.tsl-tab__table tr > .is-star { border-inline: 0; }
+.tsl-here:not(.is-narrow):not([data-lines="grid"]) .tsl-tab__table.tsl-tab__table thead .is-star { border-block-end: 0; border-radius: 12px 12px 0 0; font-weight: 600; }
+.tsl-here:not(.is-narrow):not([data-lines="grid"]) .tsl-tab__table.tsl-tab__table :is(tbody:last-child tr:last-child, tfoot tr:last-child) > .is-star { border-block-end: 0; border-radius: 0 0 12px 12px; }
 /* The first column where it is while the others go past, when it is asked for (Headings and caption) and the table is
    wider than its place. Scroll always does it. */
 .tsl-here:not(.is-narrow)[data-firstcol] .tsl-tab__box:not(.is-fit) .tsl-tab__table tr > :first-child { position: sticky; inset-inline-start: 0; z-index: 1; background-color: var(--tab-solid); border-inline-end: 1px solid var(--tab-line); }

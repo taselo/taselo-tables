@@ -1,75 +1,92 @@
-/* Each row is a line of a list, as booking apps show services: the picture at the start, the name with the other
-   columns under it in one quiet line ("45 min · Adults"), the first price at the end. Long words go on a line of their own. */
-.tsl-here .tsl-tab__box { overflow: visible; }
-.tsl-here .tsl-tab__table { display: block; width: auto; }
+/* Each row is a line of a list: the picture on its colour, the name large with the other columns under it in one quiet
+   line ("Gold 18 ct · 2 weeks"), the first price large at the end. Long words go on a line of their own.
+   --tab-lead: how many letters the longest price has (Plugin::render_html), so it always has its room. */
+.tsl-here { --tab-radius: 18px; --air: 16px; }
+.tsl-here[data-density="compact"] { --air: 9px; }
+.tsl-here[data-density="roomy"] { --air: 24px; }
+.tsl-here:is([data-scheme], [data-ground]) { padding: clamp(16px, 3vw, 28px); box-sizing: border-box; }
+.tsl-here .tsl-tab__box { overflow: visible; border-radius: 0; container-type: inline-size; }
+.tsl-here .tsl-tab__table { --shot: 124px; --big: 1.6em; --cost: 1.75em; --side: 0px; display: block; width: auto; }
+.tsl-here[data-density="compact"] .tsl-tab__table { --shot: 84px; --big: 1.3em; --cost: 1.4em; }
 .tsl-here .tsl-tab__table :is(caption, tbody, tfoot) { display: block; }
 .tsl-here .tsl-tab__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.tsl-here .tsl-tab__table :is(tbody, tfoot) tr { position: relative; display: block; padding: 14px 4px; border: 0; border-block-end: 1px solid var(--tab-line); background: var(--row, var(--tab-bg)); }
-.tsl-here[data-lines="none"] .tsl-tab__table :is(tbody, tfoot) tr { border-block-end-color: transparent; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr { --end: 0px; position: relative; display: block; align-content: center; box-sizing: border-box; padding: calc(var(--air) + 6px) calc(var(--side) + var(--end)) calc(var(--air) + 6px) var(--side); border: 0; background: none; clip-path: none; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr:has(> .is-lead:not(.is-empty)) { --end: calc(var(--tab-lead, 6) * 0.6 * var(--cost) + 20px); }
 .tsl-here .tsl-tab__table :is(tbody, tfoot) tr[hidden] { display: none; }
-.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > * { display: inline; padding: 0; border: 0 !important; background: none !important; text-align: start !important; white-space: normal; }
-.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > .is-painted { padding: 1px 6px; border-radius: 4px; background: var(--cell) !important; }
-.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > .is-empty { display: none; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > * { display: inline; padding: 0; border: 0 !important; background: none !important; box-shadow: none; overflow-wrap: break-word; text-align: start !important; white-space: normal; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > .is-painted:not(.is-dyed) { padding: 2px 9px; border-radius: 8px; background: var(--cell) !important; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > .is-empty, .tsl-here .tsl-tab__table tbody td:is(.is-covered, .is-under) { display: none; }
+/* A thin line between two lines. */
+.tsl-here:is([data-lines="rows"], [data-lines="grid"]) .tsl-tab__table tbody tr:not(.is-band):not(:nth-child(1 of :not([hidden]))) { background-image: linear-gradient(var(--tab-line), var(--tab-line)); background-repeat: no-repeat; background-position: 50% 0; background-size: calc(100% - 2 * var(--side)) 1px; }
+.tsl-here .tsl-tab__table.tsl-tab__table tbody tr.is-band + tr { background-image: none !important; }
 /* The name: the first line. */
-.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > th { display: block; margin-block-end: 3px; font-size: 1.06em; line-height: 1.35; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr:not(.is-band) > th { display: block; margin-block-end: 5px; font-size: var(--big); font-variant-numeric: normal; letter-spacing: -0.02em; line-height: 1.2; }
+.tsl-here .tsl-tab__table .is-name .tsl-tab__flag { margin-inline: 0; padding: 0.35em 0.85em; font-size: 0.46em; letter-spacing: 0; }
+/* It sits beside the name, or under it with no indent where there is no room. */
+.tsl-here .tsl-tab__table .is-name > span:has(> .tsl-tab__flag) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; }
+.tsl-here .tsl-tab__table .is-name > span:has(> .tsl-tab__flag) > .tsl-tab__sub { flex: 1 0 100%; }
+.tsl-here .tsl-tab__table .is-name .tsl-tab__sub { font-size: 0.62em; letter-spacing: 0; }
 /* The other columns, quieter, one after the other with a dot between them. */
-.tsl-here .tsl-tab__table tbody tr > td { color: var(--tab-muted); font-size: 0.92em; }
-.tsl-here .tsl-tab__table tbody tr > td:not(.is-lead, .is-photo, .is-empty, .is-gone, .is-long):has(~ td:not(.is-lead, .is-photo, .is-empty, .is-gone, .is-long))::after { content: "·" / ""; margin-inline: 0.45em; }
+.tsl-here .tsl-tab__table tbody tr > td { color: var(--tab-muted); font-variant-numeric: normal; }
+.tsl-here .tsl-tab__table tbody tr > td:not(.is-lead, .is-photo, .is-empty, .is-gone, .is-long):has(~ td:not(.is-lead, .is-photo, .is-empty, .is-gone, .is-long))::after { content: "·\200B" / ""; margin-inline: 0.45em; }
+.tsl-here .tsl-tab__table tbody tr > td:not(.is-lead, .is-photo, .is-long):has(+ td:not(.is-gone, .is-long) .tsl-tab__label):not(#_)::after { content: ""; margin-inline: 0.4em; } /* the dot of the label is the one between them */
 .tsl-here .tsl-tab__table tbody tr > td.is-price:not(.is-lead) > span[data-label]::before { content: attr(data-label) " "; }
 .tsl-here .tsl-tab__table tbody tr > td.is-long { display: block; margin-block-start: 4px; }
-.tsl-here .tsl-tab__table tbody tr > td .tsl-tab__label { font-size: 0.95em; }
-/* The price at the end, firm, on the line of the name. */
-/* Its room is kept beside the name only, so the line under it has the whole width (on a phone too). */
-.tsl-here .tsl-tab__table tfoot tr:has(> td.is-lead:not(.is-empty)) { padding-inline-end: 7em; }
-.tsl-here .tsl-tab__table tbody tr:has(> td.is-lead:not(.is-empty)):not(:has(> th:not(.is-empty))) { padding-inline-end: 7em; } /* no name: the whole row */
-.tsl-here .tsl-tab__table tbody tr:has(> td.is-lead:not(.is-empty)) > th::before { content: ""; float: inline-end; width: 7em; height: 1.35em; }
-/* Just as wide and as tall as the price: its own words, out of sight and unheard. */
-@supports (content: "a" / "") {
-	.tsl-here .tsl-tab__table tbody tr:has(> td.is-lead:not(.is-empty)) > th[data-lead]::before { content: attr(data-lead) / ""; width: auto; height: auto; max-width: 6.6em; margin-inline-start: 0.8em; color: transparent; font-weight: 700; text-wrap: balance; pointer-events: none; user-select: none; }
-}
-.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > td.is-lead { position: absolute; inset-block-start: 14px; inset-inline-end: 4px; max-width: 6.6em; color: inherit; text-wrap: balance; font-size: 1.06em; font-weight: 700; line-height: 1.35; text-align: end !important; }
+/* A label is a small dot of its colour, then its word. */
+.tsl-here .tsl-tab__table tbody tr > td .tsl-tab__label { padding: 0; background: none; color: inherit; font-size: 1em; font-weight: inherit; }
+.tsl-here .tsl-tab__table tbody tr > td .tsl-tab__label::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 7px; border-radius: 50%; background: var(--l); vertical-align: 0.08em; }
+.tsl-here .tsl-tab__table tbody tr > td .tsl-tab__unit { color: inherit; font-size: 1em; }
+/* The price at the end, in the middle of its line. */
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > td.is-lead { position: absolute; inset-block-start: 50%; inset-inline-end: var(--side); max-width: calc(var(--tab-lead, 6) * 0.62em + 6px); transform: translateY(-50%); color: inherit; font-size: var(--cost); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; text-align: end !important; text-wrap: balance; }
 .tsl-here .tsl-tab__table :is(tbody, tfoot) tr > td.is-lead > span { font-weight: inherit; }
-/* The picture at the start: a small square, the words beside it. */
-.tsl-here .tsl-tab__table tbody tr:has(> td.is-photo:not(.is-empty)) { padding-inline-start: 78px; }
-.tsl-here .tsl-tab__table tbody tr > td.is-photo { position: absolute; inset-block-start: 14px; inset-inline-start: 4px; }
-.tsl-here .tsl-tab__table tbody tr > td.is-photo .tsl-tab__img { width: 60px; height: 60px; max-width: none; max-height: none; border-radius: calc(var(--tab-radius) + 6px); object-fit: cover; }
-.tsl-here .tsl-tab__table tbody tr:has(> td.is-photo:not(.is-empty)) { min-height: 88px; }
-.tsl-here .tsl-tab__table tbody tr > td.is-photo .tsl-tab__count { inset-block-end: 3px; inset-inline-end: 3px; padding: 0 5px; font-size: 10px; }
-/* A column that stands out keeps its colour as a mark at the start of the row. */
-.tsl-here .tsl-tab__table tbody tr:has(> .is-star) { box-shadow: inset 3px 0 var(--tab-accent); }
-/* Stripes: every other line a little darker. */
-.tsl-here[data-stripes] .tsl-tab__table tbody tr.is-odd { background-image: linear-gradient(var(--tab-soft), var(--tab-soft)); }
-/* A title between the rows: a small heading over its lines. */
-.tsl-here .tsl-tab__table tbody tr.is-band { padding: 22px 4px 8px; border-block-end: 2px solid var(--tab-accent); background: none; }
+/* The picture at the start, whole on its colour when it has a white ground (tsl-tables.js: cutouts). */
+.tsl-here .tsl-tab__table tbody tr:has(> td.is-photo:not(.is-empty)) { min-height: calc(var(--shot) + var(--air) * 2); padding-block: var(--air); padding-inline-start: calc(var(--side) + var(--shot) + var(--gap, 28px)); }
+.tsl-here .tsl-tab__table tbody tr > td.is-photo:not(.is-empty) { position: absolute; inset-block-start: 50%; inset-inline-start: var(--side); display: grid; place-items: center; width: var(--shot); height: var(--shot); overflow: hidden; transform: translateY(-50%); border-radius: var(--tab-radius); background: color-mix(in srgb, var(--tint, #8b8577) 17%, var(--tab-solid)) !important; }
+.tsl-here .tsl-tab__table tbody tr > td.is-photo :is(span, .tsl-tab__gallery, .tsl-tab__strip) { display: contents; }
+.tsl-here .tsl-tab__table tbody tr > td.is-photo .tsl-tab__img { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border-radius: 0; object-fit: cover; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.tsl-here .tsl-tab__table tbody tr > td.is-photo .tsl-tab__strip > .tsl-tab__img:not(:first-child) { display: none; }
+.tsl-here .tsl-tab__table tbody tr > td.is-photo.is-cut { background: color-mix(in srgb, var(--tint, #8b8577) 17%, #fff) !important; }
+.tsl-here .tsl-tab__table tbody tr > td.is-photo.is-cut .tsl-tab__img { width: 80%; height: 80%; mix-blend-mode: multiply; object-fit: contain; }
+.tsl-here .tsl-tab__table tbody tr:hover > td.is-photo .tsl-tab__img { transform: scale(1.06); }
+.tsl-here .tsl-tab__table tbody tr > td.is-photo .tsl-tab__count { inset-block-end: 6px; inset-inline-end: 6px; font-size: 11px; }
+/* A colour behind the whole line: rows apart, one shaded, one that stands out, one coloured by hand. */
+.tsl-here[data-stripes] .tsl-tab__table, .tsl-here[data-lines="apart"] .tsl-tab__table, .tsl-here .tsl-tab__table:has(tbody tr:is(.is-featured, .is-dyed)) { --side: 20px; }
+.tsl-here[data-stripes] .tsl-tab__table tbody tr.is-odd, .tsl-here[data-lines="apart"] .tsl-tab__table tbody tr:not(.is-band), .tsl-here .tsl-tab__table tbody tr:is(.is-featured, .is-dyed) { border-radius: calc(var(--tab-radius) + 6px); }
+.tsl-here[data-stripes] .tsl-tab__table tbody tr.is-odd { background-color: var(--tab-soft); }
+.tsl-here[data-lines="apart"] .tsl-tab__table tbody tr:not(.is-band) { margin-block-end: 8px; background-color: var(--tab-soft); }
+.tsl-here .tsl-tab__table.tsl-tab__table tbody tr.is-dyed { background: var(--row); color: var(--row-ink); }
+.tsl-here .tsl-tab__table.tsl-tab__table tbody tr.is-featured:not(.is-dyed) { background: var(--tab-fill); color: var(--tab-on); }
+.tsl-here .tsl-tab__table.tsl-tab__table tbody tr:is(.is-featured, .is-dyed) + tr { background-image: none; }
+.tsl-here .tsl-tab__table tbody tr.is-featured :is(.tsl-tab__flag, .tsl-tab__btn) { background: var(--tab-on); color: var(--tab-fill); }
+.tsl-here .tsl-tab__table tbody tr.is-featured :is(.tsl-tab__yes, .tsl-tab__no) { stroke: currentColor; }
+.tsl-here .tsl-tab__table tbody tr > .is-star:not(.is-painted, .is-lead) { color: var(--tab-ink, inherit); font-weight: 600; }
+/* A title between the rows. */
+.tsl-here .tsl-tab__table tbody tr.is-band { padding: 34px var(--side) 8px; }
 .tsl-here .tsl-tab__table tbody tr.is-band:first-child { padding-block-start: 4px; }
-.tsl-here .tsl-tab__table tbody tr.is-band > * { display: block; color: inherit; font-size: 0.82em; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.tsl-here .tsl-tab__table tbody tr.is-band > * { display: block; color: inherit; font-size: 1.2em; letter-spacing: -0.015em; }
 .tsl-here .tsl-tab__table tbody tr.is-sum { font-weight: 700; }
 .tsl-here .tsl-tab__table tfoot tr { border-block-start: 2px solid var(--tab-line); font-weight: 700; }
 .tsl-here .tsl-tab__table tfoot tr > td:not(.is-lead, .is-empty)::before { content: attr(data-label) " "; color: var(--tab-muted); font-weight: 400; }
 /* The list fills its place, as the cards do; Custom height: it scrolls in its box. */
 .tsl-here.tsl-tab--fit { width: auto; }
 .tsl-here.tsl-tab--high .tsl-tab__box { overflow: auto; }
-/* Headings joined: in a list there are none to show. */
-.tsl-here .tsl-tab__table tbody td:is(.is-covered, .is-under) { display: none; }
 /* A short value keeps its dot with it, so a line never begins with a dot. Prices that are not the first are as quiet as the rest. */
 .tsl-here .tsl-tab__table tbody tr > td.is-short { white-space: nowrap; }
+.tsl-here .tsl-tab__table tbody tr > td.is-lead { white-space: normal; }
 .tsl-here .tsl-tab__table tbody tr > td.is-price:not(.is-lead) > span { font-weight: 400; }
 /* A price with its heading ("With colour £72") may break between the words, never off the screen. */
 .tsl-here .tsl-tab__table tbody tr > td.is-short.is-price:not(.is-lead):has(> span[data-label]) { white-space: normal; }
-.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > * { overflow-wrap: break-word; }
-/* Rows apart: each line a strip of its own. */
-.tsl-here[data-lines="apart"] .tsl-tab__table tbody tr:not(.is-band) { margin-block-end: 6px; padding-inline: 14px; border: 0; border-radius: max(8px, var(--tab-radius)); background-image: linear-gradient(var(--tab-strip), var(--tab-strip)); }
-.tsl-here[data-lines="apart"] .tsl-tab__table tbody tr > td.is-lead { inset-inline-end: 14px; }
-.tsl-here[data-lines="apart"] .tsl-tab__table tbody tr > td.is-photo { inset-inline-start: 12px; }
-.tsl-here[data-lines="apart"] .tsl-tab__table tbody tr:not(.is-band):has(> td.is-photo:not(.is-empty)) { padding-inline-start: 86px; }
-
-/* Automatic width: rows that open, cards and lines take the whole width they have, not the width of their words. */
-.tsl-here.tsl-tab--fit { width: auto; }
-/* A row that stands out: a wash of the accent and a line at its start, on the whole line. */
-.tsl-here .tsl-tab__table tbody tr.is-featured { padding-inline-start: 12px; background-image: linear-gradient(color-mix(in srgb, var(--tab-accent) 11%, transparent), color-mix(in srgb, var(--tab-accent) 11%, transparent)); box-shadow: inset 3px 0 var(--tab-accent); }
-.tsl-here .tsl-tab__table tbody tr.is-featured > * { background-image: none; box-shadow: none; }
 /* No headings to click here: the menu "Order by" puts the rows in order. */
 .tsl-here .tsl-tab__order { display: flex; }
-/* Readable: the unit and a label are not quieter again inside a quiet line. */
-.tsl-here .tsl-tab__table tbody tr > td .tsl-tab__unit { color: inherit; }
-.tsl-here .tsl-tab__table tbody tr > td:has(.tsl-tab__label) { color: inherit; }
+@container (max-width: 600px) {
+	.tsl-here .tsl-tab__table { --shot: 88px; --big: 1.2em; --cost: 1.3em; --gap: 16px; }
+	.tsl-here[data-density="compact"] .tsl-tab__table { --shot: 68px; --big: 1.1em; --cost: 1.15em; }
+	.tsl-here[data-stripes] .tsl-tab__table, .tsl-here[data-lines="apart"] .tsl-tab__table, .tsl-here .tsl-tab__table:has(tbody tr:is(.is-featured, .is-dyed)) { --side: 14px; }
+	.tsl-here .tsl-tab__table :is(tbody, tfoot) tr:has(> .is-lead:not(.is-empty)) { --end: calc(var(--tab-lead, 6) * 0.56 * var(--cost) + 10px); }
+	.tsl-here .tsl-tab__table tbody tr > td { font-size: 0.92em; }
+	.tsl-here .tsl-tab__table tbody tr > td.is-lead { font-size: var(--cost); }
+	.tsl-here .tsl-tab__table tbody tr > td.is-photo:not(.is-empty) { font-size: 1em; border-radius: min(14px, var(--tab-radius)); }
+	.tsl-here .tsl-tab__table .is-name > span:has(.tsl-tab__flag) { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+	.tsl-here .tsl-tab__table .is-name .tsl-tab__flag { order: -1; margin: 0; font-size: 0.62em; }
+}
+@media (prefers-reduced-motion: reduce) { .tsl-here .tsl-tab__table tbody tr > td.is-photo .tsl-tab__img { transition: none; } }

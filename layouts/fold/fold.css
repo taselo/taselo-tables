@@ -1,52 +1,105 @@
-/* Every row is a grid with the columns of the table: the cells that stay side by side, the others under them. */
-.tsl-here .tsl-tab__box { overflow: visible; }
+/* Every row is a grid with the columns of the table: the cells that stay side by side, large; the others under them, three
+   by three, when the row opens on its soft ground. --tab-fold: the columns; --tab-fold-at: where the name begins (Plugin). */
+.tsl-here { --tab-radius: 22px; --air: 20px; --side: 24px; }
+.tsl-here[data-density="compact"] { --air: 11px; --side: 18px; }
+.tsl-here[data-density="roomy"] { --air: 28px; --side: 28px; }
+.tsl-here:is([data-scheme], [data-ground]) { padding: clamp(10px, 2vw, 20px); box-sizing: border-box; }
+.tsl-here .tsl-tab__box { overflow: visible; border-radius: 0; container-type: inline-size; }
 .tsl-here .tsl-tab__table { display: grid; grid-template-columns: var(--tab-fold, minmax(0, 1fr)); }
 .tsl-here .tsl-tab__table caption { display: block; grid-column: 1 / -1; }
 .tsl-here .tsl-tab__table :is(thead, tbody, tfoot, tr) { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-content: start; }
-.tsl-here .tsl-tab__table tr { position: relative; background-color: var(--row, var(--tab-bg)); }
-.tsl-here .tsl-tab__table tr[style] { background-image: none !important; }
-.tsl-here .tsl-tab__table tr[style] .tsl-tab__more { color: var(--row-ink); }
+.tsl-here .tsl-tab__table tr { position: relative; background-color: transparent; }
 .tsl-here .tsl-tab__table tr[hidden] { display: none; }
-.tsl-here .tsl-tab__table tr > * { display: block; width: auto !important; min-width: 0; border: 0; white-space: normal; }
+.tsl-here .tsl-tab__table tr > * { display: block; width: auto !important; min-width: 0; padding: var(--air) 12px; border: 0 !important; box-shadow: none; white-space: normal; }
+.tsl-here .tsl-tab__table tr > :nth-child(1 of :not(.is-fold, .is-gone)) { padding-inline-start: var(--side); }
+.tsl-here .tsl-tab__table tr > .is-broad { grid-column-end: span 3; }
 .tsl-here .tsl-tab__table tr > .is-fold, .tsl-here .tsl-tab__table thead tr > .is-covered { display: none; }
 .tsl-here .tsl-tab__table :is(tbody, tfoot) tr > *:not(.is-painted) { background: none !important; }
-.tsl-here:not([data-lines="none"]) .tsl-tab__table tbody tr { border-block-end: 1px solid var(--tab-line); }
-.tsl-here[data-stripes] .tsl-tab__table tbody tr.is-odd, .tsl-here .tsl-tab__table tbody tr.is-open { background-image: linear-gradient(var(--tab-soft), var(--tab-soft)); }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > * { align-self: baseline; }
+.tsl-here .tsl-tab__table tbody tr:has(> .is-photo:not(.is-fold, .is-empty)) > :not(.is-fold) { align-self: center; }
+.tsl-here .tsl-tab__table tbody tr > .is-painted:not(.is-dyed) { padding-block: 8px; border-radius: 10px; }
+/* What stays: the name and the price, large. */
+.tsl-here .tsl-tab__table tbody tr:not(.is-band) > .is-name { font-size: 1.42em; font-variant-numeric: normal; letter-spacing: -0.02em; line-height: 1.2; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > .is-cost:not(.is-fold) { font-size: 1.42em; font-variant-numeric: normal; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; }
+.tsl-here .tsl-tab__table tr > .is-cost:not(.is-fold, .is-center) { text-align: end; }
+.tsl-here[data-density="compact"] .tsl-tab__table tbody tr:not(.is-band) > :is(.is-name, .is-cost:not(.is-fold)) { font-size: 1.16em; }
+.tsl-here .tsl-tab__table .is-name .tsl-tab__flag { margin-inline: 0; padding: 0.35em 0.85em; font-size: 0.52em; letter-spacing: 0; }
+/* It sits beside the name, or under it with no indent where there is no room. */
+.tsl-here .tsl-tab__table .is-name > span:has(> .tsl-tab__flag) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; }
+.tsl-here .tsl-tab__table .is-name > span:has(> .tsl-tab__flag) > .tsl-tab__sub { flex: 1 0 100%; }
+.tsl-here .tsl-tab__table .is-name .tsl-tab__sub { font-size: 0.66em; letter-spacing: 0; }
+.tsl-here .tsl-tab__table tr > .is-photo .tsl-tab__img { width: var(--shot, 72px); height: var(--shot, 72px); max-width: none; max-height: none; border-radius: min(14px, var(--tab-radius)); object-fit: cover; }
+/* Lines, and the ground of the row that is open. */
+.tsl-here .tsl-tab__table tbody tr:not(.is-band) { border-radius: var(--tab-radius); clip-path: none; transition: background-color 0.35s; }
+.tsl-here:is([data-lines="rows"], [data-lines="grid"]) .tsl-tab__table tbody tr:not(.is-band)::before { content: ""; position: absolute; inset-block-start: 0; inset-inline: 0; height: 1px; background: var(--tab-line); transition: opacity 0.35s; }
+.tsl-here .tsl-tab__table tbody tr:is(:nth-child(1 of :not([hidden])), .is-open, .is-open + tr, .is-band + tr, .is-featured, .is-featured + tr, .is-dyed, .is-dyed + tr)::before { opacity: 0; }
+.tsl-here[data-stripes] .tsl-tab__table tbody tr.is-odd, .tsl-here .tsl-tab__table tbody tr.is-open { background-color: var(--tab-soft); }
 .tsl-here .tsl-tab__table tfoot tr { border-block-start: 2px solid var(--tab-line); }
-.tsl-here .tsl-tab__table tbody tr.is-band { background-image: linear-gradient(var(--tab-soft), var(--tab-soft)); }
-.tsl-here .tsl-tab__table tbody tr.is-band > * { grid-column: 1 / -1; }
+.tsl-here .tsl-tab__table tbody tr.is-band > * { grid-column: 1 / -1; padding-block: 28px 8px; font-size: 1.2em; }
+.tsl-here[data-lines="apart"] .tsl-tab__table tbody { row-gap: 8px; }
+.tsl-here[data-lines="apart"] .tsl-tab__table tbody tr:not(.is-band) { background-color: var(--tab-soft); }
 /* Headings */
-.tsl-here[data-head] .tsl-tab__table thead tr > th { position: static; border: 0; align-self: end; }
-.tsl-here[data-head="line"] .tsl-tab__table thead tr { border-block-end: 2px solid var(--tab-accent); }
-.tsl-here[data-head="filled"] .tsl-tab__table thead tr { background: var(--tab-fill); color: var(--tab-on); }
-.tsl-here[data-sticky] .tsl-tab__table thead { position: sticky; z-index: 2; inset-block-start: var(--wp-admin--admin-bar--height, 0px); background: var(--tab-solid); }
-/* What opens */
-.tsl-here .tsl-tab__table :is(tbody, tfoot) tr.is-open > .is-fold:not(.is-empty) { grid-column: 1 / -1; order: 2; display: flex; justify-content: space-between; gap: 18px; padding-block: 5px; text-align: start; }
-.tsl-here .tsl-tab__table tr.is-open { padding-block-end: 10px; }
-.tsl-here .tsl-tab__table tr > .is-fold[data-label]::before { content: attr(data-label); content: attr(data-label) / ""; flex: 0 1 auto; max-width: 45%; color: var(--tab-muted); font-weight: 400; }
-.tsl-here .tsl-tab__table tr > .is-fold[data-label] > span { min-width: 0; text-align: end; overflow-wrap: anywhere; }
-.tsl-here .tsl-tab__table :is(tbody, tfoot) tr.is-open > .is-fold.is-long { display: block; }
-.tsl-here .tsl-tab__table tr > .is-fold.is-long::before { display: block; max-width: none; }
-.tsl-here .tsl-tab__table tr > .is-fold.is-long > span { display: block; text-align: start; }
-.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > .is-star:not(.is-painted) { box-shadow: inset 4px 0 var(--tab-accent); }
-/* Totals, of a group and of the table, show their numbers at once: nothing to open. */
-.tsl-here .tsl-tab__table :is(tbody tr.is-sum, tfoot tr) > .is-fold:not(.is-empty) { grid-column: 1 / -1; order: 2; display: flex; justify-content: space-between; gap: 18px; padding-block: 5px; text-align: start; }
-/* The button, at the end of the row */
+.tsl-here[data-head] .tsl-tab__table thead tr > th { position: static; padding-block: 0 12px; border: 0; align-self: end; color: var(--tab-muted); font-size: 0.86em; font-weight: 500; }
+.tsl-here .tsl-tab__table thead tr > .is-star:not(.is-painted) { background: none; color: inherit; font-weight: 700; }
+.tsl-here[data-head="line"] .tsl-tab__table thead tr { margin-block-end: 6px; border-block-end: 2px solid var(--tab-accent); }
+.tsl-here[data-head="filled"] .tsl-tab__table thead tr { margin-block-end: 6px; border-radius: min(16px, var(--tab-radius)); background: var(--tab-fill); }
+.tsl-here[data-head="filled"] .tsl-tab__table thead tr > th { padding-block: 13px; background: none; color: var(--tab-on); }
+.tsl-here[data-sticky] .tsl-tab__table thead { position: sticky; z-index: 2; inset-block-start: var(--wp-admin--admin-bar--height, 0px); padding-block-start: 10px; background: var(--tab-solid); }
+/* What opens: its heading small, its words under it. */
+.tsl-here .tsl-tab__table :is(tr.is-open, tr.is-sum, tfoot tr) > .is-fold:not(.is-empty, .is-gone) { display: block; align-self: start; padding: 6px 12px 14px; font-size: 1.1em; font-weight: 600; line-height: 1.35; text-align: start; }
+.tsl-here .tsl-tab__table tr:has(> .is-broad:nth-child(1 of :not(.is-fold, .is-gone))) > .is-fold:not(.is-empty, .is-gone) { padding-inline-start: var(--side); }
+.tsl-here .tsl-tab__table tr > .is-fold:nth-child(3n + 1 of .is-fold:not(.is-empty, .is-gone)) { grid-column: var(--tab-fold-at, 1); }
+.tsl-here .tsl-tab__table tr > .is-fold:nth-child(3n + 2 of .is-fold:not(.is-empty, .is-gone)) { grid-column: calc(var(--tab-fold-at, 1) + 1); }
+.tsl-here .tsl-tab__table tr > .is-fold:nth-child(3n of .is-fold:not(.is-empty, .is-gone)) { grid-column: calc(var(--tab-fold-at, 1) + 2) / -1; }
+.tsl-here .tsl-tab__table tr > .is-fold.is-fold:nth-last-child(1 of .is-fold:not(.is-empty, .is-gone)) { grid-column-end: -1; }
+.tsl-here .tsl-tab__table tr > .is-fold.is-fold.is-long { grid-column: var(--tab-fold-at, 1) / -1; font-weight: 400; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > .is-fold { order: 2; }
+.tsl-here .tsl-tab__table tr.is-open { padding-block-end: 14px; }
+.tsl-here .tsl-tab__table tr > .is-fold[data-label]::before { content: attr(data-label); content: attr(data-label) / ""; display: block; margin-block-end: 2px; color: var(--tab-muted); font-size: 0.8em; font-weight: 400; }
+.tsl-here .tsl-tab__table tr > .is-fold > span { overflow-wrap: anywhere; font-weight: inherit; }
+/* The button: a round plus that turns into a minus. */
 .tsl-here .tsl-tab__table tr.is-folding { cursor: pointer; }
-.tsl-here .tsl-tab__table .tsl-tab__more { display: grid; }
-@media (scripting: none) {
-.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > .is-fold:not(.is-empty) { grid-column: 1 / -1; order: 2; display: flex; justify-content: space-between; gap: 18px; }
-}
+.tsl-here .tsl-tab__table.tsl-tab__table tbody tr:has(> .is-photo:not(.is-fold, .is-empty)) .tsl-tab__more { --line: var(--shot, 72px); }
+.tsl-here .tsl-tab__table .tsl-tab__more { display: grid; inset-block-start: calc(var(--air) + var(--line) / 2 - 22px); inset-inline-end: 12px; --line: 1.7em; }
+.tsl-here[data-density="compact"] .tsl-tab__table .tsl-tab__more { --line: 1.4em; }
+.tsl-here .tsl-tab__table.tsl-tab__table .is-cost .tsl-tab__more { --line: 1.2em; }
+.tsl-here .tsl-tab__table .tsl-tab__more { background: radial-gradient(circle, var(--dot, var(--tab-soft)) 19.5px, transparent 20px); }
+.tsl-here .tsl-tab__table .tsl-tab__more::before, .tsl-here .tsl-tab__table .tsl-tab__more::after { content: ""; grid-area: 1 / 1; width: 14px; height: 2px; margin: 0; border: 0; background: currentColor; transform: none; transition: transform 0.35s; }
+.tsl-here .tsl-tab__table .tsl-tab__more::after { transform: rotate(90deg); }
+.tsl-here .tsl-tab__table .tsl-tab__more[aria-expanded="true"] { --dot: var(--tab-fill); color: var(--tab-on); }
+.tsl-here .tsl-tab__table .tsl-tab__more[aria-expanded="true"]:is(*)::before, .tsl-here .tsl-tab__table .tsl-tab__more[aria-expanded="true"]::after { transform: none; }
+@media (scripting: none) { .tsl-here .tsl-tab__table :is(tbody, tfoot) tr > .is-fold:not(.is-empty, .is-gone) { display: block; } }
+.tsl-here .tsl-tab__table .is-painted:not(.is-dyed) .tsl-tab__more { --dot: var(--tab-fill); color: var(--tab-on); }
 /* Custom height: the headings stay at the top of the box. */
+.tsl-here.tsl-tab--high .tsl-tab__box { overflow: auto; }
 .tsl-here.tsl-tab--high .tsl-tab__table thead { position: sticky; z-index: 2; inset-block-start: 0; background: var(--tab-solid); }
-/* Rows apart: each row a strip of its own. */
-.tsl-here[data-lines="apart"] .tsl-tab__table tbody { row-gap: 6px; }
-.tsl-here[data-lines="apart"] .tsl-tab__table tbody tr { border: 0; border-radius: max(6px, var(--tab-radius)); background-image: linear-gradient(var(--tab-strip), var(--tab-strip)); }
-.tsl-here[data-lines="apart"] .tsl-tab__table tbody tr.is-band { background-image: none; }
-
 /* Automatic width: rows that open, cards and lines take the whole width they have, not the width of their words. */
 .tsl-here.tsl-tab--fit { width: auto; }
-/* A row that stands out: a wash of the accent and a line at its start, open or closed. */
-.tsl-here .tsl-tab__table tbody tr.is-featured { background-image: linear-gradient(color-mix(in srgb, var(--tab-accent) 11%, transparent), color-mix(in srgb, var(--tab-accent) 11%, transparent)); box-shadow: inset 3px 0 var(--tab-accent); }
-.tsl-here .tsl-tab__table tbody tr.is-featured > * { background-image: none; }
-.tsl-here .tsl-tab__table tbody tr.is-featured > :first-child:not(.is-star) { box-shadow: none; }
+/* A row in one colour, and one that stands out, open or closed. */
+.tsl-here .tsl-tab__table.tsl-tab__table tbody tr.is-dyed { background-color: var(--row); color: var(--row-ink); }
+.tsl-here .tsl-tab__table.tsl-tab__table tr > .is-dyed { background: none !important; }
+.tsl-here .tsl-tab__table.tsl-tab__table tbody tr.is-featured:not(.is-dyed) { background-color: var(--tab-fill); color: var(--tab-on); }
+.tsl-here .tsl-tab__table tbody tr.is-featured > :first-child { box-shadow: none; }
+.tsl-here .tsl-tab__table tbody tr.is-featured :is(.tsl-tab__flag, .tsl-tab__btn) { background: var(--tab-on); color: var(--tab-fill); }
+.tsl-here .tsl-tab__table tbody tr.is-featured :is(.tsl-tab__yes, .tsl-tab__no) { stroke: currentColor; }
+.tsl-here .tsl-tab__table tbody tr.is-featured .tsl-tab__more { --dot: color-mix(in srgb, currentColor 18%, transparent); color: var(--tab-on); }
+.tsl-here .tsl-tab__table tbody tr.is-featured .tsl-tab__more[aria-expanded="true"] { --dot: var(--tab-on); color: var(--tab-fill); }
+@container (max-width: 600px) {
+	.tsl-here .tsl-tab__table tr { --air: 17px; --side: 14px; --shot: 56px; }
+	.tsl-here .tsl-tab__table tr > * { padding-inline: 6px; }
+	.tsl-here .tsl-tab__table tbody tr:not(.is-band) > :is(.is-name, .is-cost:not(.is-fold)) { font-size: 1.16em; }
+	.tsl-here .tsl-tab__table .tsl-tab__more { --line: 1.4em; inset-inline-end: 8px; }
+	.tsl-here .tsl-tab__table tr > .is-fold.is-fold.is-fold { grid-column: 1 / -1 !important; display: none; padding: 9px var(--side) !important; font-size: 1em; }
+	.tsl-here .tsl-tab__table :is(tr.is-open, tr.is-sum, tfoot tr) > .is-fold.is-fold.is-fold:not(.is-empty, .is-gone, .is-long) { display: flex; justify-content: space-between; gap: 18px; }
+	.tsl-here .tsl-tab__table :is(tr.is-open, tr.is-sum, tfoot tr) > .is-fold.is-fold.is-fold.is-long:not(.is-empty, .is-gone) { display: block; }
+	.tsl-here .tsl-tab__table tr > .is-fold:not(.is-long)::before { flex: none; max-width: 45%; margin: 0; font-size: 1em; }
+	.tsl-here .tsl-tab__table tr > .is-fold:not(.is-long) > span { text-align: end; }
+	.tsl-here .tsl-tab__table .is-name > span:has(.tsl-tab__flag) { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+	.tsl-here .tsl-tab__table .is-name .tsl-tab__flag { margin: 0; font-size: 0.64em; }
+}
+@media (prefers-reduced-motion: reduce) { .tsl-here .tsl-tab__table tr, .tsl-here .tsl-tab__table tr::before, .tsl-here .tsl-tab__table .tsl-tab__more::before, .tsl-here .tsl-tab__table .tsl-tab__more::after { transition: none !important; } }
+/* On paper every row is open. */
+@media print {
+	.tsl-here .tsl-tab__table :is(tbody, tfoot) tr > .is-fold.is-fold.is-fold:not(.is-empty, .is-gone) { display: block !important; }
+	.tsl-here .tsl-tab__table .tsl-tab__more { display: none; }
+}

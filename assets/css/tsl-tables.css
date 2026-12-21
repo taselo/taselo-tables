@@ -1,6 +1,7 @@
 /* Taselo Tables on the site. The rules of each layout are in layouts/<key>/ (see Layouts.php). */
 
 .tsl-tab {
+	--tab-radius: 0px; /* the option writes its own on the table; without one, each layout has its corners */
 	--tab-line: color-mix(in srgb, currentColor 16%, transparent);
 	--tab-muted: color-mix(in srgb, currentColor 68%, transparent);
 	--tab-soft: color-mix(in srgb, currentColor 5%, transparent);
@@ -120,6 +121,7 @@
 	text-decoration: none;
 	white-space: nowrap;
 }
+.tsl-tab .tsl-tab__table.tsl-tab__table td a.tsl-tab__btn { text-decoration: none; } /* some themes underline every link of the page */
 .tsl-tab .tsl-tab__btn:hover { filter: brightness(0.93); color: var(--tab-on); }
 
 /* Cells that dress by themselves (Cells::tidy): numbers in line, the unit quieter, prices firmer,
@@ -173,6 +175,7 @@
 /* Colours of a cell, and the column that stands out */
 .tsl-tab .tsl-tab__table tr:is(*, .is-odd, .is-band) > .is-painted:is(th, td) { background-color: var(--cell); background-image: none; }
 .tsl-tab .tsl-tab__table :is(tbody, tfoot) .is-star:not(.is-painted) { background-image: linear-gradient(color-mix(in srgb, var(--tab-accent) 11%, transparent), color-mix(in srgb, var(--tab-accent) 11%, transparent)); }
+.tsl-tab[data-stripes] .tsl-tab__table tbody tr.is-odd > .is-star:not(.is-painted) { background-image: linear-gradient(color-mix(in srgb, var(--tab-accent) 18%, transparent), color-mix(in srgb, var(--tab-accent) 18%, transparent)); }
 .tsl-tab .tsl-tab__table .is-star { border-inline: 2px solid var(--tab-accent); }
 .tsl-tab .tsl-tab__table thead .is-star:not(.is-painted) { background-color: var(--tab-fill); color: var(--tab-on); }
 .tsl-tab[data-head="filled"] .tsl-tab__table thead .is-star:not(.is-painted) { background-image: linear-gradient(rgb(0 0 0 / 14%), rgb(0 0 0 / 14%)); }
@@ -182,6 +185,7 @@
 /* A row that stands out: a wash of the accent over its cells, a line at its start, and its words beside the name. */
 .tsl-tab .tsl-tab__table tr.is-featured > :not(.is-painted) { background-image: linear-gradient(color-mix(in srgb, var(--tab-accent) 11%, transparent), color-mix(in srgb, var(--tab-accent) 11%, transparent)); }
 .tsl-tab .tsl-tab__table tr.is-featured > :first-child { box-shadow: inset 3px 0 var(--tab-accent); }
+[dir="rtl"] .tsl-tab .tsl-tab__table tr.is-featured > :first-child { box-shadow: inset -3px 0 var(--tab-accent); }
 .tsl-tab__flag { display: inline-block; margin-inline-start: 0.45em; padding: 0.12em 0.55em; border-radius: 999px; background: var(--tab-accent); color: var(--tab-on); font-size: 0.72em; font-weight: 600; line-height: 1.35; letter-spacing: 0.01em; vertical-align: 0.12em; white-space: nowrap; }
 
 /* What a cell can have in it */
@@ -221,7 +225,7 @@
 .tsl-tab[data-sticky] .tsl-tab__box.is-fit { overflow: visible; }
 .tsl-tab[data-sticky] .tsl-tab__box:not(.is-fit) { max-height: 85vh; overflow: auto; }
 .tsl-tab[data-sticky] .tsl-tab__table thead th { position: sticky; z-index: 2; inset-block-start: 0; }
-.tsl-tab[data-sticky]:not([data-head="filled"]) .tsl-tab__table thead th { background-color: var(--tab-solid); }
+.tsl-tab[data-sticky]:not([data-head="filled"]) .tsl-tab__table thead th:not(.is-star) { background-color: var(--tab-solid); }
 .tsl-tab[data-sticky] .tsl-tab__box.is-fit thead th { inset-block-start: var(--wp-admin--admin-bar--height, 0px); }
 
 /* Height. Custom: no taller than the height chosen; the rows scroll in the box, under the headings. No limit: never a box of its own. */
@@ -229,7 +233,7 @@
 .tsl-tab[data-sticky].tsl-tab--high .tsl-tab__box.is-fit { max-height: var(--tab-high); overflow: auto; }
 .tsl-tab.tsl-tab--high .tsl-tab__table thead th,
 .tsl-tab[data-sticky].tsl-tab--high .tsl-tab__box.is-fit thead th { position: sticky; z-index: 2; inset-block-start: 0; }
-.tsl-tab.tsl-tab--high:not([data-head="filled"]) .tsl-tab__table thead th { background-color: var(--tab-solid); }
+.tsl-tab.tsl-tab--high:not([data-head="filled"]) .tsl-tab__table thead th:not(.is-star) { background-color: var(--tab-solid); }
 .tsl-tab[data-sticky].tsl-tab--tall .tsl-tab__box:not(.is-fit) { max-height: none; }
 /* Sticky headings and a height chosen: the height chosen, also where the table goes sideways (a phone). */
 .tsl-tab[data-sticky].tsl-tab--high .tsl-tab__box:not(.is-fit) { max-height: var(--tab-high); }
@@ -294,6 +298,14 @@
 .tsl-tab__search { flex: 2 1 220px; max-width: 420px; }
 .tsl-tab__search:only-child { max-width: none; }
 .tsl-tab__filter { flex: 1 1 150px; max-width: 260px; }
+/* One menu with a few choices is a row of words (tsl-tables.js: asWords). */
+.tsl-tab__filter.is-words { order: 1; flex: 1 1 100%; max-width: none; min-width: 0; }
+.tsl-tab__picks { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-block-end: 6px; }
+.tsl-tab .tsl-tab__pick { flex: none; min-height: 40px; margin: 0; padding: 6px 0; border: 0; border-block-end: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--tab-muted); font: inherit; line-height: 1.3; white-space: nowrap; cursor: pointer; transition: color 0.2s, border-color 0.2s; }
+.tsl-tab .tsl-tab__pick:is(:hover, [aria-pressed="true"]) { background: none; color: inherit; }
+.tsl-tab .tsl-tab__pick[aria-pressed="true"] { border-block-end-color: currentColor; }
+.tsl-tab .tsl-tab__pick:focus-visible { outline: 2px solid var(--tab-accent); outline-offset: 2px; }
+@media (max-width: 600px) { .tsl-tab__picks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } }
 .tsl-tab .tsl-tab__filter select { cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
 .tsl-tab .tsl-tab__filter select.is-on { border-color: var(--tab-accent); box-shadow: inset 0 0 0 1px var(--tab-accent); font-weight: 600; }
 @media (max-width: 600px) { .tsl-tab__search { flex-basis: 100%; max-width: none; } .tsl-tab__filter { max-width: none; } }
@@ -350,6 +362,7 @@ th[aria-sort="descending"] > .tsl-tab__sort::after { clip-path: polygon(0 30%, 1
 	.tsl-tab__wrap::before,
 	.tsl-tab__wrap::after,
 	.tsl-tab .tsl-tab__filter select,
+	.tsl-tab .tsl-tab__pick,
 	.tsl-tab__more::before { transition: none; }
 }
 
@@ -364,7 +377,7 @@ th[aria-sort="descending"] > .tsl-tab__sort::after { clip-path: polygon(0 30%, 1
 	.tsl-tab[data-scheme="device"] { --tab-bg: #17191e; --tab-solid: #17191e; --tab-ink: #e9ebef; color-scheme: dark; }
 }
 .tsl-tab:is([data-scheme], [data-ground]) .tsl-tab__none { padding-inline: 14px; }
-.tsl-tab:is([data-scheme], [data-ground]) .tsl-tab__note { padding: 0 14px 12px; }
+.tsl-tab:is([data-scheme], [data-ground]) .tsl-tab__note { padding: 0 14px 12px; color: inherit; } /* not the colour a theme gives its paragraphs */
 
 /* "Did you mean…", when a search finds nothing */
 .tsl-tab .tsl-tab__none .tsl-tab__maybe { margin-inline-end: 8px; border-color: var(--tab-accent); color: inherit; }
@@ -471,3 +484,23 @@ th[aria-sort="descending"] > .tsl-tab__sort::after { clip-path: polygon(0 30%, 1
 .tsl-tab :is(button, [role="button"], [role="tab"]):focus:not(:focus-visible) { outline: none; }
 /* On a phone, a field smaller than 16px makes Safari zoom the page when it is touched. */
 @media (pointer: coarse) { .tsl-tab .tsl-tab__field { font-size: max(16px, 1em); } }
+
+/* For who can change the table: a button to its editor, under it at its end (over the table it would cover the search). Gallery's look. */
+.tsl-tab-edit {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: fit-content;
+	margin-block-start: 10px;
+	margin-inline-start: auto;
+	padding: 7px 12px 7px 10px;
+	border-radius: 999px;
+	background: #111;
+	color: #fff !important;
+	font: 600 13px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	text-decoration: none !important;
+	box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+}
+.tsl-tab-edit:hover { background: #2a2a2a; }
+.tsl-tab-edit:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px #111; }
+@media print { .tsl-tab-edit { display: none; } }

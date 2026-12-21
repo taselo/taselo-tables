@@ -1,13 +1,57 @@
-/* One line for each value, and the first column where it is while the others go past. */
+/* One line for each value on a soft ground, and the first column, in the main colour, where it is while the others go past. */
+.tsl-here { --tab-radius: 22px; --tab-pad: 18px 24px; --ground: color-mix(in srgb, currentColor 5%, var(--tab-solid)); }
+.tsl-here[data-density="compact"] { --tab-pad: 10px 16px; }
+.tsl-here[data-density="roomy"] { --tab-pad: 25px 30px; }
+.tsl-here:is([data-scheme], [data-ground]) { padding: clamp(12px, 2vw, 20px); box-sizing: border-box; }
+.tsl-here .tsl-tab__box { background: var(--ground); scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 28%, transparent) transparent; }
 .tsl-here .tsl-tab__table { width: max-content; min-width: 100%; }
-.tsl-here .tsl-tab__table :is(th, td) { white-space: nowrap; max-width: 320px; }
+.tsl-here .tsl-tab__table :is(th, td):not(.is-painted) { background-color: transparent; }
+.tsl-here .tsl-tab__table.tsl-tab__table thead .is-star:not(.is-painted) { background-color: var(--tab-fill); color: var(--tab-on); }
+.tsl-here .tsl-tab__table :is(th, td) { max-width: 320px; font-variant-numeric: normal; vertical-align: middle; white-space: nowrap; }
 .tsl-here .tsl-tab__table :is(th, td).is-long { white-space: normal; min-width: 220px; }
-.tsl-here .tsl-tab__table tr > :first-child { position: sticky; inset-inline-start: 0; z-index: 1; background-color: var(--tab-solid); max-width: 46vw; white-space: normal; border-inline-end: 1px solid var(--tab-line); }
+.tsl-here .tsl-tab__table tbody td { font-size: 1.06em; }
+.tsl-here .tsl-tab__table caption { position: sticky; inset-inline-start: 0; padding: 18px 24px 4px; }
+.tsl-here .tsl-tab__table thead th { color: var(--tab-muted); font-size: 0.86em; font-weight: 500; }
+.tsl-here[data-lines="rows"] .tsl-tab__table tbody:last-child tr:last-child > :not(.is-star) { border-block-end-width: 0; }
+.tsl-here:is([data-head="filled"]) .tsl-tab__table thead th:not(.is-painted) { background-color: var(--tab-fill); color: var(--tab-on); }
+/* A quiet ink lets a little through, so the ground of the headings lies on the solid colour: no row shows behind them. */
+.tsl-here:is([data-sticky], .tsl-tab--high):not([data-head="filled"]) .tsl-tab__table thead th:not(.is-painted, .is-star) { background: linear-gradient(var(--ground), var(--ground)) var(--tab-solid); }
+.tsl-here .tsl-tab__table thead th { --ground: color-mix(in srgb, currentColor 7.3%, var(--tab-solid)); } /* the same ground, seen from a quieter ink */
+/* The first column */
+.tsl-here .tsl-tab__table tr > :first-child { position: sticky; inset-inline-start: 0; z-index: 1; max-width: 46vw; background-color: var(--ground); white-space: normal; }
 .tsl-here .tsl-tab__table thead tr > :first-child { z-index: 3; }
-/* A title as wide as the table: its words stay, not the cell. */
-.tsl-here .tsl-tab__table tbody tr.is-band > :first-child { position: static; max-width: none; border-inline-end: 0; background-color: var(--tab-bg); }
-.tsl-here .tsl-tab__table tbody tr.is-band > .is-painted { background-color: var(--cell); }
-.tsl-here .tsl-tab__table tbody tr.is-band > * > span { position: sticky; inset-inline-start: 14px; display: inline-block; }
+.tsl-here .tsl-tab__table thead tr > :first-child:not(.is-painted) { background: linear-gradient(var(--ground), var(--ground)) var(--tab-solid); }
+.tsl-here .tsl-tab__table tbody tr:not(.is-band) > th:first-child { font-size: 1.12em; letter-spacing: -0.01em; line-height: 1.25; }
+.tsl-here[data-tiny] .tsl-tab__table tbody tr:not(.is-band) > th:first-child { padding-block: 8px; font-size: 1.9em; letter-spacing: -0.03em; line-height: 1.15; }
+.tsl-here[data-tiny] .tsl-tab__table tr:not(.is-band) > :first-child { min-width: 104px; text-align: center; }
+.tsl-here .tsl-tab__table:has(tbody th:first-child) tr:not(.is-band) > :first-child:not(.is-painted) { border-color: color-mix(in srgb, var(--tab-on) 22%, transparent); background-color: var(--tab-fill); background-image: none; color: var(--tab-on); }
+.tsl-here .tsl-tab__table:has(tbody th:first-child) thead tr > :first-child:not(.is-painted) { color: color-mix(in srgb, var(--tab-on) 78%, transparent); }
+.tsl-here .tsl-tab__table tbody th:first-child :is(.tsl-tab__sub, .tsl-tab__unit) { color: inherit; opacity: 0.8; }
+.tsl-here .tsl-tab__table tbody th:first-child .tsl-tab__flag { background: var(--tab-on); color: var(--tab-fill); }
+.tsl-here .tsl-tab__table tr.is-featured > :first-child { box-shadow: none; }
 .tsl-here .tsl-tab__table tr > :first-child.is-painted { background-color: var(--cell); }
-.tsl-here .tsl-tab__table thead tr > :first-child.is-star:not(.is-painted) { background-color: var(--tab-fill); }
-.tsl-here[data-head="filled"] .tsl-tab__table thead tr > :first-child { background-color: var(--tab-fill); }
+/* The column that stands out: a wash under a heading in the main colour, no lines around it. */
+.tsl-here:not([data-lines="grid"]) .tsl-tab__table.tsl-tab__table tr > .is-star { border-inline: 0; }
+.tsl-here:not([data-lines="grid"]) .tsl-tab__table.tsl-tab__table thead .is-star { border-block-end: 0; font-weight: 600; }
+.tsl-here:not([data-lines="grid"]) .tsl-tab__table.tsl-tab__table :is(tbody:last-child tr:last-child, tfoot tr:last-child) > .is-star { border-block-end: 0; }
+/* A title as wide as the table: its words stay, not the cell. */
+.tsl-here .tsl-tab__table tbody tr.is-band > :first-child { position: static; max-width: none; padding-block: 24px 10px; background-color: transparent; background-image: none; font-size: 1.2em; }
+.tsl-here .tsl-tab__table tbody tr.is-band > .is-painted { background-color: var(--cell); }
+.tsl-here .tsl-tab__table tbody tr.is-band > * > span { position: sticky; inset-inline-start: 24px; display: inline-block; }
+.tsl-here[data-lines="apart"] .tsl-tab__box { border-radius: var(--tab-radius); }
+.tsl-here[data-lines="apart"] .tsl-tab__table tbody tr:not(.is-band) { clip-path: none; }
+/* There is more: the ground closes over it. */
+.tsl-here .tsl-tab__wrap::after { width: 64px; background: linear-gradient(to left, var(--ground), transparent); }
+.tsl-here .tsl-tab__wrap::before { width: 0; }
+[dir="rtl"] .tsl-here .tsl-tab__wrap::after { width: 0; }
+[dir="rtl"] .tsl-here .tsl-tab__wrap::before { width: 64px; background: linear-gradient(to right, var(--ground), transparent); }
+@media (max-width: 600px) {
+	.tsl-here { --tab-pad: 16px 18px; }
+	.tsl-here[data-tiny] .tsl-tab__table tr:not(.is-band) > :first-child { min-width: 80px; }
+}
+/* On paper nothing goes past sideways: the words wrap, and the table is as wide as the sheet. */
+@media print {
+	.tsl-here .tsl-tab__table { width: 100%; }
+	.tsl-here .tsl-tab__table.tsl-tab__table :is(th, td) { min-width: 0; padding: 8px 12px; white-space: normal; }
+	.tsl-here .tsl-tab__table.tsl-tab__table tr:not(.is-band) > :first-child { min-width: 0; }
+}

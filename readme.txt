@@ -4,7 +4,7 @@ Tags: table, responsive table, price list, size chart, table builder
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.7
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,18 +24,18 @@ https://www.youtube.com/watch?v=UVeKEePx-KU
 
 **Eight layouts, on every screen**
 
-* **Table**: the table as you write it.
-* **Scroll**: it goes sideways under the finger, and its first column stays.
-* **Flip**: the headings go down the side and stay, and each row becomes a column.
-* **Cards**: each row becomes a card: the picture, the name and the price first, the rest under them.
+* **Table**: the table as you write it, with the name and the price larger and room between the rows.
+* **Scroll**: it goes sideways under the finger, and its first column stays, in your colour.
+* **Flip**: the headings go down the side and stay, and each row becomes a column, with its name large at the top. A click on a column puts it in your colour.
+* **Cards**: each row becomes a card: a large picture, the name and the price, the rest in a quiet line under them.
 * **List**: each row is a line, as in booking apps: the picture, the name with the rest under it, the price at the end.
-* **Timeline**: each row is a moment on a line, its date beside the dot: events, courses, the story of the shop.
-* **Fold**: some columns stay, and a touch on a row opens the rest.
-* **Pricing**: each column becomes a plan. On a phone the plans are one under the other.
+* **Timeline**: each row is a moment on a line, with its day in large numbers: events, courses, the story of the shop. The next date to come stands out by itself.
+* **Fold**: some columns stay, and a touch on a row opens the rest under it.
+* **Pricing**: each column becomes a plan, and the one you recommend is in your colour. On a phone it comes first, and the others follow.
 
 There are no fields to fill in: each layout reads your columns by itself, and under its name the panel says what it took, such as the title, the picture and the price of each card. A column can also be hidden on a computer, a tablet or a phone.
 
-Each layout has three quick styles, drawn with the words of your own table: one click sets the lines, the colours and the corners, and you can change anything after. Twenty-four in all, and My styles keeps yours. Your colours, in every layout, takes the colours of your site, chosen once in Settings for tables and galleries alike.
+Every layout looks finished as soon as you choose it. To change its look, each has at least three quick styles, drawn with the words of your own table: one click sets the lines, the colours and the corners, and you can change anything after. Twenty-five in all, and My styles keeps yours. Your colours, in every layout, takes the colours of your site, chosen once in Settings for tables and galleries alike.
 
 **Write it like a spreadsheet**
 
@@ -46,7 +46,8 @@ Each layout has three quick styles, drawn with the words of your own table: one 
 * Menus to filter the rows: by material, by size, by day, by any column you choose.
 * Rows in groups: a row merged across the table is the title of the rows under it, or choose a column and each of its values becomes a title by itself: Cuts, Colour, Children. The groups can also be tabs above the table.
 * Folders, when the tables become many.
-* Drag rows and columns by their heading. Undo and redo.
+* Drag rows and columns by their heading, or sort the rows from A to Z. Undo and redo.
+* Hide a row on the site without deleting it: the formulas still read it.
 * Bold, links, buttons and pictures in the cells.
 * Cells that dress by themselves: an email, a telephone number and a web address can be clicked, units are quieter than their numbers, prices are firmer.
 * A column under another one, small: a note under the name of a service.
@@ -158,6 +159,29 @@ Our JavaScript and CSS files are minified one by one, under the same names, with
 12. Search and filters: visitors keep only the rows they need.
 
 == Changelog ==
+
+= 1.2.0 =
+* New look: the eight layouts are drawn again, to look finished as soon as you choose them. Larger names and prices, more room, soft rounded grounds, one deep green as the first colour. Your own colours, lines and corners work as before.
+* Changed: Tables you already have take the new look too. Those where you chose colours, lines or corners keep them.
+* Table: names and prices stand out, and the lines between the rows are thin. The rows are no longer striped from the start; the switch is still there.
+* Cards: a picture fills the top of the card, on a soft colour of its own; the name and the price are under it, and the rest in one quiet line.
+* List: larger pictures and names, with the price at the end.
+* Scroll: the first column, which stays, is in your colour.
+* Flip: each column is a panel with its name large at the top, and a click on a column puts it in your colour.
+* Timeline: the day in large numbers, and the next date to come stands out by itself. You can turn this off.
+* Fold: a row opens on a soft ground, with its details side by side.
+* Pricing: the price large, and the plan you recommend in your colour. On a phone it comes first.
+* New: Dark, a fourth quick style for Table.
+* New: Hide a row on the site without deleting it. The formulas still read it.
+* New: Sort the rows A to Z or Z to A from the menu of a column.
+* New: When a table has rows, a file you open can go under them or take their place.
+* New: Under a table on your site, an Edit table button that only the people who can change it see.
+* New: Taselo Tables has a group of its own among the blocks.
+* Better: Printing. In Fold every row prints open, and Scroll and Flip fit the sheet.
+* Better: Round corners goes up to 32, and Automatic gives each layout the corners it is drawn with.
+* Fixed: Scroll: with headings that stay on top, the rows no longer show faintly behind them.
+* Fixed: On a dark theme, or in a coloured part of a page, Scroll and Flip take the colour that is really behind the table.
+* Fixed: The note under a table with its own background keeps the colour of the text of the table.
 
 = 1.1.7 =
 * Better: A table that slides sideways shows a soft shade on each side where there is more to see, left and right.
