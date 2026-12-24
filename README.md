@@ -8,8 +8,8 @@ Tables that people can read on a phone. Write the table like a spreadsheet, choo
 
 | | |
 |---|---|
-| ![The same table, in the same layout, on a computer and on a phone.](.github/screenshot-1.jpg) | ![Eight layouts: here a list with pictures and a timeline of events.](.github/screenshot-2.jpg) |
-| The same table, in the same layout, on a computer and on a phone. | Eight layouts: a list and a timeline. |
+| ![The same table, in the same layout, on a computer and on a phone.](.github/screenshot-1.jpg) | ![Six layouts: here a list with pictures and a timeline of events.](.github/screenshot-2.jpg) |
+| The same table, in the same layout, on a computer and on a phone. | Six layouts: a list and a timeline. |
 | ![The cells, written like a spreadsheet.](.github/screenshot-3.jpg) | ![The layout, what it takes from the table, and a quick style.](.github/screenshot-4.jpg) |
 | Write the cells like a spreadsheet. | The layout and a quick style. |
 

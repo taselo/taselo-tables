@@ -215,6 +215,7 @@
 				this.frame = requestAnimationFrame( () => {
 					this.reshape();
 					this.shade();
+					this.dots();
 				} );
 			} );
 			this.eye.observe( this.box );
@@ -934,6 +935,19 @@
 			if ( can && table.offsetWidth - box.clientWidth > 2 ) {
 				tab.classList.add( 'is-narrow' );
 			}
+		}
+
+		/** Cards, List and Timeline put a dot between the short words of a row: the one left at the end of a line is not shown. */
+		dots() {
+			const dotted = ( c ) => getComputedStyle( c, '::after' ).content.includes( '·' );
+			if ( ! [ ...this.table.querySelectorAll( 'tbody tr:not([hidden])' ) ].slice( 0, 5 ).some( ( row ) => [ ...row.cells ].some( dotted ) ) ) {
+				return; // a layout without dots
+			}
+			[ ...this.table.tBodies ].forEach( ( body ) => [ ...body.rows ].forEach( ( row ) => {
+				const seen = [ ...row.cells ].filter( ( c ) => c.offsetParent && ! c.matches( '.is-name, .is-top, .is-photo, .is-when, .is-lead, th' ) );
+				const ends = seen.map( ( c, i ) => !! seen[ i + 1 ] && seen[ i + 1 ].offsetTop >= c.offsetTop + c.offsetHeight );
+				seen.forEach( ( c, i ) => c.classList.toggle( 'is-line-end', ends[ i ] ) );
+			} ) );
 		}
 
 		shade() {

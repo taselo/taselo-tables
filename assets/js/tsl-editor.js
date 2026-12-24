@@ -17,7 +17,7 @@
 	}
 	// The panel every Taselo plugin shares (shared/js/tsl-panel.js): helpers, messages, windows, menus, the frame.
 	const P = window.TaseloPanel( { D, root, key: 'taseloTables', watch: ( fn ) => watchers.push( fn ) } );
-	const { api, t, speak, clone, plain, h, icon, btn, iconBtn, store, toasts, toast, fail, ask, askText, closeActions, menuToggle, finder, wideBtn, backBtn, drawExpanded, height, railBtn, showRail, fold } = P;
+	const { api, t, speak, clone, plain, h, icon, btn, iconBtn, store, toasts, toast, fail, ask, askSettings, askText, closeActions, menuToggle, finder, wideBtn, backBtn, drawExpanded, height, railBtn, showRail, fold } = P;
 	/** "1 row, 3 columns": one and more than one, as each language says them. */
 	const counted = ( rows, cols ) => t( rows === 1 ? '1 row' : '%d rows', rows ) + ', ' + t( cols === 1 ? '1 column' : '%d columns', cols );
 	let uid = 0;
@@ -28,6 +28,7 @@
 	/* What a new table can start from ------------------------------------------------- */
 	const SAMPLES = [
 		{ name: t( 'Price list' ), cols: [ '', '', 'end', 'end', '' ], rows: [ [ t( 'Service' ), t( 'Time' ), t( 'Price' ), t( 'With colour' ), t( 'Notes' ) ], [ t( 'Cut and blow-dry' ), '45 min', '£38', '£72', t( 'Long hair from £44' ) ], [ t( 'Children’s cut' ), '30 min', '£18', '', t( 'Under 12' ) ], [ t( 'Colour, roots' ), '75 min', '£52', '', t( 'Patch test 48 hours before' ) ], [ t( 'Highlights, full head' ), '120 min', '£96', '', t( 'Toner included' ) ], [ t( 'Beard trim' ), '15 min', '£12', '', '' ] ] },
+		{ name: t( 'Pricing plans' ), data: { layout: 'pricing', per_screen: false }, cols: [ '', '', { star: true, badge: t( 'Best value' ) }, '' ], rows: [ [ '', t( 'One class' ), t( 'Ten classes' ), t( 'Every month' ) ], [ t( 'Price' ), '£12', '£95', '£59' ], [ t( 'Classes' ), '1', '10', t( 'No limit' ) ], [ t( 'Valid' ), t( '1 day' ), t( '3 months' ), t( '1 month' ) ], [ t( 'Yoga mat' ), '✗', '✓', '✓' ], [ t( 'Guest pass' ), '✗', '✗', '✓' ], [ '', '[[' + t( 'Book a class' ) + '](#)]', '[[' + t( 'Buy ten' ) + '](#)]', '[[' + t( 'Join' ) + '](#)]' ] ] },
 		{ name: t( 'Size chart' ), cols: [ '', '', '', 'end', 'end' ], rows: [ [ t( 'UK size' ), t( 'US size' ), t( 'EU size' ), t( 'Inside diameter' ), t( 'Inside circumference' ) ], [ 'J', '5', '49', '15.7 mm', '49.3 mm' ], [ 'L', '6', '51.5', '16.5 mm', '51.9 mm' ], [ 'N', '7', '54', '17.3 mm', '54.4 mm' ], [ 'P', '8', '56.5', '18.2 mm', '57.0 mm' ], [ 'R', '9', '59', '19.0 mm', '59.5 mm' ] ] },
 		{ name: t( 'Opening hours' ), cols: [], rows: [ [ t( 'Day' ), t( 'Morning' ), t( 'Afternoon' ) ], [ t( 'Monday' ), t( 'Closed' ), t( 'Closed' ) ], [ t( 'Tuesday' ), '9:00–12:30', '14:00–18:00' ], [ t( 'Wednesday' ), '9:00–12:30', '14:00–18:00' ], [ t( 'Thursday' ), '9:00–12:30', '14:00–20:00' ], [ t( 'Friday' ), '9:00–12:30', '14:00–20:00' ], [ t( 'Saturday' ), '10:00–16:00', '' ] ] },
 		{ name: t( 'Events' ), cols: [ '', '', '', 'end' ], rows: [ [ t( 'Date' ), t( 'Event' ), t( 'Details' ), t( 'Price' ) ], [ t( '6 March 2027' ), t( 'Spring colour workshop' ), t( 'Two hours, every product included' ), '£25' ], [ t( '20 March 2027' ), t( 'Bridal hair open day' ), t( 'Try a style with our team' ), t( 'Free' ) ], [ t( '3 April 2027' ), t( 'Children’s haircut morning' ), t( 'Each child takes home a small certificate' ), '£12' ], [ t( '1 May 2027' ), t( 'Our tenth birthday' ), t( 'Cake, music and 10% off all day' ), t( 'Free' ) ] ] },
@@ -207,39 +208,44 @@
 		const home = h( 'main', { class: 'tsl-s-home' }, find, inner );
 
 		let busy = false;
-		async function make( path, data ) {
+		async function make( path, data, how = '1' ) {
 			if ( busy ) {
 				return;
 			}
 			busy = true;
 			try {
 				const r = await api( { path: D.path + path, method: 'POST', data: Object.assign( { folder }, data ) } );
-				location.href = addressOf( r.id ) + '&made=1';
+				location.href = addressOf( r.id ) + '&made=' + how;
 			} catch ( e ) {
 				busy = false;
 				fail( e );
 			}
 		}
-		function add() {
+		/** The ways to begin a table; close() leaves the window they are in, if there is one. Examples first for a first table. */
+		function starts( close, first ) {
 			const start = ( cover, name, fn ) => h( 'button', { type: 'button', class: 'tsl-t-start', onclick: fn }, cover, h( 'b', { text: name } ) );
-			const box = ask( t( 'New table' ), [
-				h( 'p', { class: 'tsl-s-help', text: t( 'Start empty, from an example, or from a file of yours.' ) } ),
-				h( 'div', { class: 'tsl-t-starts' },
+			const samples = SAMPLES.map( ( s ) => start( peekOf( s.rows.slice( 0, 5 ).map( ( r ) => r.slice( 0, 3 ) ) ), s.name, () => make( '/create', { name: s.name, data: Object.assign( {}, s.data, { rows: s.rows, cols: colsOf( s ) } ) }, 'example' ) ) );
+			return h( 'div', { class: 'tsl-t-starts' },
+				...[
+					...( first ? samples : [] ),
 					start( h( 'span', { class: 'tsl-t-start__icon' }, icon( 'plus' ) ), t( 'Empty table' ), () => make( '/create', { name: t( 'New table' ), data: EMPTY() } ) ),
 					start( h( 'span', { class: 'tsl-t-start__icon' }, icon( 'import' ) ), t( 'From an Excel or CSV file' ), () => pickFile( ( file, name ) => make( '/create', { name, data: { rows: file.rows, spans: file.spans || [] } } ) ) ),
 					start( h( 'span', { class: 'tsl-t-start__icon' }, icon( 'link' ) ), t( 'From a link' ), () => {
-						box.close();
+						close();
 						pickLink( ( file, name ) => make( '/create', { name, data: { rows: file.rows, spans: file.spans || [] } } ) );
 					} ),
 					D.import.some( ( x ) => x.tables.some( ( y ) => ! y.done ) ) ? start( h( 'span', { class: 'tsl-t-start__icon' }, icon( 'copy' ) ), t( 'From tables on this site' ), () => {
-						box.close();
+						close();
 						askImport( D.import );
 					} ) : null,
 					// Starts of an add-on: rows that come from the site, for example.
 					( D.starts || [] ).map( ( s ) => start( h( 'span', { class: 'tsl-t-start__icon' }, icon( s.icon || 'plus' ) ), s.name, () => make( '/create', { name: s.name, data: s.data } ) ) ),
-					SAMPLES.map( ( s ) => start( peekOf( s.rows.slice( 0, 5 ).map( ( r ) => r.slice( 0, 3 ) ) ), s.name, () => make( '/create', { name: s.name, data: Object.assign( {}, s.data, { rows: s.rows, cols: colsOf( s ) } ) } ) ) )
-				),
-			] );
+					...( first ? [] : samples )
+				].flat().filter( Boolean )
+			);
+		}
+		function add() {
+			const box = ask( t( 'New table' ), [ h( 'p', { class: 'tsl-s-help', text: t( 'Start empty, from an example, or from a file of yours.' ) } ), starts( () => box.close() ) ] );
 			box.querySelector( '.tsl-t-start' ).focus();
 		}
 		const took = ( r ) => {
@@ -316,55 +322,33 @@
 			}
 		}
 		/** The settings of the whole site: who makes the tables, and what deleting the plugin does. */
-		function askSettings() {
+		function openSettings() {
 			const now = D.settings;
-			const radios = ( name, list, on ) => list.map( ( [ value, label, more ] ) => h( 'label', { class: 'tsl-s-choice' }, h( 'input', { type: 'radio', name, value, checked: on === value } ), h( 'span', {}, h( 'b', { text: label } ), h( 'small', { text: more } ) ) ) );
-			const id = 'tsl-s-set-' + ++uid;
-			const who = h( 'fieldset', { class: 'tsl-s-field tsl-s-set' },
-				h( 'legend', { class: 'tsl-s-label', text: t( 'Who can make tables' ) } ),
-				...radios( id + 'w', [
-					[ 'manage_options', t( 'Administrators' ), t( 'Only who looks after the site.' ) ],
-					[ 'edit_pages', t( 'Editors and administrators' ), t( 'Who can change every page of the site.' ) ],
-					[ 'publish_posts', t( 'Authors too' ), t( 'Who writes and publishes posts. They see and change every table.' ) ],
-				], now.who )
-			);
-			const warn = h( 'p', { class: 'tsl-s-help tsl-s-warn', hidden: ! now.leave, text: t( 'Deleting the plugin will also delete all the tables (now %d), with their drafts, folders, styles and trash, for good. The pictures of your media library stay.', now.tables ) } );
-			const leave = h( 'fieldset', { class: 'tsl-s-field tsl-s-set', onchange: ( e ) => ( warn.hidden = e.target.value !== '1' ) },
-				h( 'legend', { class: 'tsl-s-label', text: t( 'If Taselo Tables is deleted' ) } ),
-				...radios( id + 'l', [
-					[ '0', t( 'Keep the tables' ), t( 'They come back if you install it again.' ) ],
-					[ '1', t( 'Delete them too' ), t( 'For good, with their drafts, folders, styles and trash.' ) ],
-				], now.leave ? '1' : '0' ),
-				warn
-			);
-			const colours = window.TaseloColours ? window.TaseloColours( now.colours || {}, t ) : null; // the colours of the site, for every Taselo plugin
-			ask( t( 'Settings' ), [ who, colours ? colours.node : null, leave ].filter( Boolean ), async () => {
-				try {
-					const next = { who: who.querySelector( 'input:checked' ).value, leave: leave.querySelector( 'input:checked' ).value === '1' };
-					const c = colours && colours.read();
-					if ( c ) {
-						next.colours = c;
-					}
+			askSettings( {
+				now,
+				who: { title: t( 'Who can make tables' ), authors: t( 'Authors can see and change every table.' ) },
+				leave: { title: t( 'If Taselo Tables is deleted' ), keep: t( 'Keep the tables' ), gone: t( 'For good, with their drafts, folders, styles and trash.' ), warn: t( 'Deleting the plugin will also delete all the tables (now %d), with their drafts, folders, styles and trash, for good. The pictures of your media library stay.', now.tables ) },
+				save: async ( next ) => {
 					D.settings = await api( { path: D.path + '/settings', method: 'POST', data: next } );
 					D.yours = D.settings.yours || null;
-					toast( t( 'Saved' ) );
-				} catch ( e ) {
-					toast( t( 'It did not work. Try again.' ) );
-				}
+				},
 			} );
-			who.querySelector( 'input:checked' ).focus();
 		}
 		function askTrash() {
 			const list = h( 'ul', { class: 'tsl-t-list' } );
+			// The button that was pressed goes away with its row: the focus stays in the window.
+			const next = () => ( list.querySelector( 'button' ) || list.closest( 'dialog' ).querySelector( 'button' ) ).focus();
 			const fill = () => list.replaceChildren( ...( trashed.length ? trashed.map( ( g ) => h( 'li', {}, h( 'b', { text: g.name } ),
 				btn( t( 'Restore' ), { onclick: async () => {
 					await send( '/trash', { id: g.id, action: 'restore' } );
 					fill();
+					next();
 				} } ),
 				btn( t( 'Delete for good' ), { class: 'tsl-s-btn tsl-s-danger', onclick: async () => {
 					if ( await window.TaseloAsk( { title: t( 'Delete %s for good?', g.name ), text: t( 'It cannot be brought back.' ), yes: t( 'Delete for good' ), no: t( 'Cancel' ), danger: true } ) ) {
 						await send( '/trash', { id: g.id, action: 'delete' } );
 						fill();
+						next();
 					}
 				} } ) ) ) : [ h( 'li', { text: t( 'The trash is empty.' ) } ) ] ) );
 			fill();
@@ -423,7 +407,7 @@
 			actions.prepend( ...[
 				tables.length > 1 || folders.length ? btn( t( 'New folder' ), { 'data-home': '1', class: 'tsl-s-btn tsl-s-btn--quiet', onclick: newFolder }, 'folder' ) : '',
 				trashed.length ? btn( String( trashed.length ), { 'data-home': '1', class: 'tsl-s-btn tsl-s-btn--quiet', 'aria-label': t( 'Trash' ) + ' (' + trashed.length + ')', title: t( 'Trash' ), onclick: askTrash }, 'trash' ) : '',
-				D.settings ? iconBtn( t( 'Settings' ), 'gear', { 'data-home': '1', class: 'tsl-s-icon tsl-s-icon--bar', onclick: askSettings } ) : '',
+				D.settings ? iconBtn( t( 'Settings' ), 'gear', { 'data-home': '1', class: 'tsl-s-icon tsl-s-icon--bar', onclick: openSettings } ) : '',
 				btn( t( 'New table' ), { 'data-home': '1', class: 'tsl-s-btn tsl-s-btn--main', onclick: add }, 'plus' ),
 			].filter( Boolean ) );
 			const words = plain( looking ).split( /\s+/ ).filter( Boolean );
@@ -437,7 +421,7 @@
 				return words.length ? words.every( ( w ) => text.includes( w ) ) : ! folder || g.folder === folder;
 			} );
 			const waiting = D.import.filter( ( x ) => x.key !== 'pages' && x.tables.some( ( y ) => ! y.done && ! y.note ) && ! store.get( 'taseloTablesNoImport-' + x.key + D.user ) );
-			const none = words.length ? t( 'No table has these words.' ) : folder ? t( 'This folder is empty.' ) : t( 'No tables yet' );
+			const none = words.length ? t( 'No table has these words.' ) : t( 'This folder is empty.' );
 			inner.replaceChildren( ...[
 				words.length || folder ? null : P.askCard( D.ask ),
 				waiting.length ? h( 'div', { class: 'tsl-s-import-note tsl-t-note' }, h( 'p', { text: t( 'Tables of other plugins on this site: %s.', waiting.map( ( x ) => x.label ).join( ', ' ) ) } ), btn( t( 'Copy them here' ), { onclick: () => askImport( waiting ) } ), iconBtn( t( 'Not now' ), 'close', { onclick: () => {
@@ -445,7 +429,7 @@
 					draw();
 				} } ) ) : null,
 				folders.length ? folderBar( words.length > 0 ) : null,
-				list.length ? h( 'ul', { class: 'tsl-s-tiles is-l' }, list.map( tile ) ) : h( 'div', { class: 'tsl-s-empty' }, h( 'h2', { text: none } ), words.length || folder ? null : h( 'p', { text: t( 'Prices, sizes, hours: write them like a spreadsheet, and they read well on a phone.' ) } ), words.length ? null : btn( t( 'New table' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: add }, 'plus' ) ),
+				list.length ? h( 'ul', { class: 'tsl-s-tiles is-l is-rows' }, list.map( tile ) ) : ! words.length && ! folder ? h( 'section', { class: 'tsl-t-first' }, h( 'h2', { text: t( 'Make your first table' ) } ), h( 'p', { text: t( 'Choose an example and write your words over it, or start empty.' ) } ), starts( () => {}, true ) ) : h( 'div', { class: 'tsl-s-empty' }, h( 'h2', { text: none } ), words.length ? null : btn( t( 'New table' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: add }, 'plus' ) ),
 				words.length || folder || ! list.length ? null : P.askLine( D.ask ),
 			].filter( Boolean ) );
 		}
@@ -458,13 +442,25 @@
 			params.delete( 'settings' );
 			history.replaceState( null, '', location.pathname + '?' + params );
 			if ( D.settings ) {
-				askSettings();
+				openSettings();
 			}
 		}
 		if ( params.has( 'new' ) ) {
 			params.delete( 'new' );
 			history.replaceState( null, '', location.pathname + '?' + params );
 			add();
+		}
+		// The address of a table that is not in the list any more: where it is, or that it is gone.
+		if ( D.lost ) {
+			params.delete( 'collection' );
+			history.replaceState( null, '', location.pathname + '?' + params );
+			const kept = trashed.find( ( x ) => x.id === D.lost );
+			if ( kept ) {
+				askTrash();
+				toast( t( '%s is in the trash.', kept.name ) );
+			} else {
+				toast( t( 'This table has been deleted.' ) );
+			}
 		}
 	}
 	if ( D.home ) {
@@ -490,7 +486,14 @@
 
 	/** Changes the state: undo, preview and saving follow from here. Changes with the same key, close in time, are one step back. */
 	function change( fn, key ) {
+		const layout = layoutOf( layoutNow() );
+		const by = layout.examples && layout.examples.by;
+		const was = by && S.data[ by ];
 		fn();
+		// The option that chooses the example: while the table is still an example, it brings its own.
+		if ( by && S.data[ by ] !== was && layout.examples.of[ S.data[ by ] ] && layoutOf( layoutNow() ) === layout && ( isBlank() || exampleOf() ) ) {
+			putExample( layout );
+		}
 		const next = snapshot();
 		if ( next === now ) {
 			return;
@@ -584,6 +587,7 @@
 		}
 	} );
 	const statusText = h( 'span', { class: 'tsl-s-status', tabindex: '-1' } );
+	let waiting = () => false; // published, but in no page yet: said by the first steps
 	let onStatus = () => {}; // the first steps, once they are there: Publish ticks itself
 	const publishBtn = btn( t( 'Publish' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: async () => {
 		publishBtn.disabled = true;
@@ -604,7 +608,7 @@
 		statusText.dataset.state = state === 'saved' && hasDraft ? 'draft' : state === 'gone' ? 'error' : state;
 		const say = {
 			saving: () => [ t( 'Saving…' ) ],
-			saved: () => [ hasDraft ? t( 'Draft saved' ) : t( 'Published' ) ],
+			saved: () => [ hasDraft ? t( 'Draft saved' ) : waiting() ? t( 'Ready, not in a page yet' ) : t( 'Published' ) ],
 			error: () => [ t( 'Not saved' ) + ' ', btn( t( 'Try again' ), { class: 'tsl-s-link', onclick: () => flush() } ) ],
 			gone: () => [ t( 'This table has been deleted.' ) ],
 			conflict: () => [ t( 'Someone else has changed this table.' ) + ' ',
@@ -653,14 +657,15 @@
 		clearTimeout( previewTimer );
 		previewTimer = setTimeout( async () => {
 			const mine = ++request;
+			const shown = sampleNow();
 			try {
-				const r = await api( { path: D.path + '/preview', method: 'POST', data: { data: S.data } } );
+				const r = await api( { path: D.path + '/preview', method: 'POST', data: { data: shown ? Object.assign( {}, S.data, asExample( shown ) ) : S.data } } );
 				if ( mine === request ) {
 					html = r.html;
 					note.hidden = true;
 					post( { html } );
 					siteRows( r.rows );
-					S.sums = r.sums || {};
+					S.sums = shown ? {} : r.sums || {};
 					sums();
 				}
 			} catch ( e ) {
@@ -694,9 +699,15 @@
 	} );
 	/** The frame keeps the real width of the device and is scaled to fit the space. */
 	function fit() {
+		// While the cells are written, the table is seen under them, where there is room for both.
+		const split = !! S.grid && stage.clientHeight >= 520 && stage.clientWidth >= 600 && rows().flat().some( ( x ) => String( x ).trim() );
+		stage.classList.toggle( 'is-split', split );
+		stage.classList.toggle( 'is-wall', !! S.grid && ! split );
+		const above = split ? Math.round( stage.clientHeight * 0.54 ) : 0;
+		sheet.style.bottom = split ? stage.clientHeight - above + 'px' : '';
 		const style = getComputedStyle( stage );
 		const w = stage.clientWidth - parseFloat( style.paddingLeft ) * 2;
-		const tall = stage.clientHeight - parseFloat( style.paddingTop ) * 2;
+		const tall = stage.clientHeight - above - parseFloat( style.paddingTop ) * 2;
 		const width = S.device === 'computer' ? Math.max( WIDTH.computer, Math.floor( w ) ) : WIDTH[ S.device ];
 		const side = Math.min( width, Math.floor( w ) );
 		const screen = stage.firstChild;
@@ -718,7 +729,7 @@
 		screen.style.width = seen + 'px';
 		screen.style.marginInlineStart = Math.max( 0, Math.floor( ( w - seen ) / 2 ) ) + 'px'; // in the middle on a whole pixel: a sharp edge
 		screen.style.height = Math.round( shown ) + 'px';
-		screen.style.marginTop = Math.max( 0, Math.round( ( tall - shown ) / 2 ) ) + 'px';
+		screen.style.marginTop = above + Math.max( 0, Math.round( ( tall - shown ) / 2 ) ) + 'px';
 		frame.style.width = width + 'px';
 		frame.style.height = Math.ceil( tall / scale ) + ( narrow ? top : 0 ) + 'px';
 		// The frame slides so the table is in the screen; on a page written from right to left it starts at the right edge.
@@ -733,7 +744,180 @@
 	// One layout for every screen, fitting itself to each, unless the table has "A different layout on each screen".
 	const perScreen = () => !! S.data.per_screen;
 	const layoutNow = () => S.data[ perScreen() ? LAYOUT[ S.device ] : 'layout' ];
-	const setLayout = ( key ) => change( () => ( perScreen() ? [ LAYOUT[ S.device ] ] : Object.values( LAYOUT ) ).forEach( ( k ) => ( S.data[ k ] = key ) ) );
+	// A layout may have styles, each a layout of its own in the data (Layouts: of): the panel shows the layout, and its styles under it.
+	const layoutOf = ( key ) => D.layouts.find( ( x ) => x.key === key ) || D.layouts[ 0 ];
+	const groupOf = ( key ) => D.layouts.find( ( x ) => x.key === layoutOf( key ).of ) || layoutOf( key );
+	const stylesOf = ( key ) => D.layouts.filter( ( x ) => x === groupOf( key ) || x.of === groupOf( key ).key );
+	const setLayout = ( key ) => {
+		change( () => {
+			( perScreen() ? [ LAYOUT[ S.device ] ] : Object.values( LAYOUT ) ).forEach( ( k ) => ( S.data[ k ] = key ) );
+			// A table with nothing of one's own in it yet shows the layout with its example; what is written is never touched.
+			if ( isBlank() || exampleOf() ) {
+				putExample( layoutOf( key ) );
+			}
+		} );
+		howTo.chosen();
+	};
+	/* The example of each layout (its layout.php: example): what a table made for it looks like. */
+	const isBlank = () => ! rows().flat().some( ( x ) => String( x ).trim() );
+	// A layout may have one for each value of an option of its own (layout.php: examples, by).
+	const exampleFor = ( l ) => ( l.examples && l.examples.of[ S.data[ l.examples.by ] ] ) || l.example;
+	const EXAMPLES = D.layouts.map( ( l ) => [ l, [ l.example, ...Object.values( ( l.examples || {} ).of || {} ) ].filter( Boolean ).map( ( x ) => JSON.stringify( x.rows ) ) ] );
+	const exampleOf = () => {
+		const mine = JSON.stringify( S.data.rows );
+		return ( EXAMPLES.find( ( x ) => x[ 1 ].includes( mine ) ) || [] )[ 0 ];
+	};
+	const asExample = ( x ) => ( { rows: clone( x.rows ), cols: colsOf( x ), spans: [], paint: [], headings: true, rowhead: true, foot: false } );
+	/** The example the preview shows while there is nothing in the cells: only there, never saved nor on the site. */
+	const sampleNow = () => ( isBlank() && ! fromSite() ? exampleFor( layoutOf( layoutNow() ) ) : null );
+	function putExample( l ) {
+		const x = exampleFor( l );
+		if ( fromSite() || ! x ) {
+			return;
+		}
+		// What was turned off stays off in the example that comes: a column with the same heading.
+		const off = l.picks ? S.data.cols.map( ( c, i ) => ( goneCol( i ) ? rows()[ 0 ][ i ] : '' ) ).filter( Boolean ) : [];
+		Object.assign( S.data, asExample( x ) );
+		const left = S.data.cols.map( ( c, i ) => i ).filter( ( i ) => ! off.includes( rows()[ 0 ][ i ] ) );
+		if ( left.length > 1 && picksOf( l ).every( ( p ) => p.on !== 'cols' || p.list().some( ( o ) => left.includes( o.at[ 0 ] ) ) ) ) {
+			S.data.cols.forEach( ( c, i ) => ! left.includes( i ) && ( c.hide = Object.keys( LAYOUT ) ) );
+		}
+		S.cell = [ 0, 0 ];
+		drawn = ''; // the cells are drawn again, even with as many rows as before
+	}
+	/* What a layout shows, chosen from what is in the table (its layout.php: picks): the columns whose heading is like
+	   some words, or all the others; the titles between the rows, each with its rows; the rows. What is off stays in the
+	   table, out of sight on the site: the same as hiding that column or that row in Data. */
+	const goneCol = ( c ) => ( ( S.data.cols[ c ] || {} ).hide || [] ).length === 3;
+	const goneRow = ( r ) => !! ( howOf( r, -1 ) || {} ).hide;
+	const isTitle = ( r ) => S.data.spans.some( ( x ) => x[ 0 ] === r && x[ 2 ] === 1 && x[ 3 ] === wide() );
+	function picksOf( l ) {
+		const top = S.data.headings ? 1 : 0;
+		const lines = () => rows().map( ( x, r ) => r ).filter( ( r ) => r >= top && ! isTitle( r ) && rows()[ r ].some( ( x ) => String( x ).trim() ) );
+		const heads = () => ( S.data.headings ? rows()[ 0 ].map( ( x, c ) => [ String( x ).trim(), c ] ).filter( ( x ) => x[ 0 ] ) : [] );
+		const by = () => S.data.cols.findIndex( ( c ) => c.group ); // the column the rows are grouped by gives the titles
+		const lists = {
+			cols: ( p ) => {
+				const like = new RegExp( p.like, 'i' );
+				return heads().filter( ( [ x, c ] ) => ( p.others ? c > 0 && c !== by() && ! like.test( x ) : like.test( x ) ) ).map( ( [ x, c ] ) => ( { label: x.replace( /\s*\(.*$/, '' ) || x, at: [ c ], off: goneCol( c ) } ) );
+			},
+			titles: () => by() > -1 ? [ ...new Set( lines().map( ( r ) => String( rows()[ r ][ by() ] ).trim() ) ) ].filter( Boolean ).map( ( name ) => {
+				const at = lines().filter( ( r ) => String( rows()[ r ][ by() ] ).trim() === name );
+				return { label: name, at, off: at.every( goneRow ) };
+			} ) : rows().map( ( x, r ) => r ).filter( isTitle ).map( ( r ) => {
+				const next = rows().findIndex( ( x, i ) => i > r && isTitle( i ) );
+				const at = lines().filter( ( i ) => i > r && ( next < 0 || i < next ) );
+				return { label: String( rows()[ r ][ 0 ] ).trim(), at: [ r, ...at ], off: goneRow( r ) };
+			} ),
+			rows: () => lines().map( ( r ) => ( { label: String( rows()[ r ][ 0 ] ).trim() || String( r + 1 ), at: [ r ], off: goneRow( r ) } ) ),
+		};
+		return ( l.picks || [] ).map( ( p ) => Object.assign( {}, p, { list: () => lists[ p.on ]( p ) } ) );
+	}
+	function turn( p, o, on ) {
+		const left = p.list().filter( ( x ) => ! x.off ).length;
+		// The columns of the names may all go only while the first column, that names the rows, is not one of them.
+		const free = p.on === 'cols' && ! p.others && ! p.list().some( ( x ) => x.at[ 0 ] === 0 );
+		if ( ! on && ! free && left <= ( p.least || 1 ) ) {
+			toast( p.least > 1 ? t( 'At least %d of them stay.', p.least ) : t( 'At least one of them stays.' ) );
+			return;
+		}
+		change( () => o.at.forEach( ( i ) => {
+			if ( p.on === 'cols' ) {
+				S.data.cols[ i ].hide = on ? [] : Object.keys( LAYOUT );
+				return;
+			}
+			const at = S.data.paint.findIndex( ( x ) => x[ 0 ] === i && x[ 1 ] === -1 );
+			const how = at < 0 ? {} : S.data.paint[ at ][ 2 ];
+			on ? delete how.hide : ( how.hide = true );
+			if ( at < 0 && ! on ) {
+				S.data.paint.push( [ i, -1, how ] );
+			} else if ( at > -1 && ! Object.keys( how ).length ) {
+				S.data.paint.splice( at, 1 );
+			}
+		} ) );
+	}
+	/** The chips of each part, under the option that says what the table is for. */
+	function picksBox() {
+		const box = h( 'div', { class: 'tsl-s-field tsl-t-picks', 'data-control': 'picks' } );
+		let said = '';
+		watchers.push( () => {
+			const parts = fromSite() ? [] : picksOf( layoutOf( layoutNow() ) ).map( ( p ) => [ p, p.list() ] ).filter( ( [ , list ] ) => list.length > 1 );
+			box.hidden = ! parts.length;
+			const next = JSON.stringify( parts.map( ( [ p, list ] ) => [ p.label, list ] ) );
+			if ( next === said ) {
+				return;
+			}
+			const was = box.contains( document.activeElement ) ? document.activeElement.dataset.pick : '';
+			said = next;
+			box.replaceChildren( h( 'span', { class: 'tsl-s-label', text: t( 'What visitors see' ) } ), ...parts.map( ( [ p, list ], n ) => h( 'div', { class: 'tsl-t-picks__part', role: 'group', 'aria-label': p.label },
+				h( 'span', { class: 'tsl-t-picks__name', text: p.label } ),
+				h( 'div', { class: 'tsl-t-chips' }, list.map( ( o, i ) => h( 'button', { type: 'button', class: 'tsl-t-chip', 'data-pick': n + '.' + i, 'aria-pressed': String( ! o.off ), onclick: () => turn( p, o, o.off ) }, icon( 'check' ), h( 'span', { text: o.label } ) ) ) ) ) ),
+			h( 'p', { class: 'tsl-s-help', text: t( 'What you turn off stays in your table, out of sight on the site.' ) } ) );
+			if ( was ) {
+				( box.querySelector( '[data-pick="' + was + '"]' ) || box ).focus();
+			}
+		} );
+		return box;
+	}
+	/* The guide of each layout (its layout.php: fill, guide): the shared one, and where its steps are here.
+	   cells, row:N, col:N; price, photo, when (the column that has them, or every cell); tool:name; preview;
+	   control:key, a setting; control:key:price, a setting of that column. */
+	const howTo = P.guides( {
+		key: 'taseloTablesGuides-' + D.user,
+		now: () => Object.assign( {}, groupOf( layoutNow() ), layoutOf( layoutNow() ), { label: groupOf( layoutNow() ).label } ),
+		button: () => panel.querySelector( '.tsl-s-how .tsl-s-btn' ) || tabs.querySelector( '[aria-selected="true"]' ),
+		find: guidePlace,
+		before: () => isBlank() && change( () => putExample( layoutOf( layoutNow() ) ) ),
+		words: { how: t( 'Show me how' ), step: t( '%1$d of %2$d' ), next: t( 'Next' ), back: t( 'Back' ), done: t( 'Got it' ), close: t( 'Close the guide' ), off: t( 'Do not start guides by themselves' ), offSay: t( 'Show me how, under the layout, starts them when you want.' ), name: t( 'Guides start by themselves' ), help: t( 'The first time you choose a layout, a few steps show how it is filled.' ) },
+	} );
+	function guidePlace( where ) {
+		const [ what, name, of ] = where.split( ':' );
+		const found = readTable();
+		const kind = { price: found.lead, photo: found.photo, when: found.when };
+		const all = () => cells.flat().filter( Boolean ).map( ( el ) => el.parentNode );
+		const show = ( tab ) => {
+			S.tab = tab;
+			S.peek = false;
+			refresh( true );
+			panel.scrollTop = 0;
+		};
+		if ( what === 'preview' ) {
+			show( 'style' );
+			return { nodes: [ stage ] };
+		}
+		if ( what === 'control' ) {
+			const place = places.find( ( x ) => x.key === name );
+			if ( of && ( kind[ of ] ?? -1 ) > -1 ) {
+				S.cell = [ 0, kind[ of ] ];
+				only( 0, kind[ of ] );
+			}
+			show( place ? place.tab : /^(col|cell|row)_/.test( name ) ? 'data' : 'style' );
+			const node = panel.querySelector( '[data-control="' + name + '"]' );
+			if ( ! node || node.hidden ) {
+				return null;
+			}
+			for ( let box = node.closest( 'details' ); box; box = box.parentNode.closest( 'details' ) ) {
+				box.open = true;
+			}
+			if ( root.classList.contains( 'is-alone' ) ) {
+				showRail( true );
+			}
+			node.scrollIntoView( { block: 'center' } );
+			return { nodes: [ node ], within: getComputedStyle( panel ).overflowY === 'visible' ? null : panel };
+		}
+		show( 'data' );
+		if ( what === 'tool' ) {
+			return { nodes: [ bar2.querySelector( '[data-tool="' + name + '"]' ) ] };
+		}
+		const c = what === 'col' ? Math.min( Number( name ), wide() - 1 ) : kind[ what ] ?? -1;
+		const only1 = what === 'row' ? cells[ Math.min( Number( name ), rows().length - 1 ) ] : c > -1 ? cells.map( ( row ) => row[ c ] ) : null;
+		scroller.scrollTo( 0, 0 );
+		const nodes = only1 ? only1.filter( Boolean ).map( ( el ) => el.parentNode ) : all();
+		if ( only1 && nodes[ 0 ] && ( c > 0 || what === 'row' ) ) {
+			nodes[ 0 ].scrollIntoView( { block: 'nearest', inline: 'nearest' } );
+		}
+		return { nodes, within: scroller };
+	}
 	// Off, the computer's layout for all; on, every screen starts from it, or from what it had before it was turned off
 	// a moment ago (a switch pressed by mistake loses nothing).
 	let keptScreens = null;
@@ -747,7 +931,10 @@
 	function drawCheck() {
 		const size = S.size;
 		let say = '';
-		if ( size && size.view && size.view === layoutNow() ) {
+		const shown = sampleNow();
+		if ( shown ) {
+			say = t( 'An example, only here: write in the cells, and your table takes its place.' );
+		} else if ( size && size.view && size.view === layoutNow() ) {
 			if ( size.view === 'table' && size.narrow ) {
 				say = t( 'Too wide for this screen, so here it shows as cards.' );
 			} else if ( size.view === 'table' && size.over > 2 ) {
@@ -767,9 +954,14 @@
 				Object.values( LAYOUT ).forEach( ( k ) => ( S.data[ k ] = S.data.layout ) );
 				S.data[ LAYOUT[ S.device ] ] = key;
 			} );
-			const use = ( key ) => btn( t( 'Use %s', options.layout.choices.find( ( o ) => o.value === key ).label ), { onclick: () => ( S.device === 'computer' || perScreen() ? setLayout( key ) : here( key ) ) } );
+			const use = ( key ) => btn( key === 'scroll' ? t( 'Keep the table, going sideways' ) : t( 'Use %s', layoutOf( key ).label ), { onclick: () => ( S.device === 'computer' || perScreen() ? setLayout( key ) : here( key ) ) } );
 			// Seen as cards already: the way out is a table that slides. Cut or squeezed: that, or cards.
-			check.replaceChildren( h( 'span', { text: say } ), ...( say && size.view === 'table' ? ( size.narrow ? [ use( 'scroll' ) ] : [ use( 'scroll' ), use( 'cards' ) ] ) : [] ) );
+			check.replaceChildren( h( 'span', { text: say } ), ...( shown ? [ btn( t( 'Write the table' ), { onclick: () => {
+				S.tab = 'data';
+				S.peek = false;
+				refresh( true );
+				focusCell( 0, 0 );
+			} } ) ] : say && size.view === 'table' ? ( size.narrow ? [ use( 'scroll' ) ] : [ use( 'scroll' ), use( 'cards' ) ] ) : [] ) );
 		}
 	}
 
@@ -962,12 +1154,10 @@
 		}
 	} )();
 	const isWhen = ( x ) => { const w = cellWords( x ).trim(); return !! w && w.length <= 40 && WHEN.test( w ); };
-	function usesOf( layout ) {
+	/** What each column of the table is: the pictures, the prices, the dates, the name of the row. */
+	function readTable() {
 		const all = rows();
 		const wideNow = all.length ? all[ 0 ].length : 0;
-		if ( ! wideNow ) {
-			return '';
-		}
 		const top = S.data.headings ? 1 : 0;
 		const bot = S.data.foot && all.length > top + 1 ? all.length - 1 : all.length;
 		const body = all.slice( top, Math.min( bot, top + 200 ) );
@@ -976,12 +1166,19 @@
 			return full.length > 0 && full.filter( is ).length * 2 >= full.length;
 		};
 		const kinds = ( is ) => [ ...Array( wideNow ).keys() ].filter( ( c ) => most( c, is ) );
-		const named = ( c ) => ( top && bare( cellWords( all[ 0 ][ c ] ) ) ) || t( 'Column %s', letter( c ) );
-		const names = ( list ) => list.map( named ).join( ', ' );
-		const none = t( 'none' );
 		const photo = kinds( ( x ) => PICTURE.test( String( x ).trim() ) )[ 0 ] ?? -1;
 		const prices = kinds( isPrice );
 		const name = S.data.rowhead ? ( photo === 0 && wideNow > 1 ? 1 : 0 ) : -1;
+		return { all, wideNow, top, photo, prices, name, lead: prices.filter( ( c ) => c !== name )[ 0 ] ?? -1, when: kinds( isWhen )[ 0 ] ?? -1 };
+	}
+	function usesOf( layout ) {
+		const { all, wideNow, top, photo, prices, name, lead, when } = readTable();
+		if ( ! wideNow ) {
+			return '';
+		}
+		const named = ( c ) => ( top && bare( cellWords( all[ 0 ][ c ] ) ) ) || t( 'Column %s', letter( c ) );
+		const names = ( list ) => list.map( named ).join( ', ' );
+		const none = t( 'none' );
 		const price = prices.length === 1 && prices[ 0 ] !== name && name > -1 ? prices[ 0 ] : -1;
 		if ( layout === 'table' ) {
 			return t( 'every column, as you write it.' );
@@ -992,11 +1189,13 @@
 		if ( layout === 'flip' ) {
 			return top ? t( 'the headings go down the side, each row is a column.' ) : t( 'each row is a column.' );
 		}
+		if ( layout === 'compare' ) {
+			return t( 'each column is one.' );
+		}
 		if ( layout === 'cards' ) {
 			return [ t( 'Title: %s', name > -1 ? named( name ) : none ), t( 'Picture: %s', photo > -1 ? named( photo ) : none ), t( 'Price: %s', price > -1 ? named( price ) : prices.length > 1 ? t( 'none, two columns of prices' ) : none ) ].join( ' · ' );
 		}
-		if ( layout === 'list' ) {
-			const lead = prices.filter( ( c ) => c !== name )[ 0 ] ?? -1;
+		if ( layout === 'list' || layout === 'pricelist' ) {
 			return [ t( 'Name: %s', name > -1 ? named( name ) : none ), t( 'Picture: %s', photo > -1 ? named( photo ) : none ), t( 'At the end: %s', lead > -1 ? named( lead ) : none ) ].join( ' · ' );
 		}
 		if ( layout === 'fold' ) {
@@ -1006,7 +1205,6 @@
 			return [ t( 'Stay: %s', stay.length ? names( stay ) : none ), t( 'Open: %s', opens.length ? names( opens ) : none ) ].join( ' · ' );
 		}
 		if ( layout === 'timeline' ) {
-			const when = kinds( isWhen )[ 0 ] ?? -1;
 			// The dates in the first column: the title is the column after them, as the site shows it.
 			const title = name > -1 && name === when ? ( name + 1 < wideNow && name + 1 !== photo ? name + 1 : -1 ) : name;
 			return [ t( 'Dates: %s', when > -1 ? named( when ) : none ), t( 'Title: %s', title > -1 ? named( title ) : none ), t( 'Picture: %s', photo > -1 ? named( photo ) : none ) ].join( ' · ' );
@@ -1023,7 +1221,7 @@
 		const what = h( 'span', { class: 'tsl-s-layout-now__family' } );
 		// The layouts in their groups, each with its name when there is more than one (as in Gallery).
 		const families = [];
-		D.layouts.forEach( ( l ) => {
+		D.layouts.filter( ( l ) => groupOf( l.key ) === l ).forEach( ( l ) => {
 			const f = families.find( ( x ) => x[ 0 ] === ( l.family || '' ) ) || families[ families.push( [ l.family || '', [] ] ) - 1 ];
 			f[ 1 ].push( l );
 		} );
@@ -1036,7 +1234,7 @@
 		} }, families.map( ( [ name, layouts ] ) => h( 'div', { class: 'tsl-s-family' },
 			families.length > 1 && name ? h( 'p', { class: 'tsl-s-family__name', text: name } ) : null,
 			h( 'div', { class: 'tsl-s-layouts' }, layouts.map( ( l ) => h( 'button', { type: 'button', 'data-v': l.key, title: l.text, onclick: () => {
-				setLayout( l.key );
+				setLayout( groupOf( layoutNow() ) === l ? layoutNow() : l.key ); // the layout in use keeps its style
 				show( false );
 				changeBtn.focus( { preventScroll: true } );
 			} }, drawing( l.key ), h( 'span', { text: l.label } ) ) ) )
@@ -1051,9 +1249,9 @@
 				( list.querySelector( '[aria-pressed="true"]' ) || list.querySelector( 'button' ) ).focus();
 			}
 		}
-		const layoutName = () => ( D.layouts.find( ( x ) => x.key === layoutNow() ) || D.layouts[ 0 ] ).label;
+		const layoutName = () => groupOf( layoutNow() ).label;
 		// A different layout on each screen: the switch, and a row for each screen (the same in every Taselo plugin).
-		const each = P.screens( { on: perScreen, turn: turnScreens, layoutOf: ( s ) => S.data[ LAYOUT[ s ] ], nameOf: ( k ) => ( D.layouts.find( ( x ) => x.key === k ) || { label: k } ).label, drawing, here: () => S.device, pick: ( s ) => {
+		const each = P.screens( { on: perScreen, turn: turnScreens, layoutOf: ( s ) => S.data[ LAYOUT[ s ] ], nameOf: ( k ) => layoutOf( k ).label, drawing, here: () => S.device, pick: ( s ) => {
 			device( s );
 			show( true );
 		} } );
@@ -1070,6 +1268,23 @@
 				uses.replaceChildren( h( 'b', { text: t( 'From your table:' ) } ), ' ', ...said.split( ' · ' ).flatMap( ( one, i ) => [ i ? ' · ' : '', h( 'span', { class: 'tsl-t-uses__one', text: one } ) ] ) );
 			}
 		} );
+		// The styles of the layout, when it has more than one, drawn as the layouts are in their list.
+		const stylesLabel = h( 'span', { class: 'tsl-s-label', id: 'tsl-t-kinds' } );
+		const stylesList = h( 'div', { class: 'tsl-s-layouts', role: 'group', 'aria-labelledby': 'tsl-t-kinds' } );
+		const kinds = h( 'div', { class: 'tsl-s-field tsl-t-kinds', 'data-control': 'kind' }, stylesLabel, stylesList );
+		const ASK = { table: t( 'Kind of table' ), list: t( 'Kind of list' ), flip: t( 'What stands side by side' ) };
+		let kindsOf = '';
+		watchers.push( () => {
+			const group = groupOf( layoutNow() );
+			const styles = stylesOf( layoutNow() );
+			kinds.hidden = styles.length < 2;
+			if ( kindsOf !== group.key ) {
+				kindsOf = group.key;
+				stylesLabel.textContent = ASK[ group.key ] || t( 'Style' );
+				stylesList.replaceChildren( ...styles.map( ( l ) => h( 'button', { type: 'button', 'data-v': l.key, title: l.text, onclick: () => setLayout( l.key ) }, drawing( l.key ), h( 'span', { text: l.style || l.label } ) ) ) );
+			}
+			[ ...stylesList.children ].forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.v === layoutNow() ) ) );
+		} );
 		const own = Object.entries( OWN ).map( ( [ key, layout ] ) => {
 			const node = control( Object.assign( {}, options[ key ], { show_if: null } ) );
 			// Under the layout of this screen; and what else it needs, after the layouts (a column of pictures).
@@ -1081,14 +1296,21 @@
 		// What an add-on puts in this group: under the layouts too, or it would not be seen at all.
 		const known = [ ...Object.values( LAYOUT ), 'per_screen', ...Object.keys( OWN ) ];
 		const more = D.options.filter( ( c ) => c.panel === options.layout.panel && ! known.includes( c.key ) ).map( ( c ) => control( c ) );
-		list.after( uses, ...own, ...more );
+		// What the layout shows of the table: after the option that says what the table is for.
+		const asks = D.layouts.map( ( l ) => ( l.examples || {} ).by ).filter( Boolean );
+		if ( D.layouts.some( ( l ) => l.picks ) ) {
+			more.splice( more.findIndex( ( node ) => asks.includes( node.dataset.control ) ) + 1, 0, picksBox() );
+		}
+		watchers.push( howTo.update );
+		list.after( howTo.node, uses, kinds, ...own, ...more );
 		box.dataset.control = 'layout';
 		watchers.push( () => {
-			const l = D.layouts.find( ( x ) => x.key === layoutNow() ) || D.layouts[ 0 ];
-			name.textContent = l.label;
+			const l = layoutOf( layoutNow() );
+			const group = groupOf( l.key );
+			name.textContent = group.label;
 			what.textContent = l.text;
 			art.replaceChildren( drawing( l.key ) );
-			list.querySelectorAll( 'button' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.v === l.key ) ) );
+			list.querySelectorAll( 'button' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.v === group.key ) ) );
 		} );
 		return box;
 	}
@@ -1141,24 +1363,29 @@
 	}
 	/* Quick styles: looks made of options that exist, three for each layout (Plugin::looks) ------------ */
 	const SIMPLE = { key: 'simple', label: t( 'Simple' ), values: {} };
-	const YOURS = () => ( D.yours ? [ D.yours ] : [] ); // the colours of the site, chosen in Settings: in every layout, after Simple
+	const YOURS = () => ( D.yours ? [ D.yours ] : [] ); // the colours of the site, chosen in the Hub: in every layout, after Simple
 	const looksHere = () => [ SIMPLE ].concat( YOURS(), ( D.layouts.find( ( l ) => l.key === layoutNow() ) || {} ).looks || [] );
 	/** What a quick style sets back first: everything any style touches, so one never keeps a piece of another. */
 	const LOOK_KEYS = [ ...new Set( D.styleKeys.filter( ( k ) => k !== 'size' ).concat( D.layouts.flatMap( ( l ) => ( l.looks || [] ).flatMap( ( x ) => Object.keys( x.values ) ) ) ) ) ];
 	const startOf = ( k ) => clone( ( D.defaults || {} )[ k ] ?? null );
 	const lookIs = ( l ) => LOOK_KEYS.every( ( k ) => JSON.stringify( k in l.values ? l.values[ k ] : startOf( k ) ) === JSON.stringify( S.data[ k ] ?? null ) );
 	function useLook( l ) {
+		S.look = l.key; // before the change: the box is drawn again with it
 		change( () => {
 			LOOK_KEYS.forEach( ( k ) => ( S.data[ k ] = startOf( k ) ) );
 			Object.assign( S.data, clone( l.values ) );
 		} );
-		S.look = l.key;
+		watchers.forEach( ( fn ) => fn() ); // a twin changes nothing in the options: the mark moves all the same
 		speak( l.label );
 	}
 	S.look = '';
 	/** Every quick style, of every layout: the one in use is named on any screen. */
 	const looksAll = () => [ SIMPLE ].concat( YOURS(), D.layouts.flatMap( ( l ) => l.looks || [] ) );
-	const lookNow = () => looksAll().find( lookIs ) || null;
+	/** The one in use, never two: twins happen (Your colours may be the colours of Simple), and then it is the one chosen here. Of another layout only when none of this one fits. */
+	const lookNow = () => {
+		const fit = looksHere().filter( lookIs );
+		return fit.find( ( l ) => l.key === S.look ) || fit[ 0 ] || looksAll().find( lookIs ) || null;
+	};
 	/** What the closed Styles section says: the style in use, or the one chosen here and changed since. */
 	function styleNow() {
 		const mine = S.styles.find( same );
@@ -1256,7 +1483,7 @@
 				list.replaceChildren( ...looks.map( ( l ) => h( 'button', { type: 'button', class: 'tsl-s-look', 'data-look': l.key, title: l.title || null, onclick: () => useLook( l ) }, lookArt( layoutNow(), l.values ), h( 'span', { text: l.label } ) ) ) );
 			}
 			[ ...list.children ].forEach( ( b, i ) => {
-				b.setAttribute( 'aria-pressed', String( lookIs( looks[ i ] ) ) );
+				b.setAttribute( 'aria-pressed', String( lookNow() === looks[ i ] ) );
 				b.classList.toggle( 'is-changed', ! lookNow() && S.look === looks[ i ].key && ! S.styles.find( same ) ); // where one started from: a dashed border
 			} );
 		} );
@@ -1329,6 +1556,7 @@
 	const forSource = ( c ) => ! c.source || ( !! S.data.source && S.data.source.type === c.source );
 	function replaceAll( data, text ) {
 		change( () => {
+			Object.assign( S.data, data.look ); // an example made for one layout brings it
 			S.data.rows = data.rows;
 			S.data.cols = data.cols || data.rows[ 0 ].map( () => ( { align: '', width: 0 } ) );
 			S.data.spans = data.spans || [];
@@ -1383,7 +1611,7 @@
 		ask( t( 'Where do the rows go?' ), [
 			h( 'span', { class: 'tsl-s-label', text: t( 'The rows of the file' ) } ),
 			seg,
-			h( 'p', { class: 'tsl-s-help', text: t( 'Under the rows: the headings of the file are left out when they are the same. Undo brings back the table as it was.' ) } ),
+			h( 'p', { class: 'tsl-s-help', text: t( 'Under the rows. The same headings are not added twice. Undo brings back the table as it was.' ) } ),
 		], () => ( how === 'add' ? addRows( file, said ) : replaceAll( file, said( file.rows.length ) ) ), t( 'Put them in' ) );
 	}
 	/** The rows of a file under the ones of the table, before the last row of totals if there is one. */
@@ -1466,7 +1694,7 @@
 		const badge = control( { key: 'col_badge', type: 'text', label: t( 'Words above the heading' ), help: t( 'For example: Most popular.' ) }, () => column().badge, give( 'badge' ) );
 		badge.querySelector( 'input' ).maxLength = 30;
 		watchers.push( () => ( badge.hidden = ! column().star || ! S.data.headings ) );
-		const foldBox = control( { key: 'col_fold', type: 'segmented', label: t( 'In Fold' ), choices: [ { value: '', label: t( 'Automatic' ) }, { value: 'stay', label: t( 'Stays' ) }, { value: 'open', label: t( 'Opens' ) } ] }, () => column().fold || '', give( 'fold' ) );
+		const foldBox = control( { key: 'col_fold', type: 'segmented', label: t( 'When rows open' ), choices: [ { value: '', label: t( 'Automatic' ) }, { value: 'stay', label: t( 'Stays' ) }, { value: 'open', label: t( 'Opens' ) } ] }, () => column().fold || '', give( 'fold' ) );
 		watchers.push( () => ( foldBox.hidden = ! Object.values( LAYOUT ).some( ( key ) => S.data[ key ] === 'fold' ) ) );
 		// A column under the one before it: not the first, which has none before it.
 		const under = control( { key: 'col_under', type: 'toggle', label: t( 'Under the column before' ), help: t( 'Smaller, under its words, on every screen: a detail under a name.' ) }, () => !! column().under, give( 'under' ) );
@@ -1484,11 +1712,12 @@
 			}
 		} );
 		const sample = h( 'select', { class: 'tsl-s-input', id: 'tsl-t-sample', onchange: ( e ) => {
-			const s = SAMPLES[ e.target.value ];
+			const own = e.target.value === 'layout' && layoutOf( layoutNow() );
+			const s = own ? { rows: exampleFor( own ).rows, cols: colsOf( exampleFor( own ) ) } : SAMPLES[ e.target.value ];
 			if ( s ) {
-				replaceAll( Object.assign( {}, s.data, { rows: clone( s.rows ), cols: colsOf( s ) } ), t( 'The example has replaced what was in the table.' ) );
+				replaceAll( { rows: clone( s.rows ), cols: colsOf( s ), look: s.data }, t( 'The example has replaced what was in the table.' ) );
 			}
-		} }, h( 'option', { value: '', text: t( 'Choose an example' ) } ), SAMPLES.map( ( s, i ) => h( 'option', { value: i, text: s.name } ) ) );
+		} }, h( 'option', { value: '', text: t( 'Choose an example' ) } ), layoutOf( layoutNow() ).example ? h( 'option', { value: 'layout', text: t( 'For this layout: %s', groupOf( layoutNow() ).label ) } ) : null, SAMPLES.map( ( s, i ) => h( 'option', { value: i, text: s.name } ) ) );
 		// Where the rows come from, when an add-on brings them from the site: what it says, and its controls (kept in S.data.source).
 		const siteTitle = h( 'h3', {} );
 		const siteSays = h( 'p', { class: 'tsl-s-help' } );
@@ -1531,7 +1760,9 @@
 			rowBox.hidden = S.pick === 'col' || ( !! S.data.headings && r === 0 ) || rows().length < 2;
 			rowFlag.hidden = ! rowOf( 'star' );
 		} );
+		watchers.push( howTo.update );
 		return [
+			fromSite() ? null : howTo.node,
 			siteBox,
 			h( 'div', { class: 'tsl-s-plain' }, what,
 				control( { key: 'cell_bg', type: 'color', label: t( 'Background' ) }, () => paintOf( 'bg' ), dye( 'bg' ) ),
@@ -1583,6 +1814,12 @@
 	const scroller = h( 'div', { class: 'tsl-t-scroll' } );
 	// A table with nothing in it yet: what to do, under the empty cells.
 	const emptyHint = h( 'p', { class: 'tsl-t-empty', text: t( 'Write in the cells, or paste cells from Excel or Google Sheets. The first row is the headings.' ) } );
+	// The example of a layout, not touched yet: whose it is, and the way to start from nothing.
+	const exampleSays = h( 'span' );
+	const exampleHint = h( 'div', { class: 'tsl-t-empty tsl-t-example', hidden: true }, exampleSays, btn( t( 'Empty the table' ), { onclick: () => {
+		replaceAll( EMPTY(), t( 'The table is empty. Undo brings the example back.' ) );
+		focusCell( 0, 0 );
+	} } ) );
 	const mergeBtn = btn( t( 'Merge' ), { onmousedown: ( e ) => e.preventDefault(), onclick: () => joinCells() }, 'merge' );
 	const markBtn = btn( t( 'Insert' ), { 'aria-haspopup': 'menu', 'aria-expanded': 'false', onmousedown: ( e ) => e.preventDefault(), onclick: () => {
 		const [ r, c ] = here();
@@ -1611,14 +1848,16 @@
 			...( D.inserts || [] ).map( ( x ) => [ x.name, x.icon || 'plus', () => askInsert( x, add ) ] ),
 		] );
 	} }, 'plus' );
+	const pictureBtn = tool( t( 'Picture' ), 'picture', addPicture );
+	pictureBtn.dataset.tool = 'picture';
 	const bar2 = h( 'div', { class: 'tsl-t-tools', role: 'toolbar', 'aria-label': t( 'Cells' ) },
-		btn( t( 'Row' ), { title: t( 'Add a row' ), onclick: () => addRow( rows().length ) }, 'plus' ),
-		btn( t( 'Column' ), { title: t( 'Add a column' ), onclick: () => addCol( wide() ) }, 'plus' ),
+		btn( t( 'Row' ), { title: t( 'Add a row' ), 'data-tool': 'row', onclick: () => addRow( rows().length ) }, 'plus' ),
+		btn( t( 'Column' ), { title: t( 'Add a column' ), 'data-tool': 'column', onclick: () => addCol( wide() ) }, 'plus' ),
 		h( 'span', { class: 'tsl-t-gap' } ),
 		tool( t( 'Bold' ), 'bold', () => wrap( '**', '**' ) ),
 		tool( t( 'Link' ), 'link', () => askLink( false ) ),
 		tool( t( 'Button' ), 'button', () => askLink( true ) ),
-		tool( t( 'Picture' ), 'picture', addPicture ),
+		pictureBtn,
 		markBtn,
 		h( 'span', { class: 'tsl-t-gap' } ),
 		mergeBtn
@@ -2582,7 +2821,7 @@
 		sheet.hidden = ! on;
 		back2.hidden = S.tab !== 'data' || on;
 		root.classList.toggle( 'has-sheet-open', on );
-		stage.classList.toggle( 'is-wall', on );
+		fit();
 		peekBtn.replaceChildren( icon( on ? 'eye' : 'data' ), on ? t( 'Preview' ) : t( 'Back to the cells' ) );
 		( on ? bar2 : back2 ).append( peekBtn );
 		if ( ! on ) {
@@ -2637,7 +2876,7 @@
 				return h( 'td', { class: ( S.data.headings && r === 0 ) || ( S.data.rowhead && c === 0 ) ? 'is-head' : '', 'data-at': r + ',' + c, colspan: span && span[ 3 ] > 1 ? span[ 3 ] : null, rowspan: span && span[ 2 ] > 1 ? span[ 2 ] : null, onclick: ( e ) => e.target !== el && ! many() && focusCell( r, c ), ondblclick: () => isPicture( el ) && addPicture() }, el );
 			} ) );
 		} );
-		scroller.replaceChildren( h( 'table', { class: 'tsl-t-grid', role: 'presentation' }, h( 'tbody', {}, head, body ) ), emptyHint );
+		scroller.replaceChildren( h( 'table', { class: 'tsl-t-grid', role: 'presentation' }, h( 'tbody', {}, head, body ) ), emptyHint, exampleHint );
 		scroller.scrollTop = at[ 0 ];
 		scroller.scrollLeft = at[ 1 ];
 		cells.forEach( ( row ) => row.forEach( showPictures ) );
@@ -2664,6 +2903,19 @@
 			setTimeout( () => ( copy.textContent = t( 'Copy' ) ), 1600 );
 		} } );
 		const create = btn( t( 'Create a page with this table' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: async () => {
+			// The name it was born with would be the title of the page: visitors read it, so it is asked.
+			if ( [ 'Main', t( 'New table' ) ].includes( S.name ) ) {
+				const title = h( 'input', { type: 'text', class: 'tsl-s-input', maxlength: 60, 'aria-label': t( 'Title of the page' ) } );
+				ask( t( 'Title of the page' ), [ title, h( 'p', { class: 'tsl-s-help', text: t( 'Visitors read it at the top. You can change it later.' ) } ) ], () => {
+					if ( title.value.trim() ) {
+						change( () => ( S.name = title.value.trim() ), 'name' );
+						refresh();
+						create.click();
+					}
+				}, t( 'Create the page' ) );
+				title.focus();
+				return;
+			}
 			create.disabled = true;
 			// A table never published goes out with its page, or the page would be empty.
 			if ( await flush( live ? {} : { publish: true } ) ) {
@@ -2772,10 +3024,13 @@
 	const panel = h( 'div', { class: 'tsl-s-panel', id: 'tsl-s-panel', role: 'tabpanel', tabindex: '0' } );
 
 	/* Find a setting */
+	// A layout is found by its name, by the name of a style of it, and by the name it had before 1.3.0.
+	const NAMES = D.layouts.flatMap( ( l ) => [ l.label, l.style ] ).concat( 'scroll flip fold' ).filter( Boolean ).join( ' ' );
 	// The layout of a tablet and of a phone: with the words of their rows, and only while each screen has its own.
-	const places = D.options.map( ( c ) => ( { key: Object.values( LAYOUT ).includes( c.key ) ? 'layout' : c.key, label: { layout_tablet: t( 'Tablet' ), layout_phone: t( 'Phone' ) }[ c.key ] || c.label, panel: c.panel, words: plain( [ c.label, c.panel, c.help ].join( ' ' ) ), tab: tabOf( c ), device: Object.keys( LAYOUT ).find( ( d ) => LAYOUT[ d ] === c.key ) } ) );
+	const places = D.options.map( ( c ) => ( { key: Object.values( LAYOUT ).includes( c.key ) ? 'layout' : c.key, label: { layout_tablet: t( 'Tablet' ), layout_phone: t( 'Phone' ) }[ c.key ] || c.label, panel: c.panel, words: plain( [ c.label, c.panel, c.help, Object.values( LAYOUT ).includes( c.key ) ? NAMES : '' ].join( ' ' ) ), tab: tabOf( c ), device: Object.keys( LAYOUT ).find( ( d ) => LAYOUT[ d ] === c.key ) } ) );
 	// The settings of a row, in Data: found too; the row of the cell chosen, or the first under the headings.
 	[ [ 'row_star', t( 'Make this row stand out' ) ], [ 'row_hide', t( 'Hide this row on the site' ) ] ].forEach( ( [ key, label ] ) => places.push( { key, label, panel: t( 'Row' ), words: plain( label + ' ' + t( 'Row' ) ), tab: 'data', row: true } ) );
+	D.layouts.filter( ( l ) => l.picks ).forEach( ( l ) => places.push( { key: 'picks', label: t( 'What visitors see' ), panel: options.layout.panel, words: plain( [ t( 'What visitors see' ), l.label, ...l.picks.map( ( p ) => p.label ) ].join( ' ' ) ), tab: 'style' } ) );
 	let results = [];
 	let chosen = 0;
 	const foundList = h( 'ul', { role: 'listbox', id: 'tsl-s-found', 'aria-label': t( 'Settings found' ) } );
@@ -2869,11 +3124,23 @@
 	const thisInAPage = pagesOf( ( D.tables || [] ).find( ( x ) => x.id === D.collection ) ).length > 0;
 	let stepsOn = ! stepsKept.off && ! inAPage;
 	const written = () => rows().flat().filter( ( x ) => String( x ).trim() ).length > 1;
+	const firstRows = JSON.stringify( S.data.rows );
+	/** The look of the table: everything in it but what is written, and what follows from it. */
+	const looksLike = () => JSON.stringify( Object.entries( S.data ).filter( ( [ k ] ) => ! [ 'rows', 'cols', 'spans' ].includes( k ) ) );
+	const firstLook = looksLike();
+	let makePage = false; // Create the page, asked from the first steps
+	if ( params.get( 'made' ) === 'example' ) {
+		stepsHere.example = 1;
+		keepSteps();
+	}
 	const STEPS = [
-		{ key: 'write', label: 'Write the table', help: 'Write in the cells, or paste them from a spreadsheet.', done: written, go: () => ( S.tab = 'data' ) },
+		{ key: 'write', label: stepsHere.example ? 'Make it yours' : 'Write the table', help: stepsHere.example ? 'Write your words over those of the example.' : 'Write in the cells, or paste them from a spreadsheet.', done: () => written() && ! stepsHere.example && ! exampleOf(), go: () => ( S.tab = 'data' ) },
 		{ key: 'design', label: 'Choose how it looks', help: 'In Design, the layout, and a quick style if you like.', done: () => !! stepsHere.design, go: () => ( S.tab = 'style' ) },
 		{ key: 'published', label: 'Publish', help: 'Your site changes when you choose Publish.', done: () => !! stepsHere.published, go: () => ( publishBtn.disabled ? null : publishBtn.click() ) },
-		{ key: 'page', label: 'Put it in a page', help: 'In Use it, create a page with this table, or add the block to a page you have.', done: () => thisInAPage, go: () => ( S.tab = 'use' ) },
+		{ key: 'page', label: 'Put it in a page', help: 'We make a draft page with it, for you to check.', done: () => thisInAPage, go: ( now ) => {
+			S.tab = 'use';
+			makePage = !! now;
+		} },
 	];
 	const stepsList = h( 'ol', { class: 'tsl-s-steps__list' } );
 	const stepsCount = h( 'span', { class: 'tsl-s-steps__count' } );
@@ -2892,13 +3159,24 @@
 		stepsBar, stepsNext, stepsMore );
 	let stepsSign = '';
 	/** A step taken: its tab opens, and the focus goes there (the first cell, for the first step). */
-	function takeStep( step ) {
-		step.go();
+	function takeStep( step, now ) {
+		if ( now && step.key === 'design' && S.tab === 'style' ) { // the look it has is fine
+			stepsHere.design = 1;
+			keepSteps();
+			updateSteps();
+			return;
+		}
+		step.go( now );
 		S.peek = false;
 		refresh( true );
 		panel.scrollTop = 0;
 		if ( step.key === 'write' ) {
 			focusCell( 0, 0 );
+			return;
+		}
+		if ( makePage ) {
+			makePage = false;
+			panel.querySelector( '.tsl-s-use .tsl-s-btn' ).click();
 			return;
 		}
 		const at = step.key === 'page' ? panel.querySelector( '.tsl-s-use .tsl-s-btn' ) : tabs.querySelector( '[aria-selected="true"]' );
@@ -2907,8 +3185,12 @@
 		}
 	}
 	function updateSteps() {
-		// What has been done since: Design looked at with words in the table; a version on the site.
-		if ( S.tab === 'style' && written() && ! stepsHere.design ) {
+		// What has been done since: words of one's own, a look chosen and not only looked at; a version on the site.
+		if ( stepsHere.example && JSON.stringify( S.data.rows ) !== firstRows ) {
+			delete stepsHere.example;
+			keepSteps();
+		}
+		if ( ! stepsHere.design && written() && looksLike() !== firstLook ) {
 			stepsHere.design = 1;
 			keepSteps();
 		}
@@ -2928,20 +3210,21 @@
 		if ( ! stepsOn ) {
 			return;
 		}
-		stepsCount.textContent = t( '%1$d of %2$d', count, STEPS.length );
+		stepsCount.textContent = t( '%1$d of %2$d', next ? STEPS.indexOf( next ) + 1 : count, STEPS.length ); // the step shown under it
 		stepsBar.firstChild.style.width = ( 100 * count / STEPS.length ) + '%';
 		stepsList.replaceChildren( ...STEPS.map( ( x, i ) => h( 'li', { class: done[ i ] ? 'is-done' : x === next ? 'is-next' : '' },
 			h( 'button', { type: 'button', class: 'tsl-s-steps__step', onclick: () => takeStep( x ) }, h( 'span', { class: 'tsl-s-steps__tick', 'aria-hidden': 'true' }, done[ i ] ? icon( 'check' ) : String( i + 1 ) ), h( 'span', { text: t( x.label ) } ),
 				done[ i ] ? h( 'span', { class: 'screen-reader-text', text: t( 'Done' ) } ) : null )
 		) ) );
 		const had = stepsBox.contains( document.activeElement ); // a step taken from here: the focus stays here
-		stepsNext.replaceChildren( ...[ next ? h( 'p', {}, h( 'strong', { text: t( next.label ) } ), ' ', h( 'span', { class: 'tsl-s-help', text: t( next.help ) } ) ) : h( 'p', { text: t( 'Done: this table is on your site.' ) } ),
-			next ? btn( t( next.key === 'published' ? 'Publish' : 'Go there' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: () => takeStep( next ) } ) : null ].filter( Boolean ) ); // a null would be written as "null"
+		stepsNext.replaceChildren( ...[ next ? h( 'p', {}, h( 'strong', { text: t( next.label ) } ), ' ', h( 'span', { class: 'tsl-s-help', text: t( next.help ) } ) ) : h( 'p', { text: t( 'Done: this table is in a page.' ) } ),
+			next ? btn( t( next.key === 'published' ? 'Publish' : next.key === 'page' ? 'Create the page' : next.key === 'design' && S.tab === 'style' ? 'Keep this look' : 'Go there' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: () => takeStep( next, true ) } ) : null ].filter( Boolean ) ); // a null would be written as "null"
 		if ( had && ! document.querySelector( 'dialog[open]' ) && document.activeElement === document.body ) {
 			( stepsNext.querySelector( 'button' ) || stepsBox.querySelector( '.tsl-s-steps__off' ) ).focus( { preventScroll: true } );
 		}
 	}
 	onStatus = updateSteps;
+	waiting = () => stepsOn && live && ! inAPage;
 	/** Once, for who opens a table for the first time: what the four steps are. */
 	function welcome() {
 		stepsKept.welcomed = true;
@@ -2950,16 +3233,18 @@
 			h( 'p', { text: t( 'Four steps, and your table is on your site:' ) } ),
 			h( 'ol', { class: 'tsl-s-welcome' }, STEPS.map( ( x ) => h( 'li', {}, h( 'strong', { text: t( x.label ) } ), h( 'span', { class: 'tsl-s-help', text: t( x.help ) } ) ) ) ),
 			h( 'p', { class: 'tsl-s-help' }, t( 'The first steps stay at the top of the options, and tick themselves as you go.' ) + ' ', h( 'a', { href: 'https://taselo.com/docs/tables', target: '_blank', rel: 'noopener', text: t( 'Read the guide' ) } ) ),
-		], null, t( 'Start: write the table' ) );
+		], null, t( stepsHere.example ? 'Start: make it yours' : 'Start: write the table' ) );
 		box.classList.add( 'tsl-s-ask--welcome' );
 		box.querySelector( '[type="submit"]' ).focus(); // the first thing to do, not the cross: no ring where nothing was pressed
 		box.addEventListener( 'close', () => focusCell( 0, 0 ) );
+		return box;
 	}
 	/** In Use it: the guide, and the steps again for who hid them. */
 	function helpBox() {
 		return h( 'div', { class: 'tsl-s-plain tsl-s-helpbox' },
 			h( 'h3', { text: t( 'Help' ) } ),
 			h( 'a', { class: 'tsl-s-link', href: 'https://taselo.com/docs/tables', target: '_blank', rel: 'noopener', text: t( 'Read the guide' ) } ),
+			howTo.choice(),
 			stepsOn ? null : btn( t( 'Show the first steps' ), { class: 'tsl-s-link', onclick: () => {
 				stepsKept.off = false;
 				keepSteps();
@@ -2990,7 +3275,12 @@
 		}
 		watchers.forEach( ( fn ) => fn() );
 		drawGrid( all );
-		emptyHint.hidden = rows().flat().some( ( x ) => String( x ).trim() );
+		emptyHint.hidden = ! isBlank();
+		const example = exampleOf();
+		exampleHint.hidden = ! example;
+		if ( example ) {
+			exampleSays.textContent = t( 'This is an example for %s: write your words over it.', groupOf( example.key ).label );
+		}
 		drawCheck();
 		updateSteps();
 		undoBtn.disabled = ! past.length;
@@ -3024,12 +3314,17 @@
 	status( 'saved' );
 	device( 'computer' );
 	refresh( true );
+	const isNew = params.get( 'made' );
 	if ( params.has( 'made' ) ) {
 		params.delete( 'made' );
 		history.replaceState( null, '', location.pathname + '?' + params );
 		focusCell( 0, 0 );
 	}
+	// A table with nothing of one's own in it yet: the guide of its layout, once the welcome is closed.
+	const guideFirst = () => ( isBlank() || isNew === 'example' ) && howTo.chosen();
 	if ( stepsOn && ! stepsKept.welcomed ) {
-		welcome();
+		welcome().addEventListener( 'close', guideFirst );
+	} else {
+		guideFirst();
 	}
 } )();

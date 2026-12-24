@@ -175,6 +175,8 @@ final class Block {
 			'Audio'        => __( 'Audio', 'taselo-tables' ),
 			'Zoom in'      => __( 'Zoom in', 'taselo-tables' ),
 			'Zoom out'     => __( 'Zoom out', 'taselo-tables' ),
+			'Full screen'                 => __( 'Full screen', 'taselo-tables' ),
+			'Exit full screen'            => __( 'Exit full screen', 'taselo-tables' ),
 			'Play slideshow'              => __( 'Play slideshow', 'taselo-tables' ),
 			'Pause slideshow'             => __( 'Pause slideshow', 'taselo-tables' ),
 			'Copy the link to this photo' => __( 'Copy the link to this photo', 'taselo-tables' ),

@@ -121,7 +121,7 @@
 	text-decoration: none;
 	white-space: nowrap;
 }
-.tsl-tab .tsl-tab__table.tsl-tab__table td a.tsl-tab__btn { text-decoration: none; } /* some themes underline every link of the page */
+.tsl-tab a.tsl-tab__btn { text-decoration: none !important; } /* some themes, as OceanWP, underline every link of the page */
 .tsl-tab .tsl-tab__btn:hover { filter: brightness(0.93); color: var(--tab-on); }
 
 /* Cells that dress by themselves (Cells::tidy): numbers in line, the unit quieter, prices firmer,
@@ -504,3 +504,5 @@ th[aria-sort="descending"] > .tsl-tab__sort::after { clip-path: polygon(0 30%, 1
 .tsl-tab-edit:hover { background: #2a2a2a; }
 .tsl-tab-edit:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px #111; }
 @media print { .tsl-tab-edit { display: none; } }
+/* The dot between short words (Cards, List, Timeline), left at the end of a line: not shown (tsl-tables.js: dots). */
+.tsl-tab__table tbody td.is-line-end::after { visibility: hidden; }

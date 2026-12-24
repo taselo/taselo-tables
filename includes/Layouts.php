@@ -9,6 +9,9 @@
  * A layout may say which one it becomes where it is wider than its place: 'narrow' => key. The page then puts
  * .is-narrow on the table (tsl-tables.js: reshape) and the rules of that layout are used.
  *
+ * A layout may be a style of another one: 'of' => key, 'style' => its name there. It keeps its folder, its rules and
+ * its key, which is what a table, a block or a shortcode names; the panel shows it under that layout, as a choice.
+ *
  * A table has one layout for each screen, so the rules of each layout are made for the three screens here.
  *
  * @package Taselo\Tables
@@ -27,7 +30,7 @@ final class Layouts {
 		'phone'    => '(max-width:600px)',
 	);
 
-	/** @return array<string, array{label: string, text: string, css: string|array<string, string>, narrow?: string}> */
+	/** @return array<string, array{label: string, text: string, css: string|array<string, string>, narrow?: string, of?: string, style?: string}> */
 	public static function all(): array {
 		static $all = null;
 		if ( null === $all ) {
@@ -42,9 +45,20 @@ final class Layouts {
 		return $all;
 	}
 
-	/** @return array<string, string> */
+	/** The names, each style after the layout it is of. @return array<string, string> */
 	public static function labels(): array {
-		return array_map( static fn( array $l ): string => (string) $l['label'], self::all() );
+		$out = array();
+		foreach ( self::all() as $key => $layout ) {
+			if ( ! isset( self::all()[ $layout['of'] ?? '' ] ) ) {
+				$out[ $key ] = (string) $layout['label'];
+				foreach ( self::all() as $style => $other ) {
+					if ( ( $other['of'] ?? '' ) === $key ) {
+						$out[ $style ] = (string) $other['label'];
+					}
+				}
+			}
+		}
+		return $out;
 	}
 
 	/** The rules of every layout on every screen. */

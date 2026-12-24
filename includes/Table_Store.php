@@ -144,8 +144,10 @@ final class Table_Store extends Framework\Store {
 		return (int) get_post_meta( $this->number( $id ), self::REV, true );
 	}
 
+	/** What the block says it takes from here: what the site shows, not the changes still to publish. */
 	public function looks( string $id ): array {
-		return (array) ( $this->info( $id )['look'] ?? array() );
+		$info = $this->info( $id );
+		return ! empty( $info['draft'] ) ? $this->data( $id ) : (array) ( $info['look'] ?? array() );
 	}
 
 	public function envelope( ?string $id = null, ?array $data = null ): array {

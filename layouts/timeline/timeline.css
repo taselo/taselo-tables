@@ -6,7 +6,7 @@
 .tsl-here .tsl-tab__box { overflow: visible; border-radius: 0; container-type: inline-size; }
 .tsl-here.tsl-tab--fit { width: auto; }
 .tsl-here.tsl-tab--high .tsl-tab__box { overflow: auto; }
-.tsl-here .tsl-tab__table { --side: 30px; --date: 146px; --gap: 60px; --end: 118px; --room: 26px; --at: calc(var(--side) + var(--date) + var(--gap) / 2); display: block; width: auto; }
+.tsl-here .tsl-tab__table { --side: 30px; --edge: 30px; --date: 146px; --gap: 60px; --end: 118px; --room: 26px; --at: calc(var(--side) + var(--date) + var(--gap) / 2); display: block; width: auto; }
 .tsl-here[data-density="compact"] .tsl-tab__table { --room: 16px; }
 .tsl-here[data-density="roomy"] .tsl-tab__table { --room: 34px; }
 .tsl-here .tsl-tab__table:not(:has(tbody .is-when)) { --date: 0px; --gap: 48px; --side: 4px; }
@@ -14,7 +14,7 @@
 .tsl-here .tsl-tab__table :is(caption, tbody, tfoot) { display: block; }
 .tsl-here .tsl-tab__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* A moment. */
-.tsl-here .tsl-tab__table :is(tbody, tfoot) tr { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; box-sizing: border-box; min-height: calc(var(--room) * 2 + 5.4em); padding-block: var(--room); padding-inline: calc(var(--side) + var(--date) + var(--gap)) calc(var(--side) + var(--end)); border: 0; border-radius: var(--tab-radius); background: none; clip-path: none; box-shadow: none; }
+.tsl-here .tsl-tab__table :is(tbody, tfoot) tr { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; box-sizing: border-box; min-height: calc(var(--room) * 2 + 5.4em); padding-block: var(--room); padding-inline: calc(var(--side) + var(--date) + var(--gap)) calc(var(--edge) + var(--end)); border: 0; border-radius: var(--tab-radius); background: none; clip-path: none; box-shadow: none; }
 .tsl-here .tsl-tab__table:not(:has(tbody .is-when)) tr { min-height: 0; }
 .tsl-here .tsl-tab__table :is(tbody, tfoot) tr[hidden] { display: none; }
 /* The line, and its dot. */
@@ -40,7 +40,7 @@
 .tsl-here .tsl-tab__table tbody tr > td.is-long { flex-basis: 100%; }
 .tsl-here .tsl-tab__table tbody tr > td.is-long + td { margin-block-start: 2px; }
 /* The price, at the end. */
-.tsl-here .tsl-tab__table tbody tr > td.is-lead { position: absolute; inset-block-start: 50%; inset-inline-end: var(--side); max-width: calc(var(--end) - 12px); transform: translateY(-50%); color: inherit; font-size: 1.3em; font-weight: 600; line-height: 1.2; text-align: end !important; white-space: normal; }
+.tsl-here .tsl-tab__table tbody tr > td.is-lead { position: absolute; inset-block-start: 50%; inset-inline-end: var(--edge); max-width: calc(var(--end) - 12px); transform: translateY(-50%); color: inherit; font-size: 1.3em; font-weight: 600; line-height: 1.2; text-align: end !important; white-space: normal; }
 .tsl-here .tsl-tab__table tbody tr > td.is-lead > span { font-weight: inherit; }
 /* Words that say "Sold out": over the name. */
 .tsl-here .tsl-tab__table tbody tr > :not(.is-when) > span:has(.tsl-tab__flag) { display: flex; flex-direction: column-reverse; align-items: flex-start; }
@@ -73,7 +73,7 @@
 .tsl-here .tsl-tab__table tbody tr:not(.is-next, .is-featured) > td:has(.tsl-tab__label) { color: var(--tab-ink, inherit); }
 /* A narrow place: smaller, the date at the top, the price under the words. */
 @container (max-width: 600px) {
-	.tsl-here .tsl-tab__table:nth-child(n) { --side: 16px; --date: 72px; --gap: 38px; --end: 0px; --room: 20px; }
+	.tsl-here .tsl-tab__table:nth-child(n) { --side: 16px; --edge: 16px; --date: 72px; --gap: 38px; --end: 0px; --room: 20px; }
 	.tsl-here .tsl-tab__table:not(:has(tbody .is-when)) { --side: 2px; --date: 0px; --gap: 36px; }
 	.tsl-here .tsl-tab__table :is(tbody, tfoot) tr { align-content: flex-start; min-height: calc(var(--room) * 2 + 4.6em); }
 	.tsl-here .tsl-tab__table tbody tr:nth-child(1 of :not([hidden])):not(.is-band)::before { inset-block-start: calc(var(--room) + 12px); }

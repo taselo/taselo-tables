@@ -1,10 +1,10 @@
-=== Taselo Tables – Responsive Tables, Price Lists & Size Charts ===
+=== Taselo Tables – Responsive Tables, Pricing Tables & Price Lists ===
 Contributors: taselo
-Tags: table, responsive table, price list, size chart, table builder
+Tags: table, responsive table, pricing table, price list, size chart
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,28 +14,26 @@ Every table on every screen. Write it like a spreadsheet, choose a layout, and s
 
 Taselo Tables is a table builder for tables that people can read on a phone. You write the table like a spreadsheet and choose a layout: the same one fits the computer, the tablet and the phone by itself. The preview is your real site, at the real width of each screen.
 
-For price lists, size charts and size guides, opening hours and product details: an example of each is ready to change.
+For price lists, size charts and size guides, opening hours and product details, with an example of each ready to change, and for pricing tables that compare your plans.
 
-https://www.youtube.com/watch?v=sadrd4ZV4kw
+https://www.youtube.com/watch?v=2zdGFxMluOE
 
 The first time, four steps take you from a new table to a page that shows it, and tick themselves as you go.
 
-https://www.youtube.com/watch?v=UVeKEePx-KU
+https://www.youtube.com/watch?v=OLo9PleCpZg
 
-**Eight layouts, on every screen**
+**Six layouts, on every screen**
 
-* **Table**: the table as you write it, with the name and the price larger and room between the rows.
-* **Scroll**: it goes sideways under the finger, and its first column stays, in your colour.
-* **Flip**: the headings go down the side and stay, and each row becomes a column, with its name large at the top. A click on a column puts it in your colour.
+* **Table**: the table as you write it, with the name and the price larger and room between the rows. Or with its first column in your colour: it stays, and the rest goes sideways under the finger.
+* **Side by side**: the headings go down the side and stay, and each row becomes a column, with its name large at the top. A click on a column puts it in your colour.
 * **Cards**: each row becomes a card: a large picture, the name and the price, the rest in a quiet line under them.
-* **List**: each row is a line, as in booking apps: the picture, the name with the rest under it, the price at the end.
+* **List**: each row is a line, as in booking apps: the picture, the name with the rest under it, the price at the end. Or rows that open: some columns stay, and a touch on a row opens the rest under it.
 * **Timeline**: each row is a moment on a line, with its day in large numbers: events, courses, the story of the shop. The next date to come stands out by itself.
-* **Fold**: some columns stay, and a touch on a row opens the rest under it.
-* **Pricing**: each column becomes a plan, and the one you recommend is in your colour. On a phone it comes first, and the others follow.
+* **Pricing**: a pricing table, where each column becomes a plan, and the one you recommend is in your colour. On a phone it comes first, and the others follow.
 
 There are no fields to fill in: each layout reads your columns by itself, and under its name the panel says what it took, such as the title, the picture and the price of each card. A column can also be hidden on a computer, a tablet or a phone.
 
-Every layout looks finished as soon as you choose it. To change its look, each has at least three quick styles, drawn with the words of your own table: one click sets the lines, the colours and the corners, and you can change anything after. Twenty-five in all, and My styles keeps yours. Your colours, in every layout, takes the colours of your site, chosen once in Settings for tables and galleries alike.
+Every layout looks finished as soon as you choose it. To change its look, each has at least three quick styles, drawn with the words of your own table: one click sets the lines, the colours and the corners, and you can change anything after. Twenty-five in all, and My styles keeps yours. Your colours, in every layout, takes the colours of your site, chosen once in Taselo → Hub for all your Taselo plugins.
 
 **Write it like a spreadsheet**
 
@@ -56,7 +54,7 @@ Every layout looks finished as soon as you choose it. To change its look, each h
 * Icons in the words: telephone, email, place, time, delivery, payment and more, in the colour of the text.
 * The shortcode of another plugin in a cell, for example the Buy button of a WooCommerce product.
 
-https://www.youtube.com/watch?v=OSoY-a83BnU
+https://www.youtube.com/watch?v=0PHtVPwogWM
 
 **For your visitors**
 
@@ -93,7 +91,7 @@ The tables are real HTML tables, readable by screen readers and search engines, 
 
 **More from Taselo**
 
-Taselo makes small plugins for small businesses. Each one does one job well, with the same simple panel, and they work well together. Your site's colours, chosen once in Settings, go to your tables and your galleries alike.
+Taselo makes small plugins for small businesses. Each one does one job well, with the same simple panel, and they work well together. Your site's colours, chosen once in Taselo → Hub, go to your tables and your galleries alike.
 
 * [Taselo Gallery](https://wordpress.org/plugins/taselo-gallery/) – photo and video galleries with no gaps, in nine layouts, with a fast lightbox.
 
@@ -115,7 +113,7 @@ YouTube: [terms](https://www.youtube.com/t/terms), [privacy](https://policies.go
 
 1. Install and activate the plugin.
 2. Open Taselo → Tables and create a table.
-3. Choose Publish, then add the Taselo Tables block to a page.
+3. Choose Publish, then Create the page: the plugin makes a draft page with your table. Or add the Taselo Tables block to a page you have.
 
 == Frequently Asked Questions ==
 
@@ -129,7 +127,7 @@ Yes, from TablePress, Ninja Tables and wpDataTables (those of wpDataTables for a
 
 = Which columns does each layout use? =
 
-Cards takes the first column as the title of each card, a column of pictures as its picture and a column of prices as its price; Fold keeps the first columns and opens the others; Pricing makes each column a plan. Under the layout, the panel says what it took from your table. The whole guide is at [taselo.com/docs/tables](https://taselo.com/docs/tables).
+Cards takes the first column as the title of each card, a column of pictures as its picture and a column of prices as its price; List with rows that open keeps the first columns and opens the others; Pricing makes each column a plan. Under the layout, the panel says what it took from your table. The whole guide is at [taselo.com/docs/tables](https://taselo.com/docs/tables).
 
 = Does it work with Elementor or another page builder? =
 
@@ -146,19 +144,40 @@ Our JavaScript and CSS files are minified one by one, under the same names, with
 == Screenshots ==
 
 1. The same table, in the same layout, on a computer and on a phone.
-2. Eight layouts: here a list with pictures and a timeline of events.
+2. Six layouts: here a list with pictures and a timeline of events.
 3. Write the cells like a spreadsheet, with sums and other formulas.
 4. The layout, what it takes from your table, and a quick style to start from, with the real result beside it.
 5. On a phone: a timeline, plans and a price list.
 6. Tabs for each group of rows, and a row that stands out.
 7. Plans, side by side.
 8. From a link: paste the address of a Google Sheet, an Excel or a CSV file, and the table is copied from it.
-9. Three more layouts, here on a phone: Fold, Flip and Scroll.
+9. On a phone: a list with rows that open, rows side by side, and a table whose first column stays.
 10. Rows in groups: each value of a column becomes a title with its rows under it.
 11. A click on a picture in a cell shows it as large as the screen.
 12. Search and filters: visitors keep only the rows they need.
 
 == Changelog ==
+
+= 1.3.0 =
+* A guide for each layout: the first time you choose one, a few steps show on the panel where each thing goes. Under the layout, a line says how it is filled, and Show me how starts the guide again. In Use it you can stop them from starting by themselves.
+* An example for each layout: a table with nothing in it yet shows the layout already filled, to write over. What you have written is never touched, and Undo takes the example away.
+* Six layouts instead of eight, with the choice inside. Table is plain or with its first column in colour (before, Scroll); List has everything in sight or rows that open (before, Fold); Flip is now called Side by side. Tables, blocks and shortcodes you already have stay as they are.
+* The first time: choose an example, write your words over it, publish, and Create the page makes a draft page with the table, ready to check.
+* A new example, Pricing plans, opens in the Pricing layout.
+* A table wider than its place has a button to keep it a table, going sideways, instead of cards.
+* The colours of your site are chosen once, in Taselo → Hub, for every Taselo plugin.
+* Settings are in clear groups, and closing the window asks before losing a change.
+* Shorter descriptions in the panel.
+* Cards with pictures: the quick styles Shop and Labels have their own look. Before, they were almost the same as Simple.
+* Fixed: with the theme OceanWP, buttons in a table were underlined.
+* Fixed: the address of a table that is in the trash opened another table. Now it opens the trash, where you can restore it.
+
+= 1.2.1 =
+* Fixed: in Quick styles only the style in use is marked. Two could be marked together when the colours of your site are those of another style.
+* Fixed: Cards, List and Timeline no longer leave a dot at the end of a line.
+* Fixed: Timeline without dates keeps its room between the price and the edge.
+* Fixed: the block says the style your site shows, not that of a draft still to publish.
+* Panel: clearer on a phone.
 
 = 1.2.0 =
 * New look: the eight layouts are drawn again, to look finished as soon as you choose them. Larger names and prices, more room, soft rounded grounds, one deep green as the first colour. Your own colours, lines and corners work as before.

@@ -48,6 +48,13 @@
 .tsl-t-start > b { padding: 10px 12px; border-top: 1px solid var(--tsl-line); font-weight: 600; }
 .tsl-t-start .tsl-t-peek { padding: 8px; background: var(--tsl-soft); font-size: 9px; }
 .tsl-t-start .tsl-t-peek > span { min-height: 18px; padding: 3px 4px; }
+.tsl-t-first { padding: 8px 0 24px; }
+.tsl-editor .tsl-t-first h2 { margin: 0; color: var(--tsl-ink); font-size: 26px; font-weight: 700; line-height: 1.2; }
+.tsl-editor .tsl-t-first p { margin: 8px 0 0; color: var(--tsl-muted); font-size: 15px; }
+.tsl-t-first .tsl-t-starts { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; margin-top: 24px; }
+.tsl-editor .tsl-t-first .tsl-t-start { grid-template-rows: 168px auto; font-size: 15px; }
+.tsl-t-first .tsl-t-start .tsl-t-peek { padding: 14px; font-size: 12px; }
+.tsl-t-first .tsl-t-start .tsl-t-peek > span { min-height: 24px; padding: 5px 7px; }
 .tsl-t-start__icon { display: grid; place-items: center; background: var(--tsl-soft); color: var(--tsl-muted); }
 .tsl-t-list { margin: 0; padding: 0; list-style: none; }
 .tsl-t-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--tsl-line); }
@@ -57,6 +64,7 @@
 
 /* The spreadsheet, in place of the preview */
 .tsl-t-sheet { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; background: var(--tsl-card); }
+.tsl-s-stage.is-split .tsl-t-sheet { border-bottom: 1px solid var(--tsl-line-strong); }
 .tsl-t-tools,
 .tsl-t-back { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--tsl-line); }
 .tsl-t-back { position: absolute; inset: 0 0 auto; z-index: 3; justify-content: flex-end; border: 0; pointer-events: none; }
@@ -66,6 +74,8 @@
 .tsl-t-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .tsl-t-empty { max-width: 34em; margin: 16px; color: var(--tsl-muted); font-size: 13px; line-height: 1.5; }
 .tsl-t-empty[hidden] { display: none; }
+.tsl-t-example { display: flex; align-items: center; gap: 12px; max-width: none; }
+.tsl-t-example .tsl-s-btn { flex: none; }
 .tsl-t-grid { border-collapse: separate; border-spacing: 0; color: var(--tsl-ink); }
 .tsl-t-grid td { padding: 0; border: 0 solid var(--tsl-line); border-inline-end-width: 1px; border-block-end-width: 1px; vertical-align: top; background: var(--tsl-card); cursor: text; }
 .tsl-t-grid :is(.tsl-t-top, .tsl-t-side, .tsl-t-corner) { position: sticky; z-index: 1; background: var(--tsl-soft); cursor: default; }
@@ -335,5 +345,14 @@
 .tsl-editor .tsl-t-uses { margin: 12px 0 18px; }
 .tsl-editor .tsl-t-uses b { color: var(--tsl-ink, inherit); font-weight: 600; }
 /* What the layout takes from the table: each piece on one line, the lines even. */
+.tsl-editor .tsl-t-kinds { margin-block: 14px 18px; }
 .tsl-t-uses { text-wrap: pretty; }
 .tsl-t-uses__one { display: inline-block; max-width: 100%; }
+/* The options an add-on gives to a layout, under it: apart, as in the other groups. */
+.tsl-editor [data-control="layout"] > .tsl-s-fold__in > .tsl-s-field { margin-block-start: 18px; }
+/* What a layout shows of the table: a line of chips for each part. */
+.tsl-t-picks__part { display: grid; gap: 8px; margin-block: 8px 12px; }
+.tsl-t-picks__name { color: var(--tsl-muted); font-size: 13px; }
+.tsl-t-picks .tsl-t-chips { gap: 6px; }
+/* The guide at the top of Data: apart from the settings of the cell under it. */
+.tsl-editor .tsl-s-panel > .tsl-s-how:first-child { margin-block: 0 22px; padding-block-end: 18px; border-block-end: 1px solid var(--tsl-line); }

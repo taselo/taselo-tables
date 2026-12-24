@@ -316,7 +316,7 @@ final class Editor {
 					'items' => array(
 						__( 'Tables and rows without limits', 'taselo-tables' ),
 						__( 'Write them like a spreadsheet; paste from Excel, or open an .xlsx or a CSV file', 'taselo-tables' ),
-						__( 'Eight layouts for every screen: Table, Scroll, Flip, Cards, List, Timeline, Fold and Pricing', 'taselo-tables' ),
+						__( 'Six layouts for every screen: Table, Side by side, Cards, List, Timeline and Pricing', 'taselo-tables' ),
 						__( 'Joined cells, colours, labels, ticks, stars and a row of totals', 'taselo-tables' ),
 						__( 'Order, search, menus to filter, and pages', 'taselo-tables' ),
 						__( 'Pictures, links and buttons in the cells', 'taselo-tables' ),
@@ -333,18 +333,21 @@ final class Editor {
 
 	/** Everything the panel needs, sent with the page. */
 	public function data( string $collection ): array {
-		$home    = '' === $collection || ! isset( $_GET['collection'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation only.
+		$asked   = isset( $_GET['collection'] ) ? sanitize_key( wp_unslash( $_GET['collection'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation only.
+		$lost    = '' !== $asked && $asked !== $collection; // in the trash or deleted: the list, never another table in its place
+		$home    = '' === $collection || $lost || ! isset( $_GET['collection'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation only.
 		$store  = $this->plugin->store();
 		$info   = '' !== $collection ? $store->info( $collection ) : array();
 		$layouts = array();
 		foreach ( Layouts::all() as $key => $layout ) {
-			$layouts[] = array( 'key' => $key, 'label' => $layout['label'], 'text' => $layout['text'], 'family' => (string) ( $layout['family'] ?? '' ), 'art' => (string) ( $layout['art'] ?? '' ), 'looks' => Plugin::looks_of( $layout ) ); // art: its drawing, for a layout of an add-on
+			$layouts[] = array( 'key' => $key, 'label' => $layout['label'], 'text' => $layout['text'], 'family' => (string) ( $layout['family'] ?? '' ), 'of' => (string) ( $layout['of'] ?? '' ), 'style' => (string) ( $layout['style'] ?? '' ), 'art' => (string) ( $layout['art'] ?? '' ), 'looks' => Plugin::looks_of( $layout ), 'fill' => (string) ( $layout['fill'] ?? '' ), 'guide' => array_values( (array) ( $layout['guide'] ?? array() ) ), 'example' => $layout['example'] ?? null, 'examples' => $layout['examples'] ?? null, 'picks' => $layout['picks'] ?? null ); // art: its drawing, for a layout of an add-on; fill, guide, example: how it is filled; examples: one for each value of an option (by); picks: what of the table it shows, to choose
 		}
 		$tables  = $this->tables();
 		$data = array(
 			'collection' => $collection,
 			'name'       => '' !== $collection ? $store->name( $collection ) : '',
 			'home'       => $home,
+			'lost'       => $lost ? $asked : '',
 			'data'       => $this->plugin->clean( '' !== $collection ? $store->draft( $collection ) : array() ),
 			'rev'        => '' !== $collection ? $store->rev( $collection ) : 0,
 			'draft'      => (bool) ( $info['draft'] ?? false ),
@@ -362,7 +365,7 @@ final class Editor {
 			'icons'      => Cells::ICONS,
 			'styleKeys'  => Plugin::style_keys(),
 			'when'       => Cells::when_pattern(), // the dates of Timeline, in the language of the site, as the page reads them
-			'yours'      => self::yours(), // the colours of the site, chosen in Settings, as a quick style
+			'yours'      => self::yours(), // the colours of the site, chosen in the Hub, as a quick style
 			// The words of the quick styles' drawings while the table is still empty: a price list, and plans for Pricing.
 			'sample'     => array(
 				'rows'  => array(
@@ -450,7 +453,7 @@ final class Editor {
 		return array(
 			'key'    => 'yours',
 			'label'  => __( 'Your colours', 'taselo-tables' ),
-			'title'  => __( 'The colours of your site, chosen in Settings', 'taselo-tables' ),
+			'title'  => __( 'The colours of your site, chosen in the Hub', 'taselo-tables' ),
 			'values' => (object) $values,
 		);
 	}
