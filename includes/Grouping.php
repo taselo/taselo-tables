@@ -93,6 +93,18 @@ final class Grouping {
 				}
 			}
 		}
+		// The word of the last row ("Total") goes to the next column when the rows are grouped by its own, which does not show.
+		if ( $by > -1 && $bot < count( $rows ) && '' !== trim( (string) ( $rows[ $bot ][ $by ] ?? '' ) ) && ! array_filter( $spans, static fn( array $s ): bool => $s[0] <= $bot && $bot < $s[0] + $s[2] ) ) {
+			for ( $c = 0; $c < $wide; $c++ ) {
+				if ( $c !== $by && count( (array) ( $cols[ $c ]['hide'] ?? array() ) ) < 3 ) {
+					if ( '' === trim( (string) $rows[ $bot ][ $c ] ) && '' === (string) ( $cols[ $c ]['total'] ?? '' ) ) {
+						$rows[ $bot ][ $c ]  = $rows[ $bot ][ $by ];
+						$rows[ $bot ][ $by ] = '';
+					}
+					break;
+				}
+			}
+		}
 		$foot = $bot < count( $rows ) ? $rows[ $bot ] : array();
 
 		/* The rows again, in their new places. */

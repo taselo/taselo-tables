@@ -735,7 +735,7 @@ final class Plugin extends Framework\Plugin {
 		}
 
 		/* A cell: its class, its colours, and how many it takes the place of. */
-		$open = static function ( string $tag, int $r, int $c, string $cell, bool $in_head = false ) use ( $paint, $cols, $owner, $painted, $kind, $photo, $price, $name, $lead, $gone, $when ): string {
+		$open = static function ( string $tag, int $r, int $c, string $cell, bool $in_head = false ) use ( $paint, $cols, $owner, $painted, $kind, $photo, $price, $name, $lead, $gone, $when, $wide ): string {
 			$col  = $cols[ $c ] ?? array();
 			$how  = $painted( $r, $c );
 			$list = array( array( 'center' => 'is-center', 'end' => 'is-end' )[ $how['align'] ?? $col['align'] ?? '' ] ?? '' );
@@ -750,7 +750,9 @@ final class Plugin extends Framework\Plugin {
 					$list[] = 'is-short'; // a price, a time: on one line
 				}
 			}
-			$list = array_merge( $list, $kind[ $c ] );
+			// A title as wide as the table shows also when its own column does not (the rows are grouped by the first one).
+			$title = ! $in_head && $wide > 1 && 0 === $c && ( $owner[ $r ][ $c ][3] ?? 0 ) === $wide;
+			$list  = array_merge( $list, $title ? array() : $kind[ $c ] );
 			if ( ! $in_head ) {
 				if ( Cells::is_price( $cell ) ) {
 					$list[] = 'is-price';

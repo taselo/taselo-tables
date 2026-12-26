@@ -4,7 +4,7 @@ Tags: table, responsive table, pricing table, price list, size chart
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -158,25 +158,13 @@ Our JavaScript and CSS files are minified one by one, under the same names, with
 
 == Changelog ==
 
-= 1.3.1 =
-* Fixed: a formula with a result too large to write stopped the panel and the page. Now the cell says it cannot be worked out, and a total over it no longer shows a wrong number.
-* Fixed: with hundreds of rows, search, filters and sorting could stop Safari for several seconds. Now they are quick.
-* Fixed: when WordPress could not save a table, the panel said it was saved. Now it says so, and what was there stays.
-* Fixed: sorting reads dates written in words, times with AM and PM and prices together with Free, on the site and in the panel.
-* Fixed: rows added from a file go into the totals under them, and the Row button, Enter and Tab add a row above the last one that closes the table.
-* Fixed: moving a row or a column inside joined cells no longer hides their words. Rows in groups work with a column of joined cells.
-* Fixed: CSV files with commas in the words, text files saved by Excel as Unicode, and Excel numbers of more than 12 digits are read right.
-* Better: tables copied from TablePress keep their joined cells, their last row and what is hidden; those from Ninja Tables keep their joined cells. No more limit of 5,000 rows when copying.
-* Better: a page loads the styles of the layouts it uses, not of all of them: a quarter of before, or less.
-* Better: the search suggests the right word when two letters are swapped, as in yoag, and screen readers hear the page and the number of rows found.
-* Better: a table made with an add-on keeps its layout and options while the add-on is off, also when you change and publish it.
-* Fixed: Pricing with headings that stay on top keeps its cards whole, and Timeline fits the phone with very long words and prices.
-* Fixed: on paper, the last row with the totals comes once, at the end, and no longer at the foot of every sheet.
-* Better: the box of the guide no longer covers the tabs of the panel, the tabs stay in place on tablets, and the preview in the block editor loads once.
+= 1.3.2 =
+* Fixed: with the rows in groups by the first column, the title of each group did not show. Now it does.
+* Fixed: in the same tables, the word of the last row, such as Total, shows beside its numbers.
 
 The earlier versions are in changelog.txt, in the folder of the plugin.
 
 == Upgrade Notice ==
 
-= 1.3.1 =
-Fixes a formula that could stop a page, slow search and sorting in Safari on long tables, and saves that failed without a word. Lighter pages.
+= 1.3.2 =
+The titles of groups show again when the rows are grouped by the first column.
