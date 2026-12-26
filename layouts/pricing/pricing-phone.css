@@ -10,6 +10,8 @@
 .tsl-here .tsl-tab__table tr > * { display: block; width: auto !important; padding: var(--line) 24px; border: 0 !important; background: var(--tab-soft); text-align: start; white-space: normal; }
 .tsl-here .tsl-tab__table thead tr > th { position: static; margin-block-start: 14px; padding-block: 26px 0; border-radius: var(--tab-radius) var(--tab-radius) 0 0; color: inherit; font-size: 1.25em; letter-spacing: -0.015em; line-height: 1.25; }
 .tsl-here[data-head="filled"] .tsl-tab__table thead tr > th:not(.is-painted) { padding-block: 16px; background: var(--tab-fill); color: var(--tab-on); }
+/* Headings that would stay in sight: here each is the top of its card, in the colour of the card. */
+.tsl-here[data-sticky]:not([data-head="filled"], [data-lines="grid"]) .tsl-tab__table thead tr > th:not(.is-star, .is-painted) { background-color: var(--tab-soft); }
 .tsl-here .tsl-tab__table.tsl-tab__table tbody tr > :not(.is-painted) { background-image: none; }
 .tsl-here .tsl-tab__table thead tr > .is-covered { display: none; }
 .tsl-here .tsl-tab__table :is(tbody, tfoot) tr > td { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; font-weight: 600; }
@@ -22,7 +24,7 @@
 .tsl-here .tsl-tab__table tr[hidden] > *, .tsl-here .tsl-tab__table tbody tr.is-band > * { display: none !important; }
 .tsl-here[data-rowhead] .tsl-tab__table thead tr > :first-child, .tsl-here[data-rowhead] .tsl-tab__table tr > th[scope="row"] { display: none !important; }
 .tsl-here .tsl-tab__table:not(:has(thead)) tbody tr:first-child > * { margin-block-start: 14px; padding-block-start: 26px; border-radius: var(--tab-radius) var(--tab-radius) 0 0; }
-.tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:last-child > * { padding-block-end: 24px; border-radius: 0 0 var(--tab-radius) var(--tab-radius); }
+.tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:nth-child(n):where(:nth-last-child(1 of :not([hidden]))) > * { padding-block-end: 24px; border-radius: 0 0 var(--tab-radius) var(--tab-radius); }
 .tsl-here .tsl-tab__table .tsl-tab__no { stroke: currentColor; opacity: 0.4; }
 /* The price, when it is in the first row. */
 .tsl-here .tsl-tab__table tbody tr:first-child:has(.tsl-tab__sum) > td { display: block; padding-block: 16px 20px; }
@@ -42,7 +44,7 @@
 .tsl-here .tsl-tab__table tr.is-featured > :not(.is-painted, .is-star) { background-color: color-mix(in srgb, var(--tab-accent) 11%, var(--tab-soft)); box-shadow: none; }
 .tsl-here[data-lines="grid"] .tsl-tab__table tr > :not(.is-star, .is-painted) { background-color: transparent; border-inline: 1px solid var(--tab-line) !important; }
 .tsl-here[data-lines="grid"] .tsl-tab__table thead tr > :not(.is-star) { border-block-start: 1px solid var(--tab-line) !important; }
-.tsl-here[data-lines="grid"] .tsl-tab__table :is(tbody:last-child, tfoot) tr:last-child > :not(.is-star) { border-block-end: 1px solid var(--tab-line) !important; }
+.tsl-here[data-lines="grid"] .tsl-tab__table :is(tbody:last-child, tfoot) tr:nth-child(n):where(:nth-last-child(1 of :not([hidden]))) > :not(.is-star) { border-block-end: 1px solid var(--tab-line) !important; }
 .tsl-here .tsl-tab__order { display: flex; }
 .tsl-here .tsl-tab__table tr > :nth-child(1) { order: 1; }
 .tsl-here .tsl-tab__table tr > :nth-child(2) { order: 2; }

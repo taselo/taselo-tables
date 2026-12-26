@@ -36,6 +36,8 @@ final class Editor {
 		wp_register_script( 'taselo-tables-expanded', false, array(), (string) $this->plugin->get( 'version' ), false );
 		wp_add_inline_script( 'taselo-tables-expanded', 'try{if(localStorage.getItem(' . wp_json_encode( 'taseloTablesExpanded-' . get_current_user_id() ) . '))document.documentElement.classList.add("tsl-expanded")}catch(e){}' );
 		wp_enqueue_script( 'taselo-tables-expanded' );
+		// The panel puts the rows in order as the page does: it reads numbers and dates with the same script.
+		wp_enqueue_script( 'taselo-tables-reads', $this->plugin->url( 'assets/js/tsl-tables.js' ), array(), (string) $this->plugin->get( 'version' ), true );
 	}
 
 	public function routes(): void {
@@ -109,12 +111,15 @@ final class Editor {
 		if ( (int) $request->get_param( 'rev' ) !== $store->rev( $id ) && ! $request->get_param( 'force' ) ) {
 			return $this->wrong( 'taselo_changed', __( 'Someone else has changed this table.', 'taselo-tables' ), 409 );
 		}
+		if ( ! is_array( $request->get_param( 'data' ) ) ) {
+			return $this->wrong( 'taselo_no_data', __( 'WordPress could not save the table.', 'taselo-tables' ), 400 ); // never an empty table in place of the one there is
+		}
 		if ( is_string( $request->get_param( 'name' ) ) ) {
 			$store->rename( $id, $request->get_param( 'name' ) );
 		}
-		$rev = $store->write( $id, (array) $request->get_param( 'data' ) );
-		if ( $request->get_param( 'publish' ) ) {
-			$store->publish( $id );
+		$rev = $store->write( $id, $request->get_param( 'data' ) );
+		if ( ! $rev || ( $request->get_param( 'publish' ) && ! $store->publish( $id ) ) ) {
+			return $this->wrong( 'taselo_not_saved', __( 'WordPress could not save the table.', 'taselo-tables' ), 500 );
 		}
 		$info = $store->info( $id );
 		return new WP_REST_Response( array( 'rev' => $rev, 'draft' => (bool) ( $info['draft'] ?? false ), 'live' => (bool) ( $info['live'] ?? false ) ) );
@@ -349,6 +354,7 @@ final class Editor {
 			'home'       => $home,
 			'lost'       => $lost ? $asked : '',
 			'data'       => $this->plugin->clean( '' !== $collection ? $store->draft( $collection ) : array() ),
+			'away'       => '' !== $collection && $this->plugin->away( $store->draft( $collection ) ), // its layout is of an add-on that is off: another is shown in its place
 			'rev'        => '' !== $collection ? $store->rev( $collection ) : 0,
 			'draft'      => (bool) ( $info['draft'] ?? false ),
 			'live'       => (bool) ( $info['live'] ?? false ),
@@ -363,6 +369,7 @@ final class Editor {
 			'defaults'   => Framework\Options::resolve( $this->plugin->options(), array(), array() ),
 			'layouts'    => $layouts,
 			'icons'      => Cells::ICONS,
+			'point'      => (string) ( $GLOBALS['wp_locale']->number_format['decimal_point'] ?? '.' ), // of the numbers of the site, whatever the language of who writes
 			'styleKeys'  => Plugin::style_keys(),
 			'when'       => Cells::when_pattern(), // the dates of Timeline, in the language of the site, as the page reads them
 			'yours'      => self::yours(), // the colours of the site, chosen in the Hub, as a quick style

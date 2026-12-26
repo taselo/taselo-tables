@@ -301,7 +301,7 @@
 /* One menu with a few choices is a row of words (tsl-tables.js: asWords). */
 .tsl-tab__filter.is-words { order: 1; flex: 1 1 100%; max-width: none; min-width: 0; }
 .tsl-tab__picks { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-block-end: 6px; }
-.tsl-tab .tsl-tab__pick { flex: none; min-height: 40px; margin: 0; padding: 6px 0; border: 0; border-block-end: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--tab-muted); font: inherit; line-height: 1.3; white-space: nowrap; cursor: pointer; transition: color 0.2s, border-color 0.2s; }
+.tsl-tab .tsl-tab__pick { flex: none; min-width: 24px; min-height: 40px; margin: 0; padding: 6px 0; border: 0; border-block-end: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--tab-muted); font: inherit; line-height: 1.3; white-space: nowrap; cursor: pointer; transition: color 0.2s, border-color 0.2s; }
 .tsl-tab .tsl-tab__pick:is(:hover, [aria-pressed="true"]) { background: none; color: inherit; }
 .tsl-tab .tsl-tab__pick[aria-pressed="true"] { border-block-end-color: currentColor; }
 .tsl-tab .tsl-tab__pick:focus-visible { outline: 2px solid var(--tab-accent); outline-offset: 2px; }
@@ -474,6 +474,8 @@ th[aria-sort="descending"] > .tsl-tab__sort::after { clip-path: polygon(0 30%, 1
 	.tsl-tab__wrap::after { display: none; }
 	.tsl-tab .tsl-tab__table tr { break-inside: avoid; }
 	.tsl-tab .tsl-tab__table thead { display: table-header-group; }
+	/* The total once, after the last row: browsers repeat a tfoot on every sheet. The layouts have their own display. */
+	:where(.tsl-tab__table) > tfoot { display: table-row-group; }
 	/* Print, the button: this table alone. */
 	html.tsl-printing body :not(.tsl-keep, .is-printing, .is-printing *) { display: none !important; }
 	html.tsl-printing .tsl-keep { margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: none !important; max-width: none !important; width: auto !important; }

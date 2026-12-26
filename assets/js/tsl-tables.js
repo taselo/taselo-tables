@@ -33,17 +33,23 @@
 		if ( Math.abs( a.length - b.length ) > most ) {
 			return most + 1;
 		}
+		let last = null;
 		let before = Array.from( { length: b.length + 1 }, ( x, i ) => i );
 		for ( let i = 1; i <= a.length; i++ ) {
 			const now = [ i ];
 			let low = i;
 			for ( let j = 1; j <= b.length; j++ ) {
 				now[ j ] = Math.min( before[ j ] + 1, now[ j - 1 ] + 1, before[ j - 1 ] + ( a[ i - 1 ] === b[ j - 1 ] ? 0 : 1 ) );
+				// Two letters written the wrong way round are one mistake: yoag, yoga.
+				if ( last && j > 1 && a[ i - 1 ] === b[ j - 2 ] && a[ i - 2 ] === b[ j - 1 ] ) {
+					now[ j ] = Math.min( now[ j ], last[ j - 2 ] + 1 );
+				}
 				low = Math.min( low, now[ j ] );
 			}
 			if ( low > most ) {
 				return most + 1;
 			}
+			last = before;
 			before = now;
 		}
 		return before[ b.length ];
@@ -67,8 +73,10 @@
 		// The picture of the library as it was sent, not one of the smaller ones WordPress made.
 		const whole = big.src.replace( /-\d+x\d+(\.\w+)(\?.*)?$/, '$1$2' );
 		if ( whole !== big.src ) {
+			const now = big.src;
 			const probe = new Image();
-			probe.onload = () => zoom.open && ( big.src = whole );
+			// Only if it is still the picture in sight: another may have been opened while this one was coming.
+			probe.onload = () => zoom.open && big.src === now && ( big.src = whole );
 			probe.src = whole;
 		}
 		zoom.showModal();
@@ -131,17 +139,104 @@
 		window.TaseloLightbox.open( items, index, img, Object.assign( { share: false }, box.options || {}, { from: img } ) );
 	}
 
-	/** A number, a price, a measure or a date, as a number; null when it is words. */
-	function amount( text ) {
-		const date = /^(\d{1,4})[\/.-](\d{1,2})[\/.-](\d{1,4})$/.exec( text );
-		if ( date ) {
-			const [ a, b, c ] = date.slice( 1 ).map( Number );
-			const us = /^en-US/i.test( lang || '' ) && text.includes( '/' );
-			return a > 31 ? Date.UTC( a, b - 1, c ) : Date.UTC( c < 100 ? 2000 + c : c, ( us ? a : b ) - 1, us ? b : a );
+	/** The names of the months, long and short, in the language of the page and in English; and the words that go with a date. */
+	let names = null;
+	function calendar() {
+		if ( names ) {
+			return names;
 		}
-		const time = /^(\d{1,2})[:.](\d{2})(?=\s|$|[-–])/.exec( text );
-		if ( time && text.includes( ':' ) ) {
-			return time[ 1 ] * 60 + Number( time[ 2 ] );
+		const months = new Map( [ [ 'sept', 8 ] ] );
+		const others = new Set( 'st nd rd th of the de del di du al to until till bis au a tues thur thurs'.split( ' ' ) );
+		[ 'en', lang ].forEach( ( one ) => {
+			const put = ( how, day, keep ) => {
+				try {
+					// The word itself, whatever is around it: "3 marca", "Mo.".
+					( plain( new Intl.DateTimeFormat( one, Object.assign( { timeZone: 'UTC' }, how ) ).format( day ) ).match( /\p{L}+/gu ) || [] ).forEach( ( w ) => w.length > 1 && keep( w ) );
+				} catch ( e ) {}
+			};
+			for ( let m = 0; m < 12; m++ ) {
+				[ { month: 'long' }, { month: 'short' }, { month: 'long', day: 'numeric' }, { month: 'short', day: 'numeric' } ].forEach( ( how ) => put( how, new Date( Date.UTC( 2027, m, 3 ) ), ( w ) => others.has( w ) || months.set( w, m ) ) );
+			}
+			for ( let d = 1; d < 8; d++ ) {
+				[ { weekday: 'long' }, { weekday: 'short' } ].forEach( ( how ) => put( how, new Date( Date.UTC( 2027, 1, d ) ), ( w ) => others.add( w ) ) );
+			}
+		} );
+		names = { months, others };
+		return names;
+	}
+	/** An hour in minutes: 10:30, 1 pm, 1:00 PM – 3:00 PM (the first of the two); null when it is not one. */
+	function clock( text ) {
+		const found = /^(\d{1,2})(?:[:.](\d{2}))?(?::\d{2})?\s*(?:([ap])\.?\s?m\b\.?)?/i.exec( text );
+		if ( ! found || found[ 2 ] > 59 ) {
+			return null;
+		}
+		let half = ( found[ 3 ] || '' ).toLowerCase();
+		const till = /^\s*(?:[-–—]|to|until|till)\s*(\d{1,2})(?:[:.]\d{2})?\s*([ap])\.?\s?m\b/i.exec( text.slice( found[ 0 ].length ) );
+		if ( ! half && till ) { // 1:00 – 3:00 PM: both after noon; 11 – 2 pm: only the second
+			half = till[ 2 ].toLowerCase() === 'p' && found[ 1 ] % 12 <= till[ 1 ] % 12 ? 'p' : 'a';
+		}
+		if ( ! half && ! /^\d{1,2}:\d{2}(?::\d{2})?(?=\s|$|[-–—])/.test( text ) ) {
+			return null;
+		}
+		return ( half ? ( found[ 1 ] % 12 ) + ( half === 'p' ? 12 : 0 ) : Number( found[ 1 ] ) ) * 60 + Number( found[ 2 ] || 0 );
+	}
+	/** A date with its month in letters: 20 March 2027, Sat 20 Mar, March 20, 14–16 March, March 2027; null when it is not one. */
+	function written( text ) {
+		if ( text.length > 60 || ! /\p{L}{3}/u.test( text ) ) {
+			return null;
+		}
+		const { months, others } = calendar();
+		let hour = 0;
+		const rest = plain( text ).replace( /(?<!\d)\d{1,2}(?::\d{2}(?::\d{2})?\s*(?:[ap]\.?m\.?)?|\s*[ap]\.?m\.?)(?!\p{L})/gu, ( m ) => {
+			hour = hour || clock( m ) || 0;
+			return ' ';
+		} );
+		let month = -1;
+		let year = 0;
+		let twice = false;
+		const before = [];
+		const after = [];
+		for ( const w of rest.match( /\p{L}+|\d+/gu ) || [] ) {
+			if ( /^\d/.test( w ) ) {
+				if ( w.length === 4 ) {
+					year = year || Number( w );
+				} else if ( w.length > 2 ) {
+					return null;
+				} else {
+					( month < 0 ? before : after ).push( Number( w ) );
+				}
+			} else if ( months.has( w ) ) {
+				twice = month > -1;
+				month = month < 0 ? months.get( w ) : month;
+			} else if ( ! others.has( w ) ) {
+				return null;
+			}
+		}
+		if ( month < 0 ) {
+			return null;
+		}
+		if ( ! year && before.length && after.length === 1 && ! twice ) {
+			year = 2000 + after[ 0 ]; // 20 Mar 27
+		}
+		return Date.UTC( year || 2000, month, before[ 0 ] || after[ 0 ] || 1 ) + hour * 60000;
+	}
+
+	/** A number, a price, a measure, an hour or a date, as a number; null when it is words. */
+	function amount( text, point = DECIMAL ) {
+		const date = /^(\d{1,4})[\/.-](\d{1,2})[\/.-](\d{1,4})(?:(?:\s*,\s*|\s+|T)(\d.*)|\s*[-–—]\s*\d.*)?$/.exec( text );
+		const hour = date && date[ 4 ] ? clock( date[ 4 ] ) : 0;
+		if ( date && hour !== null ) {
+			const [ a, b, c ] = date.slice( 1, 4 ).map( Number );
+			const us = /^en-US/i.test( lang || '' ) && text.includes( '/' );
+			return ( a > 31 ? Date.UTC( a, b - 1, c ) : Date.UTC( c < 100 ? 2000 + c : c, ( us ? a : b ) - 1, us ? b : a ) ) + hour * 60000;
+		}
+		const time = clock( text );
+		if ( time !== null ) {
+			return time;
+		}
+		const day = written( text );
+		if ( day !== null ) {
+			return day;
 		}
 		const found = /^[^\d\p{L}]*(?:\p{Lu}{1,3}\s?)?([-−]?\d[\d.,'   ]*)/u.exec( text );
 		if ( ! found ) {
@@ -159,7 +254,7 @@
 			const mark = dot > -1 ? '.' : ',';
 			const threes = new RegExp( '^-?\\d{1,3}(\\' + mark + '\\d{3})+$' ).test( n );
 			const many = n.split( mark ).length > 2;
-			n = many || ( threes && mark !== DECIMAL ) ? n.split( mark ).join( '' ) : n.replace( mark, '.' );
+			n = many || ( threes && mark !== point ) ? n.split( mark ).join( '' ) : n.replace( mark, '.' );
 		}
 		const v = parseFloat( n );
 		return isNaN( v ) ? null : v;
@@ -171,7 +266,11 @@
 	class Tables extends HTMLElement {
 		connectedCallback() {
 			const tab = this.querySelector( '.tsl-tab' );
-			if ( ! tab || this.tab === tab ) {
+			if ( ! tab ) {
+				return;
+			}
+			if ( this.tab === tab ) { // moved to another place of the page (a slider, a popup): all of it is there already
+				this.watch();
 				return;
 			}
 			this.tab = tab;
@@ -204,6 +303,17 @@
 				this.next();
 			} );
 			this.box.addEventListener( 'scroll', () => this.shade(), { passive: true } );
+			this.watch();
+			if ( this.per || this.tabs ) {
+				this.quiet = true; // the first drawing is not news to say
+				this.draw();
+				this.quiet = false;
+			}
+		}
+
+		/** What the table follows while it is in the page: the colour behind it and the room it has. */
+		watch() {
+			this.unwatch();
 			this.ground();
 			// A page with a switch for light and dark: most mark it on <html> or <body>.
 			this.mood = new MutationObserver( () => this.ground() );
@@ -220,11 +330,11 @@
 			} );
 			this.eye.observe( this.box );
 			this.eye.observe( this.table );
-			if ( this.per || this.tabs ) {
-				this.quiet = true; // the first drawing is not news to say
-				this.draw();
-				this.quiet = false;
-			}
+		}
+		unwatch() {
+			cancelAnimationFrame( this.frame );
+			this.eye && this.eye.disconnect();
+			this.mood && this.mood.disconnect();
 		}
 
 		/**
@@ -323,14 +433,7 @@
 		}
 
 		disconnectedCallback() {
-			cancelAnimationFrame( this.frame );
-			if ( this.eye ) {
-				this.eye.disconnect();
-			}
-			if ( this.mood ) {
-				this.mood.disconnect();
-			}
-			this.tab = null;
+			this.unwatch();
 		}
 
 		/** The colour of the page behind the table, for what stays while the rest goes past: not every theme declares it. */
@@ -365,7 +468,8 @@
 		/** One menu to filter by, with a few choices: they are words in a row, all in sight, instead of a menu. */
 		asWords() {
 			const menu = this.filters[ 0 ];
-			if ( this.filters.length !== 1 || menu.multiple || menu.options.length > 8 ) {
+			// Nor when an add-on turns that menu into something of its own (data-picks: its columns).
+			if ( this.filters.length !== 1 || menu.multiple || menu.options.length > 8 || this.tab.hasAttribute( 'data-picks' ) ) {
 				return;
 			}
 			const row = document.createElement( 'div' );
@@ -592,7 +696,8 @@
 					el.classList.add( 'tsl-keep' );
 					keep.push( el );
 				}
-				this.rows.forEach( ( r ) => ( r.tr.hidden = false ) );
+				const shut = this.rows.filter( ( r ) => r.tr.hidden );
+				this.aside( shut.length, () => shut.forEach( ( r ) => ( r.tr.hidden = false ) ) );
 				this.table.querySelectorAll( 'tr.is-folding' ).forEach( ( tr ) => tr.classList.add( 'is-open' ) );
 				window.addEventListener( 'afterprint', after );
 				window.print();
@@ -774,11 +879,12 @@
 			if ( c < 0 ) {
 				list.sort( ( a, b ) => a.i - b.i );
 			} else {
+				const free = [ 'free', plain( this.words.free || '' ) ];
 				const numbers = list.map( ( r ) => amount( r.cells[ c ] || '' ) );
 				const full = list.filter( ( r ) => r.cells[ c ] ).length;
 				// Numbers, if nearly all of them are: "Free" among the prices does not change the column.
 				const isNumber = full > 0 && numbers.filter( ( n ) => n !== null ).length / full >= 0.6;
-				const by = new Map( list.map( ( r, i ) => [ r, isNumber ? numbers[ i ] : r.cells[ c ] || null ] ) );
+				const by = new Map( list.map( ( r, i ) => [ r, isNumber ? numbers[ i ] ?? ( r.cells[ c ] && free.includes( plain( r.cells[ c ] ) ) ? 0 : null ) : r.cells[ c ] || null ] ) ); // "Free" is the lowest price
 				list.sort( ( a, b ) => {
 					const x = by.get( a );
 					const y = by.get( b );
@@ -790,8 +896,28 @@
 			}
 			const at = this.spots();
 			this.rows = list;
-			this.body.append( ...list.map( ( r ) => r.tr ) );
+			this.aside( list.length, () => this.body.append( ...list.map( ( r ) => r.tr ) ) );
 			this.draw( at );
+		}
+
+		/**
+		 * Many rows changed at once: with the body out of the page while it is done. Safari works a table out again
+		 * at every row otherwise, and a few hundred rows stop the page for seconds. Not when a cell has something that
+		 * would start again on its way back (a video, a map), nor for a few rows.
+		 */
+		aside( many, change ) {
+			const { body } = this;
+			if ( many < 40 || ! body.parentNode || body.querySelector( 'iframe, object, embed, video, audio' ) ) {
+				change();
+				return;
+			}
+			const after = body.nextSibling;
+			const place = body.parentNode;
+			const had = body.contains( document.activeElement ) ? document.activeElement : null;
+			body.remove();
+			change();
+			place.insertBefore( body, after );
+			had && had.focus( { preventScroll: true } );
 		}
 
 		/** Where the rows in sight are now, so that they slide to where they go (glide). Nothing when motion is not wanted. */
@@ -869,16 +995,26 @@
 			const shown = new Set( this.per ? found.slice( from, from + this.per ) : found );
 			let n = 0;
 			const calm = still();
+			// First what changes, then all of it together.
+			const turns = [];
+			const comes = [];
 			this.rows.forEach( ( r ) => {
-				const was = r.tr.hidden;
-				r.tr.hidden = ! shown.has( r );
-				if ( ! r.tr.hidden ) {
-					r.tr.classList.toggle( 'is-odd', n++ % 2 === 1 );
-					if ( was && ! calm && n < 80 ) {
-						r.tr.animate( { opacity: [ 0, 1 ] }, { duration: 260, easing: 'ease-out' } );
-					}
+				const on = shown.has( r );
+				const odd = on && n++ % 2 === 1;
+				if ( on === r.tr.hidden || ( on && odd !== r.tr.classList.contains( 'is-odd' ) ) ) {
+					turns.push( [ r.tr, on, odd ] );
+				}
+				if ( on && r.tr.hidden && ! calm && n < 80 ) {
+					comes.push( r.tr );
 				}
 			} );
+			this.aside( turns.length, () => turns.forEach( ( [ tr, on, odd ] ) => {
+				if ( tr.hidden === on ) {
+					tr.hidden = ! on;
+				}
+				on && tr.classList.toggle( 'is-odd', odd );
+			} ) );
+			comes.forEach( ( tr ) => tr.animate( { opacity: [ 0, 1 ] }, { duration: 260, easing: 'ease-out' } ) );
 			// Other rows may need another width: table or cards is decided again before they slide to their place.
 			this.reshape();
 			this.glide( at );
@@ -913,7 +1049,12 @@
 				maybe.dataset.q = near;
 				maybe.textContent = ( this.words.maybe || '%s' ).replace( '%s', '“' + near + '”' );
 			}
-			if ( this.query !== undefined || this.filters.length ) {
+			// Another page is said by the rows it has; a search or a filter, by how many it found.
+			const turned = this.pages && pages > 1 && this.said !== undefined && this.said !== this.page;
+			this.said = this.page;
+			if ( turned ) {
+				this.say( this.pages.firstElementChild.textContent );
+			} else if ( this.query !== undefined || this.filters.length ) {
 				this.say( found.length ? fill( this.words.found, found.length ) : none.firstElementChild.textContent + ( near ? ' ' + maybe.textContent : '' ) );
 			}
 			this.shade();
@@ -967,5 +1108,6 @@
 			over > 1 ? box.setAttribute( 'tabindex', '0' ) : box.removeAttribute( 'tabindex' );
 		}
 	}
+	Tables.amount = amount; // the panel puts the rows in order with the same eyes
 	window.customElements.define( 'tsl-tables', Tables );
 } )();

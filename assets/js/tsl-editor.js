@@ -17,7 +17,7 @@
 	}
 	// The panel every Taselo plugin shares (shared/js/tsl-panel.js): helpers, messages, windows, menus, the frame.
 	const P = window.TaseloPanel( { D, root, key: 'taseloTables', watch: ( fn ) => watchers.push( fn ) } );
-	const { api, t, speak, clone, plain, h, icon, btn, iconBtn, store, toasts, toast, fail, ask, askSettings, askText, closeActions, menuToggle, finder, wideBtn, backBtn, drawExpanded, height, railBtn, showRail, fold } = P;
+	const { pick, api, t, speak, clone, plain, h, icon, btn, iconBtn, store, toasts, toast, fail, ask, askSettings, askText, closeActions, menuToggle, finder, wideBtn, backBtn, drawExpanded, height, railBtn, showRail, fold } = P;
 	/** "1 row, 3 columns": one and more than one, as each language says them. */
 	const counted = ( rows, cols ) => t( rows === 1 ? '1 row' : '%d rows', rows ) + ', ' + t( cols === 1 ? '1 column' : '%d columns', cols );
 	let uid = 0;
@@ -99,15 +99,32 @@
 	}
 	async function readFile( file ) {
 		const bytes = await file.arrayBuffer();
+		const [ one, two ] = new Uint8Array( bytes );
 		let text;
-		try {
-			text = new TextDecoder( 'utf-8', { fatal: true } ).decode( bytes );
-		} catch ( e ) {
-			text = new TextDecoder( 'windows-1252' ).decode( bytes ); // what Excel writes on Windows
+		if ( ( one === 0xFF && two === 0xFE ) || ( one === 0xFE && two === 0xFF ) ) {
+			text = new TextDecoder( one === 0xFF ? 'utf-16le' : 'utf-16be' ).decode( bytes ); // "Unicode text" of Excel
+		} else {
+			try {
+				text = new TextDecoder( 'utf-8', { fatal: true } ).decode( bytes );
+			} catch ( e ) {
+				text = new TextDecoder( 'windows-1252' ).decode( bytes ); // what Excel writes on Windows
+			}
 		}
-		const first = text.slice( 0, 20000 ).split( '\n' ).slice( 0, 8 ).join( '\n' ).replace( /"[^"]*"/g, '' );
-		const mark = [ ';', '\t', ',' ].map( ( m ) => [ first.split( m ).length, m ] ).sort( ( a, b ) => b[ 0 ] - a[ 0 ] )[ 0 ][ 1 ];
-		return readCells( text, mark );
+		return readCells( text, markOf( text ) );
+	}
+	/** The mark between the cells: the one that is as many times in each row; otherwise, the one there is most of. */
+	function markOf( text ) {
+		const part = text.slice( 0, 20000 );
+		const lines = part.replace( /"[^"]*"/g, '' ).split( /\r\n?|\n/ );
+		if ( part.length < text.length && lines.length > 1 ) {
+			lines.pop(); // cut in the middle
+		}
+		const full = lines.filter( ( x ) => x.trim() ).slice( 0, 12 );
+		const marks = [ ';', '\t', ',' ].map( ( m ) => {
+			const many = full.map( ( x ) => x.split( m ).length - 1 );
+			return { m, same: many[ 0 ] > 0 && many.every( ( n ) => n === many[ 0 ] ), many: many.reduce( ( a, b ) => a + b, 0 ) };
+		} );
+		return marks.sort( ( a, b ) => b.same - a.same || b.many - a.many )[ 0 ].m;
 	}
 	/** The reader of Excel files: loaded the first time it is needed. */
 	let reader = null;
@@ -216,37 +233,44 @@
 			try {
 				const r = await api( { path: D.path + path, method: 'POST', data: Object.assign( { folder }, data ) } );
 				location.href = addressOf( r.id ) + '&made=' + how;
+				return true;
 			} catch ( e ) {
 				busy = false;
 				fail( e );
 			}
 		}
-		/** The ways to begin a table; close() leaves the window they are in, if there is one. Examples first for a first table. */
-		function starts( close, first ) {
+		/** The ways to begin a first table, in the page: the examples, then the others. */
+		function starts() {
 			const start = ( cover, name, fn ) => h( 'button', { type: 'button', class: 'tsl-t-start', onclick: fn }, cover, h( 'b', { text: name } ) );
-			const samples = SAMPLES.map( ( s ) => start( peekOf( s.rows.slice( 0, 5 ).map( ( r ) => r.slice( 0, 3 ) ) ), s.name, () => make( '/create', { name: s.name, data: Object.assign( {}, s.data, { rows: s.rows, cols: colsOf( s ) } ) }, 'example' ) ) );
 			return h( 'div', { class: 'tsl-t-starts' },
-				...[
-					...( first ? samples : [] ),
-					start( h( 'span', { class: 'tsl-t-start__icon' }, icon( 'plus' ) ), t( 'Empty table' ), () => make( '/create', { name: t( 'New table' ), data: EMPTY() } ) ),
-					start( h( 'span', { class: 'tsl-t-start__icon' }, icon( 'import' ) ), t( 'From an Excel or CSV file' ), () => pickFile( ( file, name ) => make( '/create', { name, data: { rows: file.rows, spans: file.spans || [] } } ) ) ),
-					start( h( 'span', { class: 'tsl-t-start__icon' }, icon( 'link' ) ), t( 'From a link' ), () => {
-						close();
-						pickLink( ( file, name ) => make( '/create', { name, data: { rows: file.rows, spans: file.spans || [] } } ) );
-					} ),
-					D.import.some( ( x ) => x.tables.some( ( y ) => ! y.done ) ) ? start( h( 'span', { class: 'tsl-t-start__icon' }, icon( 'copy' ) ), t( 'From tables on this site' ), () => {
-						close();
-						askImport( D.import );
-					} ) : null,
-					// Starts of an add-on: rows that come from the site, for example.
-					( D.starts || [] ).map( ( s ) => start( h( 'span', { class: 'tsl-t-start__icon' }, icon( s.icon || 'plus' ) ), s.name, () => make( '/create', { name: s.name, data: s.data } ) ) ),
-					...( first ? [] : samples )
-				].flat().filter( Boolean )
+				samples().map( ( s ) => start( s.cover, s.name, s.run ) ),
+				others().map( ( x ) => start( h( 'span', { class: 'tsl-t-start__icon' }, icon( x.icon ) ), x.name, x.run ) )
 			);
 		}
-		function add() {
-			const box = ask( t( 'New table' ), [ h( 'p', { class: 'tsl-s-help', text: t( 'Start empty, from an example, or from a file of yours.' ) } ), starts( () => box.close() ) ] );
-			box.querySelector( '.tsl-t-start' ).focus();
+		const samples = () => SAMPLES.map( ( s ) => ( {
+			cover: peekOf( s.rows.slice( 0, 5 ).map( ( r ) => r.slice( 0, 3 ) ) ),
+			name: s.name,
+			run: () => make( '/create', { name: s.name, data: Object.assign( {}, s.data, { rows: s.rows, cols: colsOf( s ) } ) }, 'example' ),
+		} ) );
+		const others = () => {
+			const own = ( file, name ) => make( '/create', { name, data: { rows: file.rows, spans: file.spans || [] } }, file.cut ? 'cut' : '1' );
+			return [
+				{ name: t( 'Empty table' ), icon: 'plus', run: () => make( '/create', { name: t( 'New table' ), data: EMPTY() } ) },
+				{ name: t( 'From an Excel or CSV file' ), icon: 'import', run: () => pickFile( own ) },
+				{ name: t( 'From a link' ), icon: 'link', leaves: true, run: () => pickLink( own ) },
+				D.import.some( ( x ) => x.tables.some( ( y ) => ! y.done ) ) ? { name: t( 'From tables on this site' ), icon: 'copy', leaves: true, run: () => askImport( D.import ) } : null,
+				// Starts of an add-on: rows that come from the site, for example.
+				...( D.starts || [] ).map( ( s ) => ( { name: s.name, icon: s.icon || 'plus', run: () => make( '/create', { name: s.name, data: s.data } ) } ) ),
+			].filter( Boolean );
+		};
+		function add( e ) {
+			pick( {
+				title: t( 'What is the table for?' ),
+				help: t( 'Pick the closest example and write your words over it.' ),
+				groups: [ [ '', samples() ] ],
+				or: t( 'Other ways to start' ),
+				others: others(),
+			}, e );
 		}
 		const took = ( r ) => {
 			tables = r.tables;
@@ -377,7 +401,7 @@
 				boxes.filter( ( x ) => x[ 2 ].checked ).forEach( ( [ key, x ] ) => ( ids[ key ] = ids[ key ] || [] ).push( x.id ) );
 				const r = Object.keys( ids ).length && await send( '/import', { ids, folder } );
 				if ( r ) {
-					toast( t( 'Tables copied: %d.', r.made ) + ( r.formulas ? ' ' + t( 'Cells with a formula this plugin does not read, to write again: %d.', r.formulas ) : '' ) );
+					toast( t( 'Tables copied: %d.', r.made ) + ( r.formulas ? ' ' + t( 'Cells with a formula this plugin does not read, to write again: %d.', r.formulas ) : '' ) + ( r.failed ? ' ' + t( 'Not copied: %d.', r.failed ) : '' ) );
 				}
 			}, t( 'Copy' ) );
 		}
@@ -429,7 +453,7 @@
 					draw();
 				} } ) ) : null,
 				folders.length ? folderBar( words.length > 0 ) : null,
-				list.length ? h( 'ul', { class: 'tsl-s-tiles is-l is-rows' }, list.map( tile ) ) : ! words.length && ! folder ? h( 'section', { class: 'tsl-t-first' }, h( 'h2', { text: t( 'Make your first table' ) } ), h( 'p', { text: t( 'Choose an example and write your words over it, or start empty.' ) } ), starts( () => {}, true ) ) : h( 'div', { class: 'tsl-s-empty' }, h( 'h2', { text: none } ), words.length ? null : btn( t( 'New table' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: add }, 'plus' ) ),
+				list.length ? h( 'ul', { class: 'tsl-s-tiles is-l is-rows' }, list.map( tile ) ) : ! words.length && ! folder ? h( 'section', { class: 'tsl-t-first' }, h( 'h2', { text: t( 'Make your first table' ) } ), h( 'p', { text: t( 'Choose an example and write your words over it, or start empty.' ) } ), starts() ) : h( 'div', { class: 'tsl-s-empty' }, h( 'h2', { text: none } ), words.length ? null : btn( t( 'New table' ), { class: 'tsl-s-btn tsl-s-btn--main', onclick: add }, 'plus' ) ),
 				words.length || folder || ! list.length ? null : P.askLine( D.ask ),
 			].filter( Boolean ) );
 		}
@@ -1215,7 +1239,9 @@
 		}
 		return '';
 	}
+	const awayLayouts = Object.assign( {}, D.data ); // what is shown while the add-on of its layout is off (D.away)
 	function layoutBox() {
+		const away = h( 'p', { class: 'tsl-s-help', hidden: true, text: t( 'The layout of this table belongs to an add-on that is off. It is kept, and comes back with the add-on.' ) } );
 		const art = h( 'span', { class: 'tsl-s-layout-now__art' } );
 		const name = h( 'span', { class: 'tsl-s-layout-now__name' } );
 		const what = h( 'span', { class: 'tsl-s-layout-now__family' } );
@@ -1257,7 +1283,11 @@
 		} } );
 		watchers.push( each.update );
 		const box = fold( 'layout', t( 'Layout' ), layoutName,
-			h( 'div', { class: 'tsl-s-layout-now' }, art, h( 'span', { class: 'tsl-s-layout-now__words' }, name, what ), changeBtn ), list, each.node );
+			h( 'div', { class: 'tsl-s-layout-now' }, art, h( 'span', { class: 'tsl-s-layout-now__words' }, name, what ), changeBtn ), away, list, each.node );
+		watchers.push( () => {
+			D.away = D.away && Object.values( LAYOUT ).every( ( key ) => S.data[ key ] === awayLayouts[ key ] ); // another one chosen: that is the layout now
+			away.hidden = ! D.away;
+		} );
 		const uses = h( 'p', { class: 'tsl-s-help tsl-t-uses' } ); // what the layout takes from the table, under its name
 		watchers.push( () => {
 			const said = usesOf( layoutNow() );
@@ -1629,9 +1659,9 @@
 				rows().forEach( ( r ) => r.push( '' ) );
 				S.data.cols.push( blank() );
 			}
-			const at = S.data.foot && rows().length > ( S.data.headings ? 2 : 1 ) ? rows().length - 1 : rows().length;
+			const at = endRow();
 			rows().splice( at, 0, ...more.map( ( r ) => Array.from( { length: wide() }, ( x, i ) => r[ i ] ?? '' ) ) );
-			shift( 0, added( at, more.length ), true, at );
+			shift( 0, added( at, more.length ), true, at, [], more.length );
 			( file.spans || [] ).filter( ( x ) => x[ 0 ] >= skip ).forEach( ( x ) => S.data.spans.push( [ x[ 0 ] - skip + at, x[ 1 ], x[ 2 ], x[ 3 ] ] ) );
 			S.cell = [ at, 0 ];
 			only( at, 0 );
@@ -1851,7 +1881,7 @@
 	const pictureBtn = tool( t( 'Picture' ), 'picture', addPicture );
 	pictureBtn.dataset.tool = 'picture';
 	const bar2 = h( 'div', { class: 'tsl-t-tools', role: 'toolbar', 'aria-label': t( 'Cells' ) },
-		btn( t( 'Row' ), { title: t( 'Add a row' ), 'data-tool': 'row', onclick: () => addRow( rows().length ) }, 'plus' ),
+		btn( t( 'Row' ), { title: t( 'Add a row' ), 'data-tool': 'row', onclick: () => addRow( endRow() ) }, 'plus' ),
 		btn( t( 'Column' ), { title: t( 'Add a column' ), 'data-tool': 'column', onclick: () => addCol( wide() ) }, 'plus' ),
 		h( 'span', { class: 'tsl-t-gap' } ),
 		tool( t( 'Bold' ), 'bold', () => wrap( '**', '**' ) ),
@@ -2004,7 +2034,7 @@
 		col ? set( -1, b.c1, value ) : set( b.r1, -1, value );
 	}
 	/** Rows (0) or columns (1) change place: the joined cells and the colours go with them. to( i ) is the new place, null if it is gone. */
-	function shift( axis, to, grow, joined = -1, skip = [] ) {
+	function shift( axis, to, grow, joined = -1, skip = [], many = 1 ) {
 		const spans = [];
 		S.data.spans.forEach( ( x ) => {
 			const from = x[ axis ];
@@ -2020,12 +2050,20 @@
 			const next = [ ...x ];
 			next[ axis ] = first;
 			next[ axis + 2 ] = many2;
+			// Moved inside its own joined cells, the first is not the first any more: the words stay in the first.
+			const now = to( from );
+			if ( now !== null && now !== first ) {
+				const list2 = rows();
+				const [ y, x2 ] = axis === 0 ? [ now, x[ 1 ] ] : [ x[ 0 ], now ];
+				const [ y0, x0 ] = [ next[ 0 ], next[ 1 ] ];
+				[ list2[ y0 ][ x0 ], list2[ y ][ x2 ] ] = [ list2[ y ][ x2 ], list2[ y0 ][ x0 ] ];
+			}
 			if ( next[ 2 ] * next[ 3 ] > 1 ) {
 				spans.push( next );
 			}
 		} );
 		S.data.spans = spans;
-		follow( axis, to, joined, skip );
+		follow( axis, to, joined, skip, many );
 		S.data.paint = S.data.paint.map( ( x ) => {
 			const next = [ x[ 0 ], x[ 1 ], x[ 2 ] ];
 			next[ axis ] = x[ axis ] < 0 ? x[ axis ] : to( x[ axis ] );
@@ -2035,13 +2073,13 @@
 	/** A cell named in a formula, B12 or $B$12, and a range of them, B2:B9. */
 	const NAMED = /(?<![A-Za-z$])(\$?)([A-Za-z]{1,2})(\$?)(\d+)(?::(\$?)([A-Za-z]{1,2})(\$?)(\d+))?(?![A-Za-z(\d])/g;
 	const colOf = ( letters ) => [ ...letters.toUpperCase() ].reduce( ( n, l ) => n * 26 + l.charCodeAt( 0 ) - 64, 0 ) - 1;
-	const isFormula = ( cell ) => typeof cell === 'string' && /^\s*=./.test( cell ) && ! /^\s*=+\s*$/.test( cell );
+	const isFormula = ( cell ) => typeof cell === 'string' && /^\s*=\s*[^=>\s]/.test( cell ); // not "===" nor "=> see the note" (Formulas::is)
 	/**
 	 * The cells each formula names, moved with their rows or columns as a spreadsheet does: a total over B2:B9 takes
 	 * in a row added in between and shrinks when one goes; a cell named alone that is deleted makes its formula
 	 * say it cannot be worked out.
 	 */
-	function follow( axis, to, joined, skip = [] ) {
+	function follow( axis, to, joined, skip = [], many = 1 ) {
 		rows().forEach( ( row, at ) => row.forEach( ( cell, c ) => {
 			if ( ! isFormula( cell ) ) {
 				return;
@@ -2076,8 +2114,8 @@
 					return '#REF';
 				}
 				const low = Math.min( ...kept );
-				// A row added just under a list is in its total: a range ending just above it takes it in.
-				const top = Math.max( ...kept ) === join - 1 && lo < hi ? join : Math.max( ...kept );
+				// Rows added just under a list are in its total: a range ending just above them takes them in.
+				const top = Math.max( ...kept ) === join - 1 && lo < hi ? join + many - 1 : Math.max( ...kept );
 				const from = [ ...a ];
 				const end = [ ...b ];
 				// Each end keeps its own $ and letter: a range written upside down stays upside down.
@@ -2119,7 +2157,7 @@
 		const got = S.sums || {};
 		cells.forEach( ( row, r ) => row.forEach( ( el, c ) => {
 			const td = el.parentNode;
-			const is = /^\s*=./.test( ( S.data.rows[ r ] || [] )[ c ] || '' ) && ( r + ',' + c ) in got;
+			const is = isFormula( ( S.data.rows[ r ] || [] )[ c ] ) && ( r + ',' + c ) in got;
 			const said = is ? got[ r + ',' + c ] : '';
 			if ( is ) {
 				td.dataset.result = said ? '= ' + said : t( 'This formula cannot be worked out' );
@@ -2422,6 +2460,8 @@
 	}
 
 	const blank = () => ( { align: '', width: 0 } );
+	/** Where a row added at the end goes: over the row that closes the table, if there is one. */
+	const endRow = () => ( S.data.foot && rows().length > ( S.data.headings ? 2 : 1 ) ? rows().length - 1 : rows().length );
 	function addRow( at ) {
 		change( () => {
 			rows().splice( at, 0, Array( wide() ).fill( '' ) );
@@ -2487,20 +2527,27 @@
 			return;
 		}
 		const words = new Intl.Collator( undefined, { numeric: true, sensitivity: 'base' } );
-		const plain = ( r ) => String( rows()[ r ][ c ] ?? '' ).replace( /<[^>]*>/g, '' ).trim();
-		const number = ( text ) => {
-			const n = text.replace( /[^\d.,-]/g, '' ).replace( /,(?=\d{3}(\D|$))/g, '' ).replace( ',', '.' );
-			return /\d/.test( text ) && /^[^A-Za-z]*$/.test( text ) && n !== '' && isFinite( Number( n ) ) ? Number( n ) : null;
-		};
+		// What is read in the cell: the result of a formula, the words of a link or of a label, with no marks.
+		const plain = ( r ) => String( isFormula( rows()[ r ][ c ] ) ? ( S.sums || {} )[ r + ',' + c ] ?? '' : rows()[ r ][ c ] ?? '' )
+			.replace( /!\[([^\[\]]*)\]\([^)\s]+\)/g, '$1' ).replace( /\[([^\[\]]*)\]\([^)\s]+\)/g, '$1' ).replace( /\{\{(?:[^{}|]*\|)?([^{}|]*)\}\}/g, '$1' )
+			.replace( /\*{1,2}([^*\n]+)\*{1,2}/g, '$1' ).replace( /<[^>]*>/g, '' ).trim();
+		// Numbers, prices, dates and times as the page reads them (tsl-tables.js), when most of the column is that.
+		const reads = window.customElements.get( 'tsl-tables' );
+		const free = t( 'Free' ).toLowerCase();
+		const found = list.map( ( r ) => [ r, plain( r ) ] ).filter( ( x ) => x[ 1 ] );
+		const worth = new Map( found.map( ( [ r, x ] ) => [ r, reads && reads.amount ? reads.amount( x, D.point ) : null ] ).filter( ( x ) => x[ 1 ] !== null ) );
+		const counts = worth.size > 0 && worth.size >= found.length * 0.6;
+		const number = ( r, text ) => ( ! counts ? null : worth.has( r ) ? worth.get( r ) : [ 'free', free ].includes( text.toLowerCase() ) ? 0 : null );
 		const order = [ ...list ].sort( ( a, b ) => {
 			const x = plain( a );
 			const y = plain( b );
 			if ( ! x || ! y ) {
 				return ! x && ! y ? a - b : ! x ? 1 : -1;
 			}
-			const nx = number( x );
-			const ny = number( y );
-			const d = nx !== null && ny !== null ? nx - ny : words.compare( x, y );
+			const nx = number( a, x );
+			const ny = number( b, y );
+			// In a column of numbers, words come after them.
+			const d = nx !== null && ny !== null ? nx - ny : counts && ( nx === null ) !== ( ny === null ) ? ( nx === null ? 1 : -1 ) * way : words.compare( x, y );
 			return d ? d * way : a - b;
 		} );
 		if ( order.every( ( r, i ) => r === list[ i ] ) ) {
@@ -2700,7 +2747,7 @@
 			} else if ( r + span[ 2 ] < rows().length ) {
 				focusCell( r + span[ 2 ], c );
 			} else {
-				addRow( rows().length );
+				addRow( endRow() );
 			}
 		} else if ( e.key === 'Tab' ) {
 			let n = r * wide() + c + ( e.shiftKey ? -1 : 1 );
@@ -2711,7 +2758,7 @@
 				e.preventDefault();
 				if ( n >= rows().length * wide() ) {
 					S.cell = [ r, 0 ];
-					addRow( rows().length );
+					addRow( endRow() );
 				} else {
 					focusCell( Math.floor( n / wide() ), n % wide() );
 				}
@@ -3315,6 +3362,13 @@
 	device( 'computer' );
 	refresh( true );
 	const isNew = params.get( 'made' );
+	if ( isNew === 'cut' ) {
+		toast( t( 'The file is in the table: %s.', counted( rows().length, wide() ) ) + ' ' + t( 'The rest was too long to fit.' ) );
+	}
+	if ( isNew === 'example' ) { // it is there to be seen, and the first steps are beside it: no window over it
+		stepsKept.welcomed = true;
+		keepSteps();
+	}
 	if ( params.has( 'made' ) ) {
 		params.delete( 'made' );
 		history.replaceState( null, '', location.pathname + '?' + params );

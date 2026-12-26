@@ -29,8 +29,8 @@ return array(
 			array( __( 'Price', 'taselo-tables' ), '£12', '£95', '£59' ),
 			array( __( 'Classes', 'taselo-tables' ), '1', '10', __( 'No limit', 'taselo-tables' ) ),
 			array( __( 'Valid', 'taselo-tables' ), __( '1 day', 'taselo-tables' ), __( '6 months', 'taselo-tables' ), __( '1 month', 'taselo-tables' ) ),
-			array( __( 'Mat included', 'taselo-tables' ), __( ':check:', 'taselo-tables' ), __( ':check:', 'taselo-tables' ), __( ':check:', 'taselo-tables' ) ),
-			array( __( 'Bring a friend', 'taselo-tables' ), __( ':cross:', 'taselo-tables' ), __( ':cross:', 'taselo-tables' ), __( ':check:', 'taselo-tables' ) ),
+			array( __( 'Mat included', 'taselo-tables' ), '✓', '✓', '✓' ),
+			array( __( 'Bring a friend', 'taselo-tables' ), '✗', '✗', '✓' ),
 		),
 	),
 	// End of the guide.

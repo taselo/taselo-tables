@@ -54,6 +54,8 @@
 .tsl-t-first .tsl-t-starts { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; margin-top: 24px; }
 .tsl-editor .tsl-t-first .tsl-t-start { grid-template-rows: 168px auto; font-size: 15px; }
 .tsl-t-first .tsl-t-start .tsl-t-peek { padding: 14px; font-size: 12px; }
+.tsl-s-pick .tsl-t-peek { padding: 16px; font-size: 13px; }
+.tsl-s-pick .tsl-t-peek > span { min-height: 0; padding: 7px 8px; }
 .tsl-t-first .tsl-t-start .tsl-t-peek > span { min-height: 24px; padding: 5px 7px; }
 .tsl-t-start__icon { display: grid; place-items: center; background: var(--tsl-soft); color: var(--tsl-muted); }
 .tsl-t-list { margin: 0; padding: 0; list-style: none; }

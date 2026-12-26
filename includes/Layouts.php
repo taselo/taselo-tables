@@ -12,7 +12,9 @@
  * A layout may be a style of another one: 'of' => key, 'style' => its name there. It keeps its folder, its rules and
  * its key, which is what a table, a block or a shortcode names; the panel shows it under that layout, as a choice.
  *
- * A table has one layout for each screen, so the rules of each layout are made for the three screens here.
+ * A table has one layout for each screen, so the rules of each layout are made for the three screens here. A page
+ * has only the rules of the layouts its tables use; where the tables are not known yet, or change while the page is
+ * open (the panel, the editors), it has them all.
  *
  * @package Taselo\Tables
  */
@@ -61,10 +63,60 @@ final class Layouts {
 		return $out;
 	}
 
-	/** The rules of every layout on every screen. */
-	public static function css(): string {
-		$out = '';
-		foreach ( self::all() as $key => $layout ) {
+	/** @var array<string, true> The layouts of the tables drawn so far in this page. */
+	private static array $drawn = array();
+	/** @var array<string, true>|null The layouts whose rules are in the page; null before the style sheet goes in it. */
+	private static ?array $there = null;
+
+	/** The rules go with the style sheet, wherever it goes, and are made only then. */
+	public static function register(): void {
+		add_filter( 'print_styles_array', array( self::class, 'print' ) );
+	}
+
+	/** A table is drawn with these. Once the style sheet is in the page, the rules it has not got follow it. */
+	public static function draw( array $keys ): void {
+		$keys = array_fill_keys( array_filter( array_map( 'strval', $keys ) ), true );
+		self::$drawn += $keys;
+		$more = null === self::$there ? array() : array_diff_key( $keys, self::$there );
+		if ( ! $more ) {
+			return;
+		}
+		self::$there += $more;
+		$handle = 'taselo-tables-layout-' . implode( '-', array_keys( $more ) );
+		wp_register_style( $handle, false, array( 'taselo-tables-style' ), Plugin::instance()->get( 'version' ) );
+		wp_add_inline_style( $handle, self::css( array_keys( $more ) ) );
+		wp_enqueue_style( $handle );
+	}
+
+	/**
+	 * @param string[] $handles The style sheets about to be printed.
+	 * @return string[]
+	 */
+	public static function print( $handles ) {
+		if ( null !== self::$there || ! in_array( 'taselo-tables-style', (array) $handles, true ) ) {
+			return $handles;
+		}
+		// The preview of the panel, and the page builders that open the page itself.
+		$open = is_admin() || is_customize_preview() || array_intersect_key( $_GET, array_flip( array( 'taselo_tables_frame', 'elementor-preview', 'fl_builder', 'et_fb', 'bricks', 'ct_builder', 'vc_editable' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only which style rules the page has.
+		/** Whether a page has the rules of every layout: for a site that brings tables in a page after it has loaded. */
+		$every = (bool) apply_filters( 'taselo_tables_every_layout', $open || ! self::$drawn );
+		self::$there = $every ? array_fill_keys( array_keys( self::all() ), true ) : self::$drawn;
+		// Before what an add-on has put there: its rules come after these.
+		$after = (array) ( wp_styles()->get_data( 'taselo-tables-style', 'after' ) ?: array() );
+		array_unshift( $after, self::css( array_keys( self::$there ) ) );
+		wp_styles()->add_data( 'taselo-tables-style', 'after', $after );
+		return $handles;
+	}
+
+	/**
+	 * The rules of some layouts on every screen, or of all of them.
+	 *
+	 * @param string[]|null $only Their keys.
+	 */
+	public static function css( ?array $only = null ): string {
+		$out  = '';
+		$some = null === $only ? self::all() : array_intersect_key( self::all(), array_flip( $only ) );
+		foreach ( $some as $key => $layout ) {
 			$files = (array) $layout['css'];
 			$rules = array();
 			foreach ( self::SCREENS as $screen => $query ) {
@@ -74,7 +126,7 @@ final class Layouts {
 			}
 		}
 		// Too wide for its place: the rules of the layout it becomes, after all the others.
-		foreach ( self::all() as $key => $layout ) {
+		foreach ( $some as $key => $layout ) {
 			$to = (string) ( $layout['narrow'] ?? '' );
 			if ( '' === $to || $to === $key || ! isset( self::all()[ $to ] ) ) {
 				continue;

@@ -105,7 +105,9 @@ final class Texts {
 			'New table' => __( 'New table', 'taselo-tables' ),
 			'From an Excel or CSV file' => __( 'From an Excel or CSV file', 'taselo-tables' ),
 			'From tables on this site' => __( 'From tables on this site', 'taselo-tables' ),
-			'Start empty, from an example, or from a file of yours.' => __( 'Start empty, from an example, or from a file of yours.', 'taselo-tables' ),
+			'What is the table for?' => __( 'What is the table for?', 'taselo-tables' ),
+			'Pick the closest example and write your words over it.' => __( 'Pick the closest example and write your words over it.', 'taselo-tables' ),
+			'Other ways to start' => __( 'Other ways to start', 'taselo-tables' ),
 			'New folder' => __( 'New folder', 'taselo-tables' ),
 			/* translators: %s: a name or words. */
 			'Actions for %s' => __( 'Actions for %s', 'taselo-tables' ),
@@ -155,6 +157,8 @@ final class Texts {
 			'Tables copied: %d.' => __( 'Tables copied: %d.', 'taselo-tables' ),
 			/* translators: %d: a number. */
 			'Cells with a formula this plugin does not read, to write again: %d.' => __( 'Cells with a formula this plugin does not read, to write again: %d.', 'taselo-tables' ),
+			/* translators: %d: a number. */
+			'Not copied: %d.' => __( 'Not copied: %d.', 'taselo-tables' ),
 			'Copy' => __( 'Copy', 'taselo-tables' ),
 			'Empty' => __( 'Empty', 'taselo-tables' ),
 			'Not published yet' => __( 'Not published yet', 'taselo-tables' ),
@@ -250,6 +254,7 @@ final class Texts {
 			'Dates: %s' => __( 'Dates: %s', 'taselo-tables' ),
 			/* translators: %s: a name or words. */
 			'Plans: %s' => __( 'Plans: %s', 'taselo-tables' ),
+			'The layout of this table belongs to an add-on that is off. It is kept, and comes back with the add-on.' => __( 'The layout of this table belongs to an add-on that is off. It is kept, and comes back with the add-on.', 'taselo-tables' ),
 			'Layout' => __( 'Layout', 'taselo-tables' ),
 			'Change' => __( 'Change', 'taselo-tables' ),
 			'Change layout' => __( 'Change layout', 'taselo-tables' ),

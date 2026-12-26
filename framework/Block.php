@@ -89,9 +89,8 @@ final class Block {
 			$deps[] = $this->handle( 'block-extra' );
 		}
 		wp_register_script( $this->handle( 'block-editor' ), false, $deps, $version, true );
-		if ( is_admin() ) {
-			wp_add_inline_script( $this->handle( 'block-editor' ), 'window.TaseloBlockEditor.register(' . wp_json_encode( 'taselo/' . $short ) . ',' . wp_json_encode( $this->block_data() ) . ');' );
-		}
+		// Only where a block editor opens: it reads every item, which no other page of the admin needs.
+		add_action( 'enqueue_block_editor_assets', array( $this, 'introduce' ), 1 );
 
 		register_block_type(
 			$this->plugin->path( 'blocks/' . $short ),
@@ -100,6 +99,16 @@ final class Block {
 				'render_callback' => fn( array $attributes ) => $this->view( $attributes, get_block_wrapper_attributes( array( 'class' => 'tsl tsl-block-' . $short ) ) ),
 			)
 		);
+	}
+
+	/** The block says who it is to the block editor, once. */
+	public function introduce(): void {
+		static $done = array();
+		$name = 'taselo/' . $this->plugin->get( 'short' );
+		if ( ! isset( $done[ $name ] ) ) {
+			$done[ $name ] = true;
+			wp_add_inline_script( $this->handle( 'block-editor' ), 'window.TaseloBlockEditor.register(' . wp_json_encode( $name ) . ',' . wp_json_encode( $this->block_data() ) . ');' );
+		}
 	}
 
 	/** Everything the editor sidebar needs, computed once per editor load. */
@@ -210,16 +219,17 @@ final class Block {
 		if ( ! $outer ) {
 			$this->plugin->keep_late_styles();
 		}
+		$this->plugin->hold_raw();
 		$parts = $this->parts( $attributes, $wrapper );
 		if ( ! $outer ) {
 			$this->plugin->enqueue_late_styles();
 		}
 		$allowed = $this->allowed_html();
 		if ( ! isset( $parts['data'] ) ) {
-			return wp_kses( $parts['html'], $allowed );
+			return $this->plugin->fill_raw( wp_kses( $parts['html'], $allowed ) );
 		}
 		// Data, not a script that runs: the element reads it.
-		return wp_kses( $parts['open'], $allowed ) . trim( wp_get_inline_script_tag( $parts['data'], array( 'type' => 'application/json' ) ) ) . wp_kses( $parts['rest'], $allowed );
+		return wp_kses( $parts['open'], $allowed ) . trim( wp_get_inline_script_tag( $parts['data'], array( 'type' => 'application/json' ) ) ) . $this->plugin->fill_raw( wp_kses( $parts['rest'], $allowed ) );
 	}
 
 	/**
@@ -232,16 +242,21 @@ final class Block {
 	public function show( array $attributes = array(), string $wrapper = '' ): void {
 		// The style sheets it needs here (after the head of the page) are printed by WordPress, not put in its HTML.
 		$this->plugin->keep_late_styles();
+		$this->plugin->hold_raw();
 		$parts   = $this->parts( $attributes, $wrapper );
 		$allowed = $this->allowed_html();
 		$this->plugin->print_late_styles();
 		if ( ! isset( $parts['data'] ) ) {
-			echo wp_kses( $parts['html'], $allowed );
+			if ( ! $this->plugin->print_raw( $parts['html'], $allowed ) ) {
+				echo wp_kses( $parts['html'], $allowed );
+			}
 			return;
 		}
 		echo wp_kses( $parts['open'], $allowed );
 		wp_print_inline_script_tag( $parts['data'], array( 'type' => 'application/json' ) );
-		echo wp_kses( $parts['rest'], $allowed );
+		if ( ! $this->plugin->print_raw( $parts['rest'], $allowed ) ) {
+			echo wp_kses( $parts['rest'], $allowed );
+		}
 	}
 
 	/**

@@ -57,7 +57,11 @@ final class WpDataTables implements Source {
 		if ( ! $table || 'simple' !== $table->table_type ) {
 			return null;
 		}
-		$found = $wpdb->get_col( $wpdb->prepare( 'SELECT data FROM %i WHERE table_id = %d ORDER BY id ASC LIMIT 5000', $wpdb->prefix . 'wpdatatables_rows', absint( $id ) ) );
+		$found = array();
+		do { // some at a time
+			$more = $wpdb->get_col( $wpdb->prepare( 'SELECT data FROM %i WHERE table_id = %d ORDER BY id ASC LIMIT 2000 OFFSET %d', $wpdb->prefix . 'wpdatatables_rows', absint( $id ), count( $found ) ) );
+			array_push( $found, ...$more );
+		} while ( count( $more ) === 2000 );
 		// phpcs:enable
 		$set   = (array) json_decode( (string) $table->advanced_settings, true );
 		$about = (array) json_decode( (string) $table->content, true );

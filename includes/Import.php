@@ -72,22 +72,54 @@ final class Import {
 	}
 
 	/**
+	 * Whether the first column names its rows: words in every row, each its own. The other plugins do not say it; here
+	 * it is the heading of each row (the title of a card).
+	 */
+	private static function names( array $data ): bool {
+		$rows = array_slice( $data['rows'], ( $data['headings'] ?? true ) ? 1 : 0 );
+		$rows = ! empty( $data['foot'] ) && count( $rows ) > 1 ? array_slice( $rows, 0, -1 ) : $rows;
+		if ( count( $rows ) < 2 || count( $rows[0] ) < 2 || ! empty( $data['cols'][0]['hide'] ) ) {
+			return false;
+		}
+		$said = array();
+		foreach ( $rows as $row ) {
+			$cell = (string) ( $row[0] ?? '' );
+			$word = trim( Cells::plain( $cell ) );
+			if ( mb_strlen( $word ) > 60 || ! preg_match( '~\p{L}{2}~u', $word ) || Formulas::is( $cell ) || Cells::is_picture( $cell ) || Cells::is_price( $cell ) || Cells::is_when( $cell ) ) {
+				return false;
+			}
+			$said[ mb_strtolower( $word ) ] = true;
+		}
+		return count( $said ) === count( $rows );
+	}
+
+	/**
 	 * @param array<string, string[]> $wanted Where from => their ids.
-	 * @return array{made: int, formulas: int}
+	 * @return array{made: int, formulas: int, failed: int}
 	 */
 	public function bring( array $wanted, string $folder = '' ): array {
 		$made  = (array) get_option( self::MADE, array() );
 		$count = 0;
 		$sums  = 0;
+		$lost  = 0;
 		foreach ( array_intersect_key( self::sources(), $wanted ) as $key => $source ) {
 			foreach ( $source->tables() as $table ) {
 				if ( ! in_array( $table['id'], $wanted[ $key ], true ) || ! empty( $table['note'] ) ) {
 					continue;
 				}
 				$data = $source->read( $table['id'] );
-				$ours = $data && ! empty( $data['rows'] ) ? $this->plugin->store()->add( $table['name'], $data ) : '';
+				if ( ! $data || empty( $data['rows'] ) ) {
+					++$lost;
+					continue;
+				}
+				$data['rowhead'] = ! empty( $data['rowhead'] ) || self::names( $data );
+				$ours            = $this->plugin->store()->add( $table['name'], $data );
+				if ( '' !== $ours && ! $this->plugin->store()->publish( $ours ) ) {
+					$this->plugin->store()->bury( $ours );
+					$ours = '';
+				}
+				$lost += '' === $ours ? 1 : 0;
 				if ( '' !== $ours ) {
-					$this->plugin->store()->publish( $ours );
 					$this->plugin->store()->put( $ours, $folder );
 					$made[ $key ][ $table['id'] ] = $ours;
 					++$count;
@@ -98,6 +130,6 @@ final class Import {
 			}
 		}
 		update_option( self::MADE, $made );
-		return array( 'made' => $count, 'formulas' => $sums );
+		return array( 'made' => $count, 'formulas' => $sums, 'failed' => $lost );
 	}
 }

@@ -126,8 +126,14 @@ final class Table_Store extends Framework\Store {
 		return is_array( $data ) ? $data : null;
 	}
 
-	private function keep( int $number, string $key, array $data ): void {
-		update_post_meta( $number, $key, wp_slash( (string) wp_json_encode( $data ) ) );
+	/** Whether it is really there: a database can refuse it (a table larger than it takes in one go). */
+	private function keep( int $number, string $key, array $data ): bool {
+		$json = wp_json_encode( $data );
+		if ( ! is_string( $json ) ) {
+			return false;
+		}
+		update_post_meta( $number, $key, wp_slash( $json ) );
+		return get_post_meta( $number, $key, true ) === $json;
 	}
 
 	/** What the site shows. */
@@ -161,18 +167,23 @@ final class Table_Store extends Framework\Store {
 		);
 	}
 
-	/** Keeps the changes as a draft. Returns the new number of the saving. */
-	public function write( string $id, array $data ): int {
+	/**
+	 * Keeps the changes as a draft. Returns the new number of the saving; 0 when the site could not keep them: what
+	 * it had is still there.
+	 *
+	 * @param array|null $before The table it comes from, for a copy; otherwise what is kept now.
+	 */
+	public function write( string $id, array $data, ?array $before = null ): int {
 		$number = $this->number( $id );
-		$data   = $this->plugin->sanitize( $data );
+		$data   = $this->plugin->sanitize( $data, $before ?? $this->meta( $id, self::DRAFT ) ?? $this->meta( $id, self::LIVE ) ?? array() );
 		$rev    = $this->rev( $id ) + 1;
 		// Back to what the site shows: nothing left to publish.
 		$live = $this->meta( $id, self::LIVE );
 		$same = null !== $live && wp_json_encode( $live ) === wp_json_encode( $data );
 		if ( $same ) {
 			delete_post_meta( $number, self::DRAFT );
-		} else {
-			$this->keep( $number, self::DRAFT, $data );
+		} elseif ( ! $this->keep( $number, self::DRAFT, $data ) ) {
+			return 0;
 		}
 		update_post_meta( $number, self::REV, $rev );
 		$this->touch( $number );
@@ -180,18 +191,21 @@ final class Table_Store extends Framework\Store {
 		return $rev;
 	}
 
-	/** Puts the draft on the site. */
-	public function publish( string $id ): void {
+	/** Puts the draft on the site. False when the site could not keep it: the draft stays. */
+	public function publish( string $id ): bool {
 		$number = $this->number( $id );
 		$data   = $this->meta( $id, self::DRAFT );
 		if ( null !== $data ) {
-			$this->keep( $number, self::LIVE, $data );
+			if ( ! $this->keep( $number, self::LIVE, $data ) ) {
+				return false;
+			}
 			delete_post_meta( $number, self::DRAFT );
 			$this->touch( $number );
 		}
 		$this->note( $id, $this->draft( $id ), false );
 		/** A table is on the site: the place to empty a cache. */
 		do_action( 'taselo_tables_published', $id );
+		return true;
 	}
 
 	/** Leaves the draft. */
@@ -216,11 +230,12 @@ final class Table_Store extends Framework\Store {
 
 	/** @param string[] $taken */
 	public function create( string $name, ?string $copy_from = null, array $taken = array() ): string {
-		return $this->add( $name, null !== $copy_from && isset( $this->list()[ $copy_from ] ) ? $this->draft( $copy_from ) : (array) $this->plugin->get( 'defaults' ) );
+		$from = null !== $copy_from && isset( $this->list()[ $copy_from ] ) ? $this->draft( $copy_from ) : null;
+		return $this->add( $name, $from ?? (array) $this->plugin->get( 'defaults' ), $from ?? array() );
 	}
 
 	/** A new table, as a draft: its id. Empty when WordPress could not make it. */
-	public function add( string $name, array $data ): string {
+	public function add( string $name, array $data, array $before = array() ): string {
 		$name  = mb_substr( sanitize_text_field( $name ), 0, 60 );
 		$name  = $this->free_name( '' !== $name ? $name : __( 'Untitled', 'taselo-tables' ) );
 		$base  = sanitize_key( str_replace( ' ', '-', remove_accents( mb_strtolower( $name ) ) ) );
@@ -244,7 +259,11 @@ final class Table_Store extends Framework\Store {
 			return '';
 		}
 		$id = (string) get_post_field( 'post_name', $number );
-		$this->write( $id, $data );
+		if ( ! $this->write( $id, $data, $before ) ) {
+			wp_delete_post( $number, true ); // the one just made, still empty
+			$this->list = null;
+			return '';
+		}
 		return $id;
 	}
 
@@ -336,7 +355,7 @@ final class Table_Store extends Framework\Store {
 	public function name_folder( string $name, string $folder = '' ): string {
 		$name  = mb_substr( sanitize_text_field( $name ), 0, 40 );
 		$filed = $this->filed();
-		if ( '' === $name || ( '' !== $folder && ! isset( $filed['names'][ $folder ] ) ) || count( $filed['names'] ) >= 200 ) {
+		if ( '' === $name || ( '' !== $folder && ! isset( $filed['names'][ $folder ] ) ) || ( '' === $folder && count( $filed['names'] ) >= 200 ) ) {
 			return '';
 		}
 		$folder                    = '' !== $folder ? $folder : 'f' . uniqid();

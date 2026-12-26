@@ -6,7 +6,7 @@
 .tsl-here .tsl-tab__box { overflow: visible; border-radius: 0; container-type: inline-size; }
 .tsl-here.tsl-tab--fit { width: auto; }
 .tsl-here.tsl-tab--high .tsl-tab__box { overflow: auto; }
-.tsl-here .tsl-tab__table { --side: 30px; --edge: 30px; --date: 146px; --gap: 60px; --end: 118px; --room: 26px; --at: calc(var(--side) + var(--date) + var(--gap) / 2); display: block; width: auto; }
+.tsl-here .tsl-tab__table { --side: 30px; --edge: 30px; --date: 146px; --gap: 60px; --end: 142px; --room: 26px; --at: calc(var(--side) + var(--date) + var(--gap) / 2); display: block; width: auto; }
 .tsl-here[data-density="compact"] .tsl-tab__table { --room: 16px; }
 .tsl-here[data-density="roomy"] .tsl-tab__table { --room: 34px; }
 .tsl-here .tsl-tab__table:not(:has(tbody .is-when)) { --date: 0px; --gap: 48px; --side: 4px; }
@@ -37,6 +37,8 @@
 .tsl-here .tsl-tab__table tbody tr > td { color: var(--tab-muted); }
 .tsl-here .tsl-tab__table tbody tr > td:not(.is-when, .is-lead, .is-photo, .is-empty, .is-gone, .is-long):not(th.is-when + td):has(~ td:not(.is-when, .is-lead, .is-photo, .is-empty, .is-gone, .is-long))::after { content: "·\200B" / ""; margin-inline: 0.45em; }
 .tsl-here .tsl-tab__table tbody tr > td.is-short { white-space: nowrap; }
+/* A very long word goes on the next line, it does not make the page wider. */
+.tsl-here .tsl-tab__table tbody tr:not(.is-band) > :not(.is-when, .is-lead) { min-width: 0; max-width: 100%; overflow-wrap: break-word; }
 .tsl-here .tsl-tab__table tbody tr > td.is-long { flex-basis: 100%; }
 .tsl-here .tsl-tab__table tbody tr > td.is-long + td { margin-block-start: 2px; }
 /* The price, at the end. */

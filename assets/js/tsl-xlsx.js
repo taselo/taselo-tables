@@ -59,7 +59,7 @@
 
 	/* A number, as Excel shows it ---------------------------------------------------------- */
 	const BUILT = { 1: '0', 2: '0.00', 3: '#,##0', 4: '#,##0.00', 5: '#,##0', 6: '#,##0', 7: '#,##0.00', 8: '#,##0.00', 9: '0%', 10: '0.00%', 14: 'date', 15: 'd-mmm-yy', 16: 'd-mmm', 17: 'mmm-yy', 18: 'h:mm AM/PM', 19: 'h:mm:ss AM/PM', 20: 'h:mm', 21: 'h:mm:ss', 22: 'date', 37: '#,##0', 38: '#,##0', 39: '#,##0.00', 40: '#,##0.00', 41: '#,##0', 42: '#,##0', 43: '#,##0.00', 44: '#,##0.00', 45: 'mm:ss', 46: '[h]:mm:ss', 47: 'mm:ss' };
-	const bare = ( v ) => new Intl.NumberFormat( lang, { useGrouping: false, maximumFractionDigits: 10 } ).format( Number( v.toPrecision( 12 ) ) );
+	const bare = ( v ) => new Intl.NumberFormat( lang, { useGrouping: false, maximumFractionDigits: 10 } ).format( Number( v.toPrecision( 15 ) ) );
 	/** The code without the words in it. */
 	const codeOnly = ( code ) => code.replace( /"[^"]*"|\\.|[_*]./g, '' ).replace( /\[(?!h+\]|m+\]|s+\])[^\]]*\]/gi, '' );
 
@@ -112,15 +112,20 @@
 		if ( ! code || /^(general|@)$/i.test( code ) ) {
 			return bare( v );
 		}
-		const choices = code.match( /(?:"[^"]*"|\\.|[^;"\\])+/g ) || [ code ];
+		// One part for the numbers over zero, one for those under it, one for zero: an empty part shows nothing.
+		const choices = [ '' ];
+		( code.match( /(?:"[^"]*"|\\.|[^;"\\])+|;/g ) || [ code ] ).forEach( ( p ) => ( p === ';' ? choices.push( '' ) : ( choices[ choices.length - 1 ] += p ) ) );
 		const negative = v < 0;
 		let pick = choices[ 0 ];
 		let minus = negative;
-		if ( negative && choices[ 1 ] ) {
+		if ( negative && choices.length > 1 ) {
 			pick = choices[ 1 ];
 			minus = false;
-		} else if ( v === 0 && choices[ 2 ] ) {
+		} else if ( v === 0 && choices.length > 2 ) {
 			pick = choices[ 2 ];
+		}
+		if ( pick === '' ) {
+			return '';
 		}
 		if ( code === 'date' || ( /[ymdhs]/i.test( codeOnly( pick ) ) && ! /general/i.test( pick ) ) ) {
 			return v < 0 ? bare( v ) : dated( v, pick, old );

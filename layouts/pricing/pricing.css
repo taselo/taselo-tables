@@ -13,7 +13,10 @@
 .tsl-here .tsl-tab__wrap { margin-inline: -14px; }
 .tsl-here .tsl-tab__table tr > :is(th, td) { padding: var(--line) var(--plan); border: 0 !important; background: var(--tab-soft); text-align: start; vertical-align: top; white-space: normal; overflow-wrap: normal; }
 .tsl-here .tsl-tab__table thead tr > th { padding-block: 26px 0; border-radius: var(--tab-radius) var(--tab-radius) 0 0; color: inherit; font-size: 1.25em; letter-spacing: -0.015em; line-height: 1.25; text-wrap: balance; vertical-align: bottom; }
-.tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:last-child > * { padding-block-end: 28px; border-radius: 0 0 var(--tab-radius) var(--tab-radius); }
+/* Headings that stay in sight: the colour of the card on a solid ground, or the rows would show through. */
+.tsl-here[data-sticky]:not([data-head="filled"], [data-lines="grid"]) .tsl-tab__table thead tr > th:not(.is-star, .is-painted) { background: linear-gradient(var(--tab-soft), var(--tab-soft)) var(--tab-solid); }
+.tsl-here .tsl-tab__table caption:not(.is-hidden) { padding-inline: 14px; } /* the room before the first plan is out of the table */
+.tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:nth-child(n):where(:nth-last-child(1 of :not([hidden]))) > * { padding-block-end: 28px; border-radius: 0 0 var(--tab-radius) var(--tab-radius); }
 .tsl-here .tsl-tab__table:not(:has(thead)) tbody tr:first-child > * { padding-block-start: 30px; border-radius: var(--tab-radius) var(--tab-radius) 0 0; }
 .tsl-here[data-head="filled"] .tsl-tab__table thead tr > th:not(.is-painted) { padding-block: 16px; background: var(--tab-fill); color: var(--tab-on); }
 .tsl-here .tsl-tab__table.tsl-tab__table tbody tr > :not(.is-painted) { background-image: none; }
@@ -43,15 +46,15 @@
 .tsl-here .tsl-tab__table tr > .is-star:not(.is-painted) { box-shadow: 0 1px var(--tab-fill); } /* no hairline between the rows when the page is zoomed */
 .tsl-here .tsl-tab__table thead tr > .is-star { border-radius: 0; }
 .tsl-here .tsl-tab__table thead tr > .is-star::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: calc(100% - 1px); height: var(--tall); border-radius: var(--tab-radius) var(--tab-radius) 0 0; background-color: inherit; }
-.tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:last-child > .is-star { border-radius: 0; }
-.tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:last-child > .is-star::after { content: ""; position: absolute; inset-inline: 0; inset-block-start: calc(100% - 1px); height: var(--tall); border-radius: 0 0 var(--tab-radius) var(--tab-radius); background-color: inherit; }
+.tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:nth-child(n):where(:nth-last-child(1 of :not([hidden]))) > .is-star { border-radius: 0; }
+.tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:nth-child(n):where(:nth-last-child(1 of :not([hidden]))) > .is-star::after { content: ""; position: absolute; inset-inline: 0; inset-block-start: calc(100% - 1px); height: var(--tall); border-radius: 0 0 var(--tab-radius) var(--tab-radius); background-color: inherit; }
 .tsl-here .tsl-tab__badge { margin-block-end: 6px; color: var(--tab-muted); font-size: 0.7em; font-weight: 400; letter-spacing: 0; }
 .tsl-here .is-star .tsl-tab__btn { background: var(--tab-on); color: var(--tab-fill); }
 .tsl-here .is-star :is(.tsl-tab__yes, .tsl-tab__no) { stroke: currentColor; }
 /* A frame around each plan, with "Every cell". */
 .tsl-here[data-lines="grid"] .tsl-tab__table tr > :not(.is-star, th[scope="row"], .is-painted) { background-color: transparent; border-inline: 1px solid var(--tab-line) !important; }
 .tsl-here[data-lines="grid"] .tsl-tab__table thead tr > :not(.is-star) { border-block-start: 1px solid var(--tab-line) !important; }
-.tsl-here[data-lines="grid"] .tsl-tab__table :is(tbody:last-child, tfoot) tr:last-child > :not(.is-star) { border-block-end: 1px solid var(--tab-line) !important; }
+.tsl-here[data-lines="grid"] .tsl-tab__table :is(tbody:last-child, tfoot) tr:nth-child(n):where(:nth-last-child(1 of :not([hidden]))) > :not(.is-star) { border-block-end: 1px solid var(--tab-line) !important; }
 /* The first column: its words are in every card. Not only out of sight: it would keep its place. */
 .tsl-here[data-rowhead] .tsl-tab__table tr:not(.is-band) > :first-child { display: none; }
 .tsl-here .tsl-tab__table tbody tr.is-band > * { padding-block: 22px 6px; background: none; font-weight: 600; }

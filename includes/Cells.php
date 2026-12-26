@@ -6,7 +6,7 @@
  *   ![name](gallery:id) the photos of a gallery of another plugin (taselo_tables_gallery), the first in sight
  *   {{words}} or {{green|words}} a label   ✓ ✗ a tick and a cross   ★★★★☆ ★★★★½ stars
  *   lines that begin with "- ", "✓ " or "✗ " are a list
- *   :phone: :clock: … an icon of ICONS
+ *   :phone: :clock: … an icon of ICONS; :check: and :cross: are ✓ and ✗ too
  *   a cell that is only a shortcode of another plugin, [add_to_cart id="12"], shows what it makes
  *
  * Everything is escaped, then the marks become HTML: a cell never carries HTML of its own.
@@ -65,6 +65,11 @@ final class Cells {
 		return 1 === preg_match( self::CODE, trim( $text ), $m ) && ! str_starts_with( $m[1], 'taselo' ) && shortcode_exists( $m[1] );
 	}
 
+	/** A tick and a cross can be written in letters too, as the icons are. */
+	private static function ticks( string $text ): string {
+		return str_replace( array( ':check:', ':cross:' ), array( '✓', '✗' ), $text );
+	}
+
 	private static function icon( string $name ): string {
 		return '<svg class="tsl-tab__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' . self::ICONS[ $name ] . '"/></svg>';
 	}
@@ -85,6 +90,7 @@ final class Cells {
 			// Another plugin's HTML: only the tags and attributes a table may hold.
 			return '<span class="tsl-tab__code">' . wp_kses( $made, Plugin::instance()->block()->allowed_html() ) . '</span>';
 		}
+		$text = self::ticks( $text );
 		$tidy = self::tidy( $text );
 		if ( null !== $tidy ) {
 			return $tidy;
@@ -231,7 +237,7 @@ final class Cells {
 			static function ( array $m ) use ( $keep ): string {
 				$words = trim( $m[2] );
 				// With no colour chosen, the same words have the same one everywhere.
-				$hue = self::COLOURS[ $m[1] ] ?? array_values( self::COLOURS )[ crc32( mb_strtolower( $words ) ) % 7 ];
+				$hue = self::COLOURS[ $m[1] ] ?? array_values( self::COLOURS )[ crc32( mb_strtolower( (string) preg_replace( "~[\x01\x02]~", '', $words ) ) ) % 7 ];
 				return $keep( '<span class="tsl-tab__label" style="--l:' . $hue . '">' . str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), esc_html( $words ) ) . '</span>' );
 			},
 			$text
@@ -251,7 +257,11 @@ final class Cells {
 		$html = (string) preg_replace( '~\*\*(?=\S)(.+?)(?<=\S)\*\*~s', '<strong>$1</strong>', $html );
 		$html = (string) preg_replace( '~(?<![*\w])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![*\w])~', '<em>$1</em>', $html );
 		$html = str_replace( "\n", '<br>', $html );
-		return (string) preg_replace_callback( "~\x01(\d+)\x02~", static fn( array $m ): string => $kept[ (int) $m[1] ] ?? '', $html );
+		// Until none is left: a label may hold a link, kept before it.
+		for ( $deep = 0; $deep < 4 && str_contains( $html, "\x01" ); $deep++ ) {
+			$html = (string) preg_replace_callback( "~\x01(\d+)\x02~", static fn( array $m ): string => $kept[ (int) $m[1] ] ?? '', $html );
+		}
+		return $html;
 	}
 
 	/**
@@ -284,6 +294,7 @@ final class Cells {
 		if ( self::is_code( $text ) ) {
 			return '';
 		}
+		$text = self::ticks( $text );
 		$text = preg_replace_callback( self::ICON, static fn( array $m ): string => isset( self::ICONS[ $m[1] ] ) ? '' : $m[0], $text ) ?? $text;
 		$text = preg_replace_callback( self::MARKS, static fn( array $m ): string => $m[5] ?? $m[3] ?? $m[1], $text ) ?? $text;
 		$text = preg_replace( self::LABEL, '$2', $text ) ?? $text;
@@ -419,6 +430,7 @@ final class Cells {
 	 * @return string[]
 	 */
 	public static function values( string $text ): array {
+		$text  = self::ticks( $text );
 		$parts = explode( "\n", $text );
 		if ( 1 === count( $parts ) && preg_match_all( self::LABEL, $text, $labels ) > 1 ) {
 			$parts = $labels[2];
@@ -465,20 +477,56 @@ final class Cells {
 
 	/** HTML of another plugin, as a cell of ours. */
 	public static function from_html( string $html ): string {
-		$html = (string) preg_replace( '~<(script|style)\b.*?</\1>~is', '', $html );
-		$attr = static fn( string $tag, string $name ): string => preg_match( '~\b' . $name . '\s*=\s*(["\'])(.*?)\1~is', $tag, $m ) ? trim( str_replace( array( '[', ']' ), '', $m[2] ) ) : '';
-		$html = (string) preg_replace_callback( '~<img\b[^>]*>~i', static fn( array $m ): string => '' !== $attr( $m[0], 'src' ) ? '![' . $attr( $m[0], 'alt' ) . '](' . str_replace( ' ', '%20', $attr( $m[0], 'src' ) ) . ')' : '', $html );
+		$html = str_replace( array( "\x03", "\r\n", "\r" ), array( '', "\n", "\n" ), (string) preg_replace( '~<(script|style)\b.*?</\1>~is', '', $html ) );
+		$attr = static fn( string $tag, string $name ): string => preg_match( '~(?<![\w-])' . $name . '\s*=\s*(["\'])(.*?)\1~is', $tag, $m ) ? trim( str_replace( array( '[', ']' ), '', $m[2] ) ) : '';
+		// An address goes between brackets: its own are written another way.
+		$safe = static fn( string $url ): string => str_replace( array( ' ', '(', ')' ), array( '%20', '%28', '%29' ), $url );
+		$html = (string) preg_replace_callback( '~<img\b[^>]*>~i', static fn( array $m ): string => '' !== $attr( $m[0], 'src' ) ? '![' . $attr( $m[0], 'alt' ) . '](' . $safe( $attr( $m[0], 'src' ) ) . ')' : '', $html );
 		$html = (string) preg_replace_callback(
 			'~(<a\b[^>]*>)(.*?)</a>~is',
-			static function ( array $m ) use ( $attr ): string {
-				$words = trim( wp_strip_all_tags( $m[2] ) );
-				$url   = str_replace( ' ', '%20', $attr( $m[1], 'href' ) );
-				return '' === $words || '' === $url || preg_match( '~^!?\[~', $words ) ? $m[2] : '[' . $words . '](' . $url . ')';
+			static function ( array $m ) use ( $attr, $safe ): string {
+				$url = $safe( $attr( $m[1], 'href' ) );
+				if ( '' === $url || str_starts_with( $url, '#' ) ) {
+					return $m[2];
+				}
+				// A picture that is a link: the picture, then the link in words; not when it only opens the picture itself.
+				$pictures = preg_match_all( '~!\[([^\[\]]*)\]\([^)\s]+\)~', $m[2], $found ) ? $found[0] : array();
+				$words    = trim( (string) preg_replace( '~\s+~', ' ', wp_strip_all_tags( str_replace( $pictures, ' ', $m[2] ) ) ) );
+				$words    = trim( str_replace( array( '[', ']' ), array( '(', ')' ), $words ) );
+				if ( ! $pictures ) {
+					return '' === $words ? '' : '[' . $words . '](' . $url . ')';
+				}
+				if ( '' === $words && ! preg_match( '~\.(?:jpe?g|png|gif|webp|avif|svg)(?:\?.*)?$~i', $url ) ) {
+					$words = '' !== trim( $found[1][0] ) ? trim( $found[1][0] ) : __( 'Open', 'taselo-tables' );
+				}
+				return implode( "\n", $pictures ) . ( '' !== $words ? "\n[" . $words . '](' . $url . ')' : '' );
 			},
 			$html
 		);
-		$html = (string) preg_replace( array( '~<br\s*/?>\n?~i', '~</p>\s*<p[^>]*>~i', '~</?(strong|b)(\s[^>]*)?>~i', '~</?(em|i)(\s[^>]*)?>~i', '~</li>\s*~i' ), array( "\n", "\n", '**', '*', "\n" ), $html );
-		return trim( html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+		$html = (string) preg_replace( '~<br\s*/?>\n?~i', "\n", $html );
+		// Bold and italic: the marks touch the words, with the spaces out of them, and each line has its own. Italic
+		// inside a word has no mark here.
+		$html = (string) preg_replace_callback(
+			'~(\w?)<(strong|b|em|i)(?:\s[^>]*)?>(.*?)</\2>(?=(\w?))~isu',
+			static function ( array $m ): string {
+				$mark = in_array( strtolower( $m[2] ), array( 'strong', 'b' ), true ) ? '**' : '*';
+				if ( '*' === $mark && ( ( '' !== $m[1] && preg_match( '~^\S~u', $m[3] ) ) || ( '' !== ( $m[4] ?? '' ) && preg_match( '~\S$~u', $m[3] ) ) ) ) {
+					return $m[1] . $m[3];
+				}
+				return $m[1] . preg_replace_callback(
+					'~^((?:\s|&nbsp;|<[^>]+>)*)(.*?)((?:\s|&nbsp;|<[^>]+>)*)$~mu',
+					static fn( array $line ): string => '' === $line[2] ? $line[0] : $line[1] . $mark . $line[2] . $mark . $line[3],
+					$m[3]
+				);
+			},
+			$html
+		) ?: $html;
+		// What stands on a line of its own; a list of two or more keeps its points.
+		$block = 'p|div|h[1-6]|ul|ol|dl|dt|dd|table|tr|blockquote|section|article|figure|pre|address';
+		$html  = (string) preg_replace( '~<li\b[^>]*>\s*~i', preg_match_all( '~<li\b~i', $html ) > 1 ? "\x03- " : "\x03", $html );
+		$html  = (string) preg_replace( '~</?(?:' . $block . '|/?li)\b[^>]*>~i', "\x03", $html );
+		$html  = (string) preg_replace( '~\s*\x03[\s\x03]*~', "\n", wp_strip_all_tags( $html ) );
+		return trim( html_entity_decode( $html, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 	}
 
 	/**
@@ -547,6 +595,9 @@ final class Cells {
 			$most    = max( $most, $one['places'] );
 		}
 		$places = min( 4, $places >= 0 ? $places : $most );
+		// A price with something else, £12.50 * 2 kg, is a price: the kilos are how many, not what comes out.
+		$money  = array_filter( $from, static fn( array $one ): bool => 1 === preg_match( '~\p{Sc}|\b(?:EUR|USD|GBP|CHF|AUD|CAD|kr|zł|Kč|Ft|lei)\b~u', $one['before'] . ' ' . $one['after'] ) );
+		$from   = $money ? $money : $from;
 		$same   = static function ( string $key ) use ( $from ): string {
 			$list = array_values( array_unique( array_filter( array_column( $from, $key ), static fn( string $x ): bool => '' !== $x ) ) );
 			return 1 === count( $list ) ? $list[0] : '';

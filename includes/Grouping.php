@@ -61,14 +61,22 @@ final class Grouping {
 		$groups = array();
 		if ( $by > -1 ) {
 			$keys = array();
+			// A cell joined down the column says its words once, in the first: they are of all its rows.
+			$from = array();
+			foreach ( $spans as [ $r, $c, $h, $w ] ) {
+				for ( $y = $r; $c === $by && $y < $r + $h; $y++ ) {
+					$from[ $y ] = $r;
+				}
+			}
 			for ( $r = $top; $r < $bot; $r++ ) {
 				if ( isset( $band[ $r ] ) ) {
 					continue; // titles by hand give way
 				}
-				$key = mb_strtolower( trim( Cells::plain( (string) ( $rows[ $r ][ $by ] ?? '' ) ) ) );
+				$says = (string) ( $rows[ $from[ $r ] ?? $r ][ $by ] ?? '' );
+				$key  = mb_strtolower( trim( Cells::plain( $says ) ) );
 				if ( ! isset( $keys[ $key ] ) ) {
 					$keys[ $key ] = count( $groups );
-					$groups[]     = array( '' === $key ? null : array_pad( array( (string) $rows[ $r ][ $by ] ), $wide, '' ), array() );
+					$groups[]     = array( '' === $key ? null : array_pad( array( $says ), $wide, '' ), array() );
 				}
 				$groups[ $keys[ $key ] ][1][] = $r;
 			}

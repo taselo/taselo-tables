@@ -54,7 +54,7 @@ final class Formulas {
 	/** Whether a cell is a formula. */
 	public static function is( string $cell ): bool {
 		$cell = ltrim( $cell );
-		return strlen( $cell ) > 1 && '=' === $cell[0] && ! preg_match( '~^=+$~', $cell );
+		return 1 === preg_match( '~^=\s*[^=>\s]~', $cell ); // not a line of ===, nor an arrow (=> see note)
 	}
 
 	/**
@@ -203,7 +203,7 @@ final class Formulas {
 		try {
 			$work->read( ltrim( $cell ), true );
 			return true;
-		} catch ( \RuntimeException $e ) {
+		} catch ( \RuntimeException | \ArithmeticError $e ) {
 			return false;
 		}
 	}
@@ -235,7 +235,7 @@ final class Formulas {
 		try {
 			$value = $this->read( ltrim( $cell ) );
 			$out   = is_finite( $value ) ? $this->amount( $value, $this->from ) : false;
-		} catch ( \RuntimeException $e ) {
+		} catch ( \RuntimeException | \ArithmeticError $e ) {
 			$out = false; // a cell that asks for itself, through others or not, shows nothing; so do they
 		}
 		unset( $this->busy[ $key ] );
@@ -335,7 +335,7 @@ final class Formulas {
 			if ( 0.0 === $value && $by < 0 && ! $dry ) {
 				throw new \RuntimeException( 'nothing' );
 			}
-			$value = $value ** $by;
+			$value = $dry ? 0.0 : $value ** $by;
 		}
 		return $value;
 	}
@@ -449,12 +449,14 @@ final class Formulas {
 			case 'PRODUCT':
 				return $list ? array_product( $list ) : 0.0;
 			case 'ROUND':
-				$this->places = max( 0, min( 4, (int) $at( 1 ) ) );
-				return round( $at( 0 ), (int) $at( 1 ) );
+				$to           = self::places( $at( 1 ) );
+				$this->places = max( 0, min( 4, $to ) );
+				return round( $at( 0 ), $to );
 			case 'ROUNDUP':
 			case 'ROUNDDOWN':
-				$this->places = max( 0, min( 4, (int) $at( 1 ) ) );
-				$ten  = 10 ** (int) $at( 1 );
+				$to           = self::places( $at( 1 ) );
+				$this->places = max( 0, min( 4, $to ) );
+				$ten  = 10 ** $to;
 				$way  = 'ROUNDUP' === $name ? 'ceil' : 'floor';
 				$sign = $at( 0 ) < 0 ? -1 : 1;
 				return $sign * $way( abs( $at( 0 ) ) * $ten ) / $ten; // away from nothing, or towards it, as a spreadsheet does
@@ -465,8 +467,14 @@ final class Formulas {
 		}
 	}
 
+	/** The places ROUND may ask for: more than 15 either way, a number has none left to round (and 10 ** -400 is nothing). */
+	private static function places( float $asked ): int {
+		return is_finite( $asked ) ? (int) max( -15, min( 15, $asked ) ) : 0;
+	}
+
 	/**
-	 * The numbers of a range of cells. Cells with no number in them are left out, as a spreadsheet does.
+	 * The numbers of a range of cells. Cells with no number in them are left out, as a spreadsheet does; a formula
+	 * that cannot be worked out is not: a total without it would be a wrong number.
 	 *
 	 * @param string[] $m The two corners, as read: [ all, column, row, column, row ].
 	 * @return float[]
@@ -484,6 +492,8 @@ final class Formulas {
 				if ( false !== $got ) {
 					$list[]       = (float) $got['value'];
 					$this->from[] = $got;
+				} elseif ( self::is( (string) $this->rows[ $r ][ $c ] ) ) {
+					throw new \RuntimeException( 'words' );
 				}
 			}
 		}

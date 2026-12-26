@@ -201,7 +201,62 @@ final class Plugin extends Framework\Plugin {
 	}
 
 	public function sanitize( array $data, array $before = array() ): array {
-		return $this->clean( $data );
+		return $this->kept( $this->clean( $data ), $data, $before );
+	}
+
+	/** Whether an add-on that brings layouts, options or columns is on: it cleans and keeps what is its own. */
+	private static function addon(): bool {
+		return (bool) apply_filters( 'taselo_tables_addon_on', has_filter( 'taselo_tables_layouts' ) );
+	}
+
+	/**
+	 * What an add-on chose for this table is kept while the add-on is off: a table saved in the meantime would
+	 * otherwise lose what this plugin does not know, and the add-on would find nothing when it is back. Only what
+	 * was saved before and was not changed now.
+	 */
+	private function kept( array $clean, array $sent, array $before ): array {
+		if ( ! $before || self::addon() ) {
+			return $clean;
+		}
+		$known  = array_flip( array_merge( array_keys( (array) $this->get( 'defaults' ) ), array_column( $this->options(), 'key' ), array( 'rows', 'cols', 'spans', 'paint' ) ) );
+		$clean += array_diff_key( $before, $known, $clean );
+		// Choices of the add-on in options of this plugin (a layout), left as they were. The panel does not know them:
+		// it was given what is shown in their place, and sends that back.
+		$shown = $this->clean( $before );
+		$same  = static fn( string $key ): bool => in_array( $sent[ $key ] ?? null, array( $before[ $key ] ?? null, $shown[ $key ] ?? null ), true );
+		foreach ( $before as $key => $was ) {
+			if ( ! isset( $known[ $key ], $clean[ $key ] ) || ! is_scalar( $was ) || $clean[ $key ] === $was || ! $same( $key ) ) {
+				continue;
+			}
+			// One layout for every screen, and another chosen: the ones of the other screens go with it.
+			if ( str_starts_with( $key, 'layout_' ) && empty( $clean['per_screen'] ) && ! $same( 'layout' ) ) {
+				continue;
+			}
+			$clean[ $key ] = $was;
+		}
+		return array_replace( array_intersect_key( $before, $clean ), $clean ); // in the order they were: the same table says the same
+	}
+
+	/** Whether the layout of a table is of an add-on that is off. */
+	public function away( array $data ): bool {
+		$used = array_filter( array( $data['layout'] ?? '', ...( ! empty( $data['per_screen'] ) ? array( $data['layout_tablet'] ?? '', $data['layout_phone'] ?? '' ) : array() ) ), 'is_string' );
+		return (bool) array_diff( array_filter( $used ), array_keys( Layouts::all() ) );
+	}
+
+	/** What an add-on that is off keeps in a column: names this plugin does not have, as words, numbers and lists of them. */
+	private static function strange( array $col, array $clean, int $deep = 0 ): array {
+		$out = array();
+		foreach ( array_slice( array_diff_key( $col, $clean ), 0, 60, true ) as $key => $value ) {
+			if ( ! is_int( $key ) && ! preg_match( '~^[a-z0-9_-]{1,40}$~i', $key ) ) {
+				continue;
+			}
+			if ( is_array( $value ) && $deep < 3 ) {
+				$out[ $key ] = self::strange( $value, array(), $deep + 1 );
+			} elseif ( is_scalar( $value ) ) {
+				$out[ $key ] = is_string( $value ) ? mb_substr( sanitize_textarea_field( $value ), 0, 2000 ) : $value;
+			}
+		}
+		return $out;
 	}
 
 	/** The data of a table, cleaned: every row as long as the others. Saves nothing. */
@@ -233,7 +288,7 @@ final class Plugin extends Framework\Plugin {
 				'labels' => in_array( $col['labels'] ?? '', array( 'yes', 'no' ), true ) ? $col['labels'] : '',
 			);
 			/** An add-on keeps what it adds to a column (its own keys, cleaned by it). */
-			$cols[] = array_merge( (array) apply_filters( 'taselo_tables_column', array(), $col ), $clean );
+			$cols[] = array_merge( self::addon() ? array() : self::strange( $col, $clean ), (array) apply_filters( 'taselo_tables_column', array(), $col ), $clean );
 		}
 		foreach ( $cols ? self::SCREENS : array() as $screen ) { // a screen with no columns would have no table
 			if ( ! array_filter( $cols, static fn( array $col ): bool => ! in_array( $screen, $col['hide'], true ) ) ) {
@@ -265,12 +320,15 @@ final class Plugin extends Framework\Plugin {
 	private static function clean_spans( array $spans, int $tall, int $wide ): array {
 		$out   = array();
 		$taken = array();
-		foreach ( array_slice( $spans, 0, 2000 ) as $span ) {
+		foreach ( array_slice( $spans, 0, max( 2000, intdiv( $tall * $wide, 2 ) ) ) as $span ) { // no more than the cells could make
 			if ( ! is_array( $span ) || 4 !== count( array_filter( $span, 'is_numeric' ) ) ) {
 				continue;
 			}
 			[ $r, $c, $h, $w ] = array_map( 'intval', array_values( $span ) );
 			if ( $r < 0 || $c < 0 || $h < 1 || $w < 1 || $h * $w < 2 || $h > $tall - $r || $w > $wide - $c ) {
+				continue;
+			}
+			if ( isset( $taken[ $r . ',' . $c ] ) || isset( $taken[ ( $r + $h - 1 ) . ',' . ( $c + $w - 1 ) ] ) ) {
 				continue;
 			}
 			$mine = array();
@@ -289,7 +347,7 @@ final class Plugin extends Framework\Plugin {
 
 	private static function clean_paint( array $paint, int $tall, int $wide ): array {
 		$out = array();
-		foreach ( array_slice( $paint, 0, 5000 ) as $item ) {
+		foreach ( array_slice( $paint, 0, max( 5000, ( $tall + 1 ) * ( $wide + 1 ) ) ) as $item ) { // one for each cell, row and column
 			if ( ! is_array( $item ) || ! is_numeric( $item[0] ?? null ) || ! is_numeric( $item[1] ?? null ) || ! is_array( $item[2] ?? null ) ) {
 				continue;
 			}
@@ -338,8 +396,12 @@ final class Plugin extends Framework\Plugin {
 				$hid[ (int) $item[0] ] = true;
 			}
 		}
-		if ( ! $hid || count( $hid ) >= count( $rows ) - $top ) {
-			return $data; // nothing hidden, or every row: then the table stays as it is
+		if ( ! $hid ) {
+			return $data;
+		}
+		if ( isset( $hid[ count( $rows ) - 1 ] ) ) {
+			$data['foot']     = false;
+			$data['footless'] = true; // the row that closes the table is one of them: the one before it is a row like the others
 		}
 		$to = array();
 		$n  = 0;
@@ -380,7 +442,7 @@ final class Plugin extends Framework\Plugin {
 			static fn( $elements ) => $elements->add_category( 'taselo', array( 'title' => 'Taselo' ) )
 		);
 		// The rules of the layouts go with the style sheet, wherever it goes.
-		add_action( 'init', static fn() => wp_add_inline_style( 'taselo-tables-style', Layouts::css() ), 20 );
+		Layouts::register();
 	}
 
 	/**
@@ -493,6 +555,9 @@ final class Plugin extends Framework\Plugin {
 		$data = (array) apply_filters( 'taselo_tables_render_data', $data );
 		/** An add-on can change how a table is drawn (rows on pages, for example), as it wants it for this table. */
 		$opts = self::one_layout( (array) apply_filters( 'taselo_tables_render_options', $opts, $data ), $data );
+		if ( ! empty( $data['footless'] ) ) {
+			$opts['foot'] = false;
+		}
 		/** An add-on can keep a table off the page for now (on days chosen, for example): it says why, to who edits it. */
 		$away = (string) apply_filters( 'taselo_tables_away', '', $data );
 		if ( '' !== $away ) {
@@ -602,6 +667,7 @@ final class Plugin extends Framework\Plugin {
 		/* What each column is, for the layouts. */
 		$body   = array_slice( $rows, $top, min( 200, $bot - $top ) );
 		$used   = array( $opts['layout'], $opts['layout_tablet'], $opts['layout_phone'] );
+		Layouts::draw( $used );
 		$most   = static function ( int $c, callable $is ) use ( $body ): bool {
 			$full = array_filter( array_column( $body, $c ), static fn( string $x ): bool => '' !== trim( $x ) );
 			return $full && count( array_filter( $full, $is ) ) * 2 >= count( $full );
@@ -922,9 +988,9 @@ final class Plugin extends Framework\Plugin {
 			foreach ( $words as $c => $word ) {
 				if ( '' !== $word ) {
 					/* translators: %s: the heading of a column. */
-					$tools .= '<option value="' . $c . ',1">' . esc_html( sprintf( __( '%s, ascending', 'taselo-tables' ), $word ) ) . '</option>'
+					$tools .= '<option value="' . $c . ',1">' . esc_html( $safe( sprintf( __( '%s, ascending', 'taselo-tables' ), $word ) ) ) . '</option>'
 						/* translators: %s: the heading of a column. */
-						. '<option value="' . $c . ',-1">' . esc_html( sprintf( __( '%s, descending', 'taselo-tables' ), $word ) ) . '</option>';
+						. '<option value="' . $c . ',-1">' . esc_html( $safe( sprintf( __( '%s, descending', 'taselo-tables' ), $word ) ) ) . '</option>';
 				}
 			}
 			$tools .= '</select></div>';
@@ -943,6 +1009,7 @@ final class Plugin extends Framework\Plugin {
 			'next'  => __( 'Next photo', 'taselo-tables' ),
 			'tabs'  => __( 'Groups', 'taselo-tables' ),
 			'all'   => __( 'All', 'taselo-tables' ),
+			'free'  => __( 'Free', 'taselo-tables' ), // among the prices, the lowest
 		);
 		/** An add-on tells its script about the table: data-… attributes, as words. */
 		$more = '';
@@ -963,8 +1030,9 @@ final class Plugin extends Framework\Plugin {
 			. ( 'site' !== $scheme ? ' data-scheme="' . esc_attr( $scheme ) . '"' : '' ) . ( '' !== $bg ? ' data-ground=""' : '' ) . ( $opts['zoom'] ? ' data-zoom=""' : '' )
 			. $more . ' data-words="' . esc_attr( (string) wp_json_encode( $texts ) ) . '" style="' . esc_attr( $style ) . '">'
 			. $above
-			. ( '' !== $tools ? '<div class="tsl-tab__tools" hidden>' . $tools . '</div><span class="tsl-tab__hidden" role="status"></span>' : '' )
-			. '<div class="tsl-tab__wrap"><div class="tsl-tab__box" role="region" ' . ( '' !== $opts['caption'] ? 'aria-labelledby="' . $id . '-c"' : 'aria-label="' . esc_attr( '' !== trim( (string) ( $opts['_name'] ?? '' ) ) ? (string) $opts['_name'] : __( 'Table', 'taselo-tables' ) ) . '"' ) . '>' . $out . '</div></div>'
+			. ( '' !== $tools ? '<div class="tsl-tab__tools" hidden>' . $tools . '</div>' : '' )
+			. ( '' !== $tools || $opts['per_page'] ? '<span class="tsl-tab__hidden" role="status"></span>' : '' )
+			. '<div class="tsl-tab__wrap"><div class="tsl-tab__box" role="region" ' . ( '' !== $opts['caption'] ? 'aria-labelledby="' . $id . '-c"' : 'aria-label="' . esc_attr( '' !== trim( $safe( (string) ( $opts['_name'] ?? '' ) ) ) ? $safe( (string) $opts['_name'] ) : __( 'Table', 'taselo-tables' ) ) . '"' ) . '>' . $out . '</div></div>'
 			. ( '' !== trim( (string) ( $opts['note'] ?? '' ) ) ? '<p class="tsl-tab__note">' . str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), Cells::html( (string) $opts['note'] ) ) . '</p>' : '' )
 			. '<p class="tsl-tab__none" hidden><span>' . esc_html__( 'Nothing found.', 'taselo-tables' ) . '</span> <button type="button">' . esc_html__( 'Show everything', 'taselo-tables' ) . '</button></p>'
 			. ( $opts['print'] ? '<p class="tsl-tab__print" hidden><button type="button">' . esc_html__( 'Print', 'taselo-tables' ) . '</button></p>' : '' )
