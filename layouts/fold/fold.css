@@ -79,7 +79,7 @@
 .tsl-here .tsl-tab__table.tsl-tab__table tbody tr.is-dyed { background-color: var(--row); color: var(--row-ink); }
 .tsl-here .tsl-tab__table.tsl-tab__table tr > .is-dyed { background: none !important; }
 .tsl-here .tsl-tab__table.tsl-tab__table tbody tr.is-featured:not(.is-dyed) { background-color: var(--tab-fill); color: var(--tab-on); }
-.tsl-here .tsl-tab__table tbody tr.is-featured > :first-child { box-shadow: none; }
+.tsl-here .tsl-tab__table tbody tr.is-featured > :nth-child(1 of :where(:not(.is-gone))) { box-shadow: none; }
 .tsl-here .tsl-tab__table tbody tr.is-featured :is(.tsl-tab__flag, .tsl-tab__btn) { background: var(--tab-on); color: var(--tab-fill); }
 .tsl-here .tsl-tab__table tbody tr.is-featured :is(.tsl-tab__yes, .tsl-tab__no) { stroke: currentColor; }
 .tsl-here .tsl-tab__table tbody tr.is-featured .tsl-tab__more { --dot: color-mix(in srgb, currentColor 18%, transparent); color: var(--tab-on); }

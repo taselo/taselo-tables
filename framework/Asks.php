@@ -101,7 +101,7 @@ final class Asks {
 			'line'  => '' === $review ? null : array(
 				/* translators: %s: the name of the plugin, such as Taselo Tables. */
 				'text' => sprintf( __( 'Do you like %s?', 'taselo-tables' ), $name ),
-				'link' => __( 'Leave a ★★★★★ review', 'taselo-tables' ),
+				'link' => __( 'Leave a review', 'taselo-tables' ),
 				'url'  => $review,
 			),
 			'close' => __( 'Close for good', 'taselo-tables' ),

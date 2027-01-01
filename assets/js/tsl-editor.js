@@ -31,6 +31,7 @@
 		{ name: t( 'Pricing plans' ), data: { layout: 'pricing', per_screen: false }, cols: [ '', '', { star: true, badge: t( 'Best value' ) }, '' ], rows: [ [ '', t( 'One class' ), t( 'Ten classes' ), t( 'Every month' ) ], [ t( 'Price' ), '£12', '£95', '£59' ], [ t( 'Classes' ), '1', '10', t( 'No limit' ) ], [ t( 'Valid' ), t( '1 day' ), t( '3 months' ), t( '1 month' ) ], [ t( 'Yoga mat' ), '✗', '✓', '✓' ], [ t( 'Guest pass' ), '✗', '✗', '✓' ], [ '', '[[' + t( 'Book a class' ) + '](#)]', '[[' + t( 'Buy ten' ) + '](#)]', '[[' + t( 'Join' ) + '](#)]' ] ] },
 		{ name: t( 'Size chart' ), cols: [ '', '', '', 'end', 'end' ], rows: [ [ t( 'UK size' ), t( 'US size' ), t( 'EU size' ), t( 'Inside diameter' ), t( 'Inside circumference' ) ], [ 'J', '5', '49', '15.7 mm', '49.3 mm' ], [ 'L', '6', '51.5', '16.5 mm', '51.9 mm' ], [ 'N', '7', '54', '17.3 mm', '54.4 mm' ], [ 'P', '8', '56.5', '18.2 mm', '57.0 mm' ], [ 'R', '9', '59', '19.0 mm', '59.5 mm' ] ] },
 		{ name: t( 'Opening hours' ), cols: [], rows: [ [ t( 'Day' ), t( 'Morning' ), t( 'Afternoon' ) ], [ t( 'Monday' ), t( 'Closed' ), t( 'Closed' ) ], [ t( 'Tuesday' ), '9:00–12:30', '14:00–18:00' ], [ t( 'Wednesday' ), '9:00–12:30', '14:00–18:00' ], [ t( 'Thursday' ), '9:00–12:30', '14:00–20:00' ], [ t( 'Friday' ), '9:00–12:30', '14:00–20:00' ], [ t( 'Saturday' ), '10:00–16:00', '' ] ] },
+		{ name: t( 'Timetable' ), data: { tabs: true }, cols: [ { group: true }, '', '', '', '' ], rows: [ [ t( 'Day' ), t( 'Class' ), t( 'Time' ), t( 'Teacher' ), t( 'Room' ) ], [ t( 'Monday' ), t( 'Morning yoga' ), '7:30–8:30', 'Anna', t( 'Studio %s', '1' ) ], [ t( 'Monday' ), t( 'Pilates' ), '12:30–13:15', 'Marco', t( 'Studio %s', '2' ) ], [ t( 'Monday' ), t( 'Strength training' ), '18:30–19:30', 'Leo', t( 'Studio %s', '2' ) ], [ t( 'Wednesday' ), t( 'Stretching' ), '9:00–9:45', 'Anna', t( 'Studio %s', '1' ) ], [ t( 'Wednesday' ), t( 'Pilates' ), '18:00–19:00', 'Marco', t( 'Studio %s', '1' ) ], [ t( 'Wednesday' ), t( 'Evening yoga' ), '19:15–20:30', 'Anna', t( 'Studio %s', '1' ) ], [ t( 'Friday' ), t( 'Morning yoga' ), '7:30–8:30', 'Anna', t( 'Studio %s', '1' ) ], [ t( 'Friday' ), t( 'Strength training' ), '12:30–13:30', 'Leo', t( 'Studio %s', '2' ) ], [ t( 'Friday' ), t( 'Pilates' ), '18:00–19:00', 'Marco', t( 'Studio %s', '2' ) ] ] },
 		{ name: t( 'Events' ), cols: [ '', '', '', 'end' ], rows: [ [ t( 'Date' ), t( 'Event' ), t( 'Details' ), t( 'Price' ) ], [ t( '6 March 2027' ), t( 'Spring colour workshop' ), t( 'Two hours, every product included' ), '£25' ], [ t( '20 March 2027' ), t( 'Bridal hair open day' ), t( 'Try a style with our team' ), t( 'Free' ) ], [ t( '3 April 2027' ), t( 'Children’s haircut morning' ), t( 'Each child takes home a small certificate' ), '£12' ], [ t( '1 May 2027' ), t( 'Our tenth birthday' ), t( 'Cake, music and 10% off all day' ), t( 'Free' ) ] ] },
 		{ name: t( 'Product details' ), cols: [ '', '', '', '', 'end' ], rows: [ [ t( 'Model' ), t( 'Material' ), t( 'Lens width' ), t( 'Weight' ), t( 'Price' ) ], [ 'Aria', t( 'Acetate' ), '50 mm', '24 g', '£145' ], [ 'Brera', t( 'Titanium' ), '52 mm', '14 g', '£210' ], [ 'Como', t( 'Steel' ), '49 mm', '19 g', '£165' ], [ 'Duomo', t( 'Acetate' ), '54 mm', '27 g', '£155' ] ] },
 	];
@@ -1192,7 +1193,11 @@
 		const kinds = ( is ) => [ ...Array( wideNow ).keys() ].filter( ( c ) => most( c, is ) );
 		const photo = kinds( ( x ) => PICTURE.test( String( x ).trim() ) )[ 0 ] ?? -1;
 		const prices = kinds( isPrice );
-		const name = S.data.rowhead ? ( photo === 0 && wideNow > 1 ? 1 : 0 ) : -1;
+		let name = S.data.rowhead ? ( photo === 0 && wideNow > 1 ? 1 : 0 ) : -1;
+		if ( name > -1 && ( S.data.cols[ name ] || {} ).group && wideNow > 1 ) { // as in Plugin.php: the next one in sight
+			const next = [ ...Array( wideNow ).keys() ].find( ( c ) => c !== photo && ! ( S.data.cols[ c ] || {} ).group && ! ( S.data.cols[ c ] || {} ).under );
+			name = next ?? name;
+		}
 		return { all, wideNow, top, photo, prices, name, lead: prices.filter( ( c ) => c !== name )[ 0 ] ?? -1, when: kinds( isWhen )[ 0 ] ?? -1 };
 	}
 	function usesOf( layout ) {
@@ -1393,7 +1398,7 @@
 	}
 	/* Quick styles: looks made of options that exist, three for each layout (Plugin::looks) ------------ */
 	const SIMPLE = { key: 'simple', label: t( 'Simple' ), values: {} };
-	const YOURS = () => ( D.yours ? [ D.yours ] : [] ); // the colours of the site, chosen in the Hub: in every layout, after Simple
+	const YOURS = () => ( D.yours ? [ D.yours ] : [] ); // the colours of the site, chosen in the Settings: in every layout, after Simple
 	const looksHere = () => [ SIMPLE ].concat( YOURS(), ( D.layouts.find( ( l ) => l.key === layoutNow() ) || {} ).looks || [] );
 	/** What a quick style sets back first: everything any style touches, so one never keeps a piece of another. */
 	const LOOK_KEYS = [ ...new Set( D.styleKeys.filter( ( k ) => k !== 'size' ).concat( D.layouts.flatMap( ( l ) => ( l.looks || [] ).flatMap( ( x ) => Object.keys( x.values ) ) ) ) ) ];

@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name:       Taselo Tables
- * Plugin URI:        https://taselo.com/tables
+ * Plugin URI:        https://taselo.com/docs/tables
  * Description:       Every table on every screen: write it like a spreadsheet, choose a layout that fits every screen, and see the real result before you publish.
- * Version:           1.3.2
+ * Version:           1.3.3
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            Taselo
@@ -14,11 +14,12 @@
  * Domain Path:       /languages
  *
  * @package Taselo\Tables
+ * @copyright 2026 Taselo Ltd
  */
 
 defined( 'ABSPATH' ) || exit;
 
-const TASELO_TABLES_VERSION = '1.3.2';
+const TASELO_TABLES_VERSION = '1.3.3';
 const TASELO_TABLES_FILE    = __FILE__;
 // What an add-on can rely on here (the hooks taselo_tables_layouts, taselo_tables_hub and taselo_tables_panel_data): it grows when they change.
 const TASELO_TABLES_ADDONS  = 1;

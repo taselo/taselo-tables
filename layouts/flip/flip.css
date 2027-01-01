@@ -50,7 +50,7 @@
 .tsl-here .tsl-tab__table.tsl-tab__table tr.is-dyed { background: var(--row); color: var(--row-ink); }
 .tsl-here .tsl-tab__table.tsl-tab__table tr > .is-dyed { background-color: transparent !important; }
 .tsl-here .tsl-tab__table.tsl-tab__table tbody tr:is(.is-featured, .is-chosen):not(.is-band, .is-dyed) { background: var(--tab-fill); color: var(--tab-on); }
-.tsl-here .tsl-tab__table tbody tr.is-featured > :first-child { box-shadow: none; }
+.tsl-here .tsl-tab__table tbody tr.is-featured > :nth-child(1 of :where(:not(.is-gone))) { box-shadow: none; }
 .tsl-here .tsl-tab__table tbody tr.is-featured > * { background-image: none; }
 .tsl-here .tsl-tab__table tbody tr:is(.is-featured, .is-chosen) :is(.tsl-tab__flag, .tsl-tab__btn) { background: var(--tab-on); color: var(--tab-fill); }
 .tsl-here .tsl-tab__table tbody tr:is(.is-featured, .is-chosen) .tsl-tab__label { background: color-mix(in srgb, currentColor 18%, transparent); color: inherit; }

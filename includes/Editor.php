@@ -372,7 +372,7 @@ final class Editor {
 			'point'      => (string) ( $GLOBALS['wp_locale']->number_format['decimal_point'] ?? '.' ), // of the numbers of the site, whatever the language of who writes
 			'styleKeys'  => Plugin::style_keys(),
 			'when'       => Cells::when_pattern(), // the dates of Timeline, in the language of the site, as the page reads them
-			'yours'      => self::yours(), // the colours of the site, chosen in the Hub, as a quick style
+			'yours'      => self::yours(), // the colours of the site, chosen in the Settings, as a quick style
 			// The words of the quick styles' drawings while the table is still empty: a price list, and plans for Pricing.
 			'sample'     => array(
 				'rows'  => array(
@@ -460,7 +460,7 @@ final class Editor {
 		return array(
 			'key'    => 'yours',
 			'label'  => __( 'Your colours', 'taselo-tables' ),
-			'title'  => __( 'The colours of your site, chosen in the Hub', 'taselo-tables' ),
+			'title'  => __( 'The colours of your site, chosen in the Settings', 'taselo-tables' ),
 			'values' => (object) $values,
 		);
 	}

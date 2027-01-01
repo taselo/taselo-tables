@@ -23,6 +23,8 @@
 .tsl-here:is([data-lines="rows"], [data-lines="grid"]) .tsl-tab__table tbody tr:not(:first-child, .is-band) > td:not(:has(.tsl-tab__btn)) { background-image: linear-gradient(var(--tab-line), var(--tab-line)) !important; background-repeat: no-repeat; background-position: 50% 0; background-size: calc(100% - 48px) 1px; }
 .tsl-here .tsl-tab__table tr[hidden] > *, .tsl-here .tsl-tab__table tbody tr.is-band > * { display: none !important; }
 .tsl-here[data-rowhead] .tsl-tab__table thead tr > :first-child, .tsl-here[data-rowhead] .tsl-tab__table tr > th[scope="row"] { display: none !important; }
+/* Grouped by the first column, the names of the rows are in the second. */
+.tsl-here[data-rowhead] .tsl-tab__table:has(tbody tr > th.is-name:nth-child(2)) thead tr > :nth-child(2) { display: none !important; }
 .tsl-here .tsl-tab__table:not(:has(thead)) tbody tr:first-child > * { margin-block-start: 14px; padding-block-start: 26px; border-radius: var(--tab-radius) var(--tab-radius) 0 0; }
 .tsl-here .tsl-tab__table :is(tbody:last-child, tfoot) tr:nth-child(n):where(:nth-last-child(1 of :not([hidden]))) > * { padding-block-end: 24px; border-radius: 0 0 var(--tab-radius) var(--tab-radius); }
 .tsl-here .tsl-tab__table .tsl-tab__no { stroke: currentColor; opacity: 0.4; }

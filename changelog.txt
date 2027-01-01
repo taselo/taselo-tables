@@ -4,6 +4,10 @@ The newest version is in readme.txt.
 
 == Changelog ==
 
+= 1.3.2 =
+* Fixed: with the rows in groups by the first column, the title of each group did not show. Now it does.
+* Fixed: in the same tables, the word of the last row, such as Total, shows beside its numbers.
+
 = 1.3.1 =
 * Fixed: a formula with a result too large to write stopped the panel and the page. Now the cell says it cannot be worked out, and a total over it no longer shows a wrong number.
 * Fixed: with hundreds of rows, search, filters and sorting could stop Safari for several seconds. Now they are quick.

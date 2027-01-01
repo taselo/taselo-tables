@@ -37,12 +37,12 @@
 .tsl-here:not(.is-narrow):not([data-lines="grid"]) .tsl-tab__table.tsl-tab__table :is(tbody:last-child tr:last-child, tfoot tr:last-child) > .is-star { border-block-end: 0; border-radius: 0 0 12px 12px; }
 /* The first column where it is while the others go past, when it is asked for (Headings and caption) and the table is
    wider than its place. Scroll always does it. */
-.tsl-here:not(.is-narrow)[data-firstcol] .tsl-tab__box:not(.is-fit) .tsl-tab__table tr > :first-child { position: sticky; inset-inline-start: 0; z-index: 1; background-color: var(--tab-solid); border-inline-end: 1px solid var(--tab-line); }
-.tsl-here:not(.is-narrow)[data-firstcol] .tsl-tab__box:not(.is-fit) .tsl-tab__table thead tr > :first-child { z-index: 3; }
+.tsl-here:not(.is-narrow)[data-firstcol] .tsl-tab__box:not(.is-fit) .tsl-tab__table tr > :nth-child(1 of :where(:not(.is-gone))) { position: sticky; inset-inline-start: 0; z-index: 1; background-color: var(--tab-solid); border-inline-end: 1px solid var(--tab-line); }
+.tsl-here:not(.is-narrow)[data-firstcol] .tsl-tab__box:not(.is-fit) .tsl-tab__table thead tr > :nth-child(1 of :where(:not(.is-gone))) { z-index: 3; }
 /* A title as wide as the table: its words stay, not the cell. */
 .tsl-here:not(.is-narrow)[data-firstcol] .tsl-tab__box:not(.is-fit) .tsl-tab__table tbody tr.is-band > :first-child { position: static; border-inline-end: 0; background-color: var(--tab-bg); }
 .tsl-here:not(.is-narrow)[data-firstcol] .tsl-tab__box:not(.is-fit) .tsl-tab__table tbody tr.is-band > .is-painted { background-color: var(--cell); }
 .tsl-here:not(.is-narrow)[data-firstcol] .tsl-tab__box:not(.is-fit) .tsl-tab__table tbody tr.is-band > * > span { position: sticky; inset-inline-start: 14px; display: inline-block; }
-.tsl-here:not(.is-narrow)[data-firstcol] .tsl-tab__box:not(.is-fit) .tsl-tab__table tr > :first-child.is-painted { background-color: var(--cell); }
-.tsl-here:not(.is-narrow)[data-firstcol] .tsl-tab__box:not(.is-fit) .tsl-tab__table thead tr > :first-child.is-star:not(.is-painted) { background-color: var(--tab-fill); }
-.tsl-here:not(.is-narrow)[data-firstcol][data-head="filled"] .tsl-tab__box:not(.is-fit) .tsl-tab__table thead tr > :first-child { background-color: var(--tab-fill); }
+.tsl-here:not(.is-narrow)[data-firstcol] .tsl-tab__box:not(.is-fit) .tsl-tab__table tr > :nth-child(1 of :where(:not(.is-gone))).is-painted { background-color: var(--cell); }
+.tsl-here:not(.is-narrow)[data-firstcol] .tsl-tab__box:not(.is-fit) .tsl-tab__table thead tr > :nth-child(1 of :where(:not(.is-gone))).is-star:not(.is-painted) { background-color: var(--tab-fill); }
+.tsl-here:not(.is-narrow)[data-firstcol][data-head="filled"] .tsl-tab__box:not(.is-fit) .tsl-tab__table thead tr > :nth-child(1 of :where(:not(.is-gone))) { background-color: var(--tab-fill); }

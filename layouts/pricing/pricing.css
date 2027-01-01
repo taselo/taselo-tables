@@ -57,6 +57,8 @@
 .tsl-here[data-lines="grid"] .tsl-tab__table :is(tbody:last-child, tfoot) tr:nth-child(n):where(:nth-last-child(1 of :not([hidden]))) > :not(.is-star) { border-block-end: 1px solid var(--tab-line) !important; }
 /* The first column: its words are in every card. Not only out of sight: it would keep its place. */
 .tsl-here[data-rowhead] .tsl-tab__table tr:not(.is-band) > :first-child { display: none; }
+/* Grouped by the first column, the names of the rows are in the second. */
+.tsl-here[data-rowhead] .tsl-tab__table:has(tbody tr > th.is-name:nth-child(2)) tr:not(.is-band) > :nth-child(2) { display: none; }
 .tsl-here .tsl-tab__table tbody tr.is-band > * { padding-block: 22px 6px; background: none; font-weight: 600; }
 .tsl-here .tsl-tab__table tr.is-featured > :not(.is-painted, .is-star) { background-color: color-mix(in srgb, var(--tab-accent) 11%, var(--tab-soft)); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .tsl-here .tsl-tab__table .tsl-tab__btn { transition: none; } }

@@ -1,39 +1,37 @@
-=== Taselo Tables – Responsive Tables, Pricing Tables & Price Lists ===
+=== Taselo Tables – Responsive Tables, Price Lists & Timetables ===
 Contributors: taselo
-Tags: table, responsive table, pricing table, price list, size chart
+Tags: responsive table, price list, timetable, pricing table, size chart
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Every table on every screen. Write it like a spreadsheet, choose a layout, and see the real result.
+Responsive tables for price lists, timetables, opening hours and plans. Paste from Excel and see them on a phone. Free, no limits.
 
 == Description ==
 
 Taselo Tables is a table builder for tables that people can read on a phone. You write the table like a spreadsheet and choose a layout: the same one fits the computer, the tablet and the phone by itself. The preview is your real site, at the real width of each screen.
 
-For price lists, size charts and size guides, opening hours and product details, with an example of each ready to change, and for pricing tables that compare your plans.
+For price lists, the timetable of a gym or a school, opening hours, size charts and product details, with an example of each ready to change, and for pricing tables that compare your plans.
 
 https://www.youtube.com/watch?v=ebIkjlNiKdg
-
-The first time, four steps take you from a new table to a page that shows it, and tick themselves as you go.
 
 https://www.youtube.com/watch?v=ZfuUFyrjje4
 
 **Six layouts, on every screen**
 
-* **Table**: the table as you write it, with the name and the price larger and room between the rows. Or with its first column in your colour: it stays, and the rest goes sideways under the finger.
+* **Table**: the table as you write it, with the name and the price larger and room between the rows.
 * **Side by side**: the headings go down the side and stay, and each row becomes a column, with its name large at the top. A click on a column puts it in your colour.
 * **Cards**: each row becomes a card: a large picture, the name and the price, the rest in a quiet line under them.
-* **List**: each row is a line, as in booking apps: the picture, the name with the rest under it, the price at the end. Or rows that open: some columns stay, and a touch on a row opens the rest under it.
+* **List**: each row is a line, as in booking apps: the picture, the name with the rest under it, the price at the end.
 * **Timeline**: each row is a moment on a line, with its day in large numbers: events, courses, the story of the shop. The next date to come stands out by itself.
 * **Pricing**: a pricing table, where each column becomes a plan, and the one you recommend is in your colour. On a phone it comes first, and the others follow.
 
 There are no fields to fill in: each layout reads your columns by itself, and under its name the panel says what it took, such as the title, the picture and the price of each card. A column can also be hidden on a computer, a tablet or a phone.
 
-Every layout looks finished as soon as you choose it. To change its look, each has at least three quick styles, drawn with the words of your own table: one click sets the lines, the colours and the corners, and you can change anything after. Twenty-five in all, and My styles keeps yours. Your colours, in every layout, takes the colours of your site, chosen once in Taselo → Hub for all your Taselo plugins.
+Each layout has at least three quick styles: one click sets the lines, the colours and the corners, and you can change anything after.
 
 **Write it like a spreadsheet**
 
@@ -43,16 +41,10 @@ Every layout looks finished as soon as you choose it. To change its look, each h
 * Copy a table from a link: a sheet of Google Sheets, a file on Dropbox or OneDrive, an Excel or CSV file on a site.
 * Menus to filter the rows: by material, by size, by day, by any column you choose.
 * Rows in groups: a row merged across the table is the title of the rows under it, or choose a column and each of its values becomes a title by itself: Cuts, Colour, Children. The groups can also be tabs above the table.
-* Folders, when the tables become many.
 * Drag rows and columns by their heading, or sort the rows from A to Z. Undo and redo.
-* Hide a row on the site without deleting it: the formulas still read it.
 * Bold, links, buttons and pictures in the cells.
-* Cells that dress by themselves: an email, a telephone number and a web address can be clicked, units are quieter than their numbers, prices are firmer.
-* A column under another one, small: a note under the name of a service.
-* Words that come again, such as Adults and Children, become labels with a colour each.
 * A row can stand out, with a word beside it such as Bestseller; a note goes under the table.
-* Icons in the words: telephone, email, place, time, delivery, payment and more, in the colour of the text.
-* The shortcode of another plugin in a cell, for example the Buy button of a WooCommerce product.
+* The shortcode of another plugin in a cell, for example a Buy button.
 
 https://www.youtube.com/watch?v=Nzd4S8UUd3I
 
@@ -60,10 +52,9 @@ https://www.youtube.com/watch?v=Nzd4S8UUd3I
 
 * Order the rows by a column: numbers, prices and dates are ordered as such.
 * Search the table, and divide it into pages. Accents do not count, several words are found in any order, and a word written wrong offers the word that is near: "Did you mean…".
-* With Taselo Gallery, a gallery in a cell: its first photo and how many more, all of them in the lightbox with a click, sliding in Cards.
-* A click on a picture in a cell shows it as large as the screen. With Taselo Gallery on the site, the pictures of a table open in its lightbox, one after the other.
+* With [Taselo Gallery](https://wordpress.org/plugins/taselo-gallery/), our free gallery plugin, a gallery in a cell: its first photo and how many more, all of them in the lightbox with a click, sliding in Cards.
+* A click on a picture in a cell shows it as large as the screen.
 * A Print button: it prints the table alone, every row of it.
-* Headings that stay while a long table goes past.
 
 **Your look**
 
@@ -73,11 +64,6 @@ https://www.youtube.com/watch?v=Nzd4S8UUd3I
 * Height: as tall as its rows, or a largest height above which the rows scroll under the headings.
 * My styles: save a design and use it in other tables.
 
-**For the site**
-
-* Who can make tables: administrators, editors too, or authors too.
-* Deleting the plugin keeps your tables, unless you choose to delete them too.
-
 **Safe to change**
 
 * Changes are drafts until you choose Publish.
@@ -85,15 +71,9 @@ https://www.youtube.com/watch?v=Nzd4S8UUd3I
 
 **In your pages**
 
-A block, a widget for Elementor and a shortcode that works everywhere else. The tables of TablePress, Ninja Tables and wpDataTables, and the Table blocks of WordPress, can be copied here.
+A block, a page builder widget and a shortcode that works everywhere else. Table blocks of WordPress, and tables of some other plugins, can be copied here.
 
 The tables are real HTML tables, readable by screen readers and search engines, also in Cards. Nothing is loaded from other sites.
-
-**More from Taselo**
-
-Taselo makes small plugins for small businesses. Each one does one job well, with the same simple panel, and they work well together. Your site's colours, chosen once in Taselo → Hub, go to your tables and your galleries alike.
-
-* [Taselo Gallery](https://wordpress.org/plugins/taselo-gallery/) – photo and video galleries with no gaps, in nine layouts, with a fast lightbox.
 
 == External services ==
 
@@ -123,15 +103,15 @@ No. From an Excel file, the first 2,000 rows and 100 columns are read, and the p
 
 = Can I copy my tables from another plugin? =
 
-Yes, from TablePress, Ninja Tables and wpDataTables (those of wpDataTables for administrators). Open Taselo → Tables: if one of them has tables on this site, the panel offers to copy them. Theirs are not touched. Tables that show a file, a database or a service from elsewhere cannot be copied. Formulas are copied as they are and keep working: SUM, AVERAGE, MIN, MAX, ROUND and the sums between cells.
+From some of them, yes. Open Taselo → Tables: if the panel can read the tables of another plugin on this site, it offers to copy them. Theirs are not touched. Tables that show a file, a database or a service from elsewhere cannot be copied. Formulas are copied as they are and keep working: SUM, AVERAGE, MIN, MAX, ROUND and the sums between cells.
 
 = Which columns does each layout use? =
 
 Cards takes the first column as the title of each card, a column of pictures as its picture and a column of prices as its price; List with rows that open keeps the first columns and opens the others; Pricing makes each column a plan. Under the layout, the panel says what it took from your table. The whole guide is at [taselo.com/docs/tables](https://taselo.com/docs/tables).
 
-= Does it work with Elementor or another page builder? =
+= Does it work with page builders? =
 
-Yes: a widget for Elementor, with a list of your tables. Any other builder can use the shortcode, copied from the **Use it** tab.
+Yes, with a widget that has a list of your tables, or with the shortcode, copied from the **Use it** tab.
 
 = What happens to my tables if I delete the plugin? =
 
@@ -143,7 +123,7 @@ Our JavaScript and CSS files are minified one by one, under the same names, with
 
 == Screenshots ==
 
-1. The same table, in the same layout, on a computer and on a phone.
+1. A timetable with a tab for each day, on a computer and on a phone.
 2. Six layouts: here a list with pictures and a timeline of events.
 3. Write the cells like a spreadsheet, with sums and other formulas.
 4. The layout, what it takes from your table, and a quick style to start from, with the real result beside it.
@@ -158,13 +138,15 @@ Our JavaScript and CSS files are minified one by one, under the same names, with
 
 == Changelog ==
 
-= 1.3.2 =
-* Fixed: with the rows in groups by the first column, the title of each group did not show. Now it does.
-* Fixed: in the same tables, the word of the last row, such as Total, shows beside its numbers.
+= 1.3.3 =
+* New: a timetable among the examples, with a tab for each day: for classes, courses and lessons.
+* Fixed: with the rows in groups by the first column, each card on a phone has its title again: the next column gives it.
+* Fixed: with the rows in groups, Scroll and "First column in colour" keep the first column you see in place, and Pricing has no empty card.
+* Better: the colours of your site are chosen in the Settings of the plugin.
 
 The earlier versions are in changelog.txt, in the folder of the plugin.
 
 == Upgrade Notice ==
 
-= 1.3.2 =
-The titles of groups show again when the rows are grouped by the first column.
+= 1.3.3 =
+A timetable among the examples, with a tab for each day.

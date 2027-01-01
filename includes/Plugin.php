@@ -678,6 +678,9 @@ final class Plugin extends Framework\Plugin {
 		// "Free" among the prices is one of them, where there is a real one.
 		$prices = array_values( array_filter( $kinds( static fn( string $x ): bool => Cells::is_price( $x ) || in_array( mb_strtolower( trim( $x ) ), $free, true ) ), static fn( int $c ): bool => (bool) array_filter( array_column( $body, $c ), array( Cells::class, 'is_price' ) ) ) );
 		$name   = $opts['rowhead'] ? ( 0 === $photo && $wide > 1 && ! isset( $gone[1] ) ? 1 : 0 ) : -1; // the heading of each row: not a picture
+		if ( $name > -1 && $name === Grouping::column( $cols ) ) { // nor the column the rows are grouped by, which hides: the next one in sight
+			$name = current( array_filter( range( 0, $wide - 1 ), static fn( int $c ): bool => $c !== $photo && ! isset( $gone[ $c ] ) && empty( $cols[ $c ]['group'] ) ) ) ?: $name;
+		}
 		$price  = 1 === count( $prices ) && $prices[0] !== $name && $name > -1 ? $prices[0] : -1; // with two prices, neither comes first
 		$lead   = array_values( array_diff( $prices, array( $name ) ) )[0] ?? -1; // the first price: at the end of the line in List
 		$when   = $kinds( array( Cells::class, 'is_when' ) )[0] ?? -1; // the dates: beside the line in Timeline
